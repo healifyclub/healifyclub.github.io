@@ -1,6 +1,6 @@
-/* Offline cache for Depornify · דיפורניפיי (scope: this folder only). */
-var CACHE = "rg-depornify-v9";
-var FILES = ["./", "index.html", "manifest.json?v=3", "icon.svg", "icon-192.png", "icon-512.png", "../shared/rg-topbar.js?v=6", "../shared/fonts/heebo.css", "../shared/fonts/heebo-hebrew.woff2", "../shared/fonts/heebo-latin.woff2"];
+/* Offline cache for Pornify (scope: this folder only). */
+var CACHE = "rg-depornify-v10";
+var FILES = ["./", "index.html", "manifest.json?v=4", "icon.svg", "icon-192.png", "icon-512.png", "../shared/rg-topbar.js?v=6", "../shared/fonts/heebo.css", "../shared/fonts/heebo-hebrew.woff2", "../shared/fonts/heebo-latin.woff2"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
 });

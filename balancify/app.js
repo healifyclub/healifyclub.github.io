@@ -1167,7 +1167,7 @@
     var he = lang !== "en";
     document.documentElement.lang = he ? "he" : "en";
     document.documentElement.dir = he ? "rtl" : "ltr";
-    document.title = he ? "איזוניפיי" : "Balancify";
+    document.title = "Balancify";
     if ($("title")) $("title").textContent = (D.APP_NAME && (D.APP_NAME[lang] || D.APP_NAME.he)) || "";
     if ($("tagline")) $("tagline").textContent = (D.subtitle && (D.subtitle[lang] || D.subtitle.he)) || "";
     if ($("bg-btn")) $("bg-btn").textContent = t("bg");
