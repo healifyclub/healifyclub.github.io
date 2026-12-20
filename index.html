@@ -192,7 +192,7 @@
   .app img { width: 3rem; height: 3rem; border-radius: 0.875rem; box-shadow: 0 2px 8px rgba(0,0,0,0.35); }
   .app-name { font-size: 0.875rem; font-weight: 600; line-height: 1.3; }
   .app-sep { display: none; }
-  #app-grid .app, #more-list .app { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  #app-grid .app { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   .hidden-apps { margin-top: 1rem; text-align: center; }
   .hidden-toggle { background: none; border: 0; color: var(--muted); font: inherit; font-size: 0.8125rem; text-decoration: none; cursor: pointer; padding: 0.4rem; }
   .hidden-list[hidden] { display: none !important; }
@@ -202,17 +202,15 @@
   .hid-name { flex: 1; text-align: start; font-size: 0.875rem; }
   .hid-restore { border: 1.5px solid #d4af37; background: #0b2a6b; color: #f5d27a; border-radius: 999px; padding: 0.3rem 0.75rem; font: inherit; font-size: 0.8125rem; cursor: pointer; }
   /* reorder mode (להזיז): tiles wiggle; drag to a new spot; סיום leaves the mode */
-  html.dnd-on #app-grid li[data-href] .app, html.dnd-on #more-list li[data-href] .app { animation: tile-wiggle 0.32s ease-in-out infinite; }
-  html.dnd-on #app-grid li:nth-child(even) .app, html.dnd-on #more-list li:nth-child(even) .app { animation-delay: 0.12s; }
+  html.dnd-on #app-grid li[data-href] .app { animation: tile-wiggle 0.32s ease-in-out infinite; }
+  html.dnd-on #app-grid li:nth-child(even) .app { animation-delay: 0.12s; }
   html.dnd-on .app:hover { transform: none; }
   @keyframes tile-wiggle { 0%, 100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.4deg); } }
   @media (prefers-reduced-motion: reduce) {
-    html.dnd-on #app-grid li[data-href] .app, html.dnd-on #more-list li[data-href] .app { animation: none; }
+    html.dnd-on #app-grid li[data-href] .app { animation: none; }
   }
-  html.dnd-on #more-list { min-height: 3.5rem; }
   /* Only a touch that starts on a tile is a drag. The rest of the page keeps native scrolling. */
-  html.dnd-on #app-grid li[data-href], html.dnd-on #app-grid li[data-href] .app,
-  html.dnd-on #more-list li[data-href], html.dnd-on #more-list li[data-href] .app { touch-action: none; }
+  html.dnd-on #app-grid li[data-href], html.dnd-on #app-grid li[data-href] .app { touch-action: none; }
   .dnd-done { position: fixed; z-index: 80; left: 50%; bottom: calc(0.9rem + env(safe-area-inset-bottom)); transform: translateX(-50%);
     min-height: 2.75rem; padding: 0 1.4rem; border-radius: 999px; cursor: pointer; touch-action: manipulation; font: 700 1rem/1 "Heebo", system-ui, sans-serif;
     color: #fff6dc; background: linear-gradient(180deg, #1d4fb8, #143a8c); border: 1px solid #e3bd5b; box-shadow: 0 6px 18px rgba(8, 22, 60, 0.35); }
@@ -246,10 +244,6 @@
   .more-apps > summary::-webkit-details-marker { display: none; }
   .more-apps > summary .chev { display: inline-block; width: 0.55rem; height: 0.55rem; border-inline-end: 2px solid #f5c542; border-bottom: 2px solid #f5c542; transform: rotate(45deg); margin-top: -0.25rem; transition: transform 0.15s ease; }
   .more-apps[open] > summary .chev { transform: rotate(-135deg); margin-top: 0.2rem; }
-  .more-section { margin-top: 1rem; }
-  .more-head { margin: 0; text-align: center; font-size: 1rem; font-weight: 700; color: #f5c542; padding-bottom: 0.4rem; border-bottom: 1px solid var(--line); }
-  .more-grid { margin-top: 0.6rem; }
-  .more-grid .app { padding-block: 0.75rem; }
   .more-metrics { margin: 0 0.5rem 0.5rem; border-top: 1px solid var(--line); }
   .more-metrics > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 0.75rem; min-height: 3rem; padding: 0.4rem 0.5rem; border-radius: 0.5rem; color: var(--fg); font-size: 0.9375rem; }
   .more-metrics > summary::-webkit-details-marker { display: none; }
@@ -399,7 +393,6 @@
   <section class="apps" aria-labelledby="apps-title">
     <h2 id="apps-title" class="owner-hide"></h2>
     <ul class="app-grid" id="app-grid"></ul>
-    <section class="more-section" id="more-apps" hidden><h2 class="more-head" id="more-title"></h2><ul class="app-grid more-grid" id="more-list"></ul></section>
     <div class="hidden-apps" id="hidden-apps" hidden><button type="button" class="hidden-toggle" id="hidden-toggle"></button><ul class="hidden-list" id="hidden-list" hidden></ul></div>
     <button type="button" id="dnd-done" class="dnd-done" hidden>סיום</button>
     <div id="tile-menu" class="tile-menu" hidden dir="rtl" role="menu" aria-label="פעולות על האפליקציה">
@@ -493,7 +486,7 @@ var apps = [
   { href: "psychedelify/index.html", icon: "psychedelify/icon-192.png", he: "פסיכדליפיי", en: "Psychedelify", heLine: "לשימוש בריא ונכון בפסיכדליה", enLine: "For healthy, responsible psychedelic use" },
   { href: "workify/index.html", icon: "workify/icon-192.png", he: "וורקיפיי", en: "Workify", heLine: "המלצות לשכירים, מג׳וניורים ועד בכירים", enLine: "Recommendations for employees, from juniors to seniors" },
   { href: "activist/index.html", icon: "activist/icon-192.png?v=2", he: "אקטיביפיי", en: "Activify", heLine: "למצוא את דרכי הפעולה שמתאימות לך, למה שאכפת לך, לתשוקות ולחוזקות שלך, כדי להיות אקטיבי ולהשפיע ולשנות תחום בעולם", enLine: "Find the ways to act that fit you, what you care about, your passions and strengths, to be active and change a field in the world" },
-  { href: "depornify/index.html", icon: "depornify/icon-192.png?v=2", he: "דיפורניפיי", en: "Depornify", heLine: "גמילה מפורנו", enLine: "Quitting porn" },
+  { href: "depornify/index.html", icon: "depornify/icon-192.png?v=2", he: "Pornify", en: "Pornify", heLine: "גמילה מפורנו", enLine: "Quitting porn" },
   { href: "young/index.html",     icon: "young/icon-192.png",     he: "יאנגיפיי",      en: "Youngify",  heLine: "המלצות לצעירים לחיים טובים, בריאים ומשגשגים (בטא)", enLine: "Tips for young people for a good, healthy, thriving life (beta)" }
 ];
 
@@ -515,7 +508,7 @@ function ownerApps() {
   return { top: out, rest: rest };
 }
 var LOCK_SVG = '<svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg>';
-// Ron 2026-10-31: only the featured apps are tiles; every other app is a tile (icon + name) under the "שאר האפליקציות" heading, always visible, 3 per row (no dropdown).
+// Every app is one tile (icon + name) in the main grid, 3 per row. Featured apps stay first; the rest follow in the same grid.
 // All app descriptions are kept in docs/app-descriptions.md (heLine/enLine stay in the data above).
 function publicApps() {
   var top = [], used = [];
@@ -600,8 +593,8 @@ function renderApps(he) {
   var dnd = !!(window.RGHomeDnd && RGHomeDnd.moving());
   document.documentElement.classList.toggle("dnd-on", dnd);
   var doneBtn = document.getElementById("dnd-done"); if (doneBtn) doneBtn.hidden = !dnd;
-  set.top.forEach(function (app) {
-    if (app.hidden || (!app.sep && isUserHidden(app.href))) return;
+  function appendTile(app) {
+    if (!app || app.hidden || (!app.sep && isUserHidden(app.href))) return;
     if (app.sep) { var hr = document.createElement("li"); hr.className = "app-sep"; hr.setAttribute("role", "separator"); grid.appendChild(hr); return; }
     var li = document.createElement("li");
     li.setAttribute("data-href", app.href);
@@ -610,35 +603,23 @@ function renderApps(he) {
     a.href = app.href;
     var img = document.createElement("img");
     img.src = app.icon; img.alt = ""; img.width = 52; img.height = 52; img.loading = "lazy"; img.draggable = false;
-    a.appendChild(img); a.appendChild(appName(app, he)); // Ron 2026-11-01: icon + name only, no description
+    a.appendChild(img); a.appendChild(appName(app, he)); // icon + name only, no description
     li.appendChild(a);
     grid.appendChild(li);
-  });
-  var box = document.getElementById("more-apps"), list = document.getElementById("more-list");
-  document.getElementById("more-title").textContent = he ? "שאר האפליקציות" : "More apps";
-  list.innerHTML = "";
-  var rest = set.rest.filter(function (a) { return a && !a.hidden && !a.sep && !isUserHidden(a.href); });
-  rest.forEach(function (app) {
-    var li = document.createElement("li");
-    li.setAttribute("data-href", app.href);
-    var a = document.createElement("a");
-    a.className = "app";
-    a.href = app.href;
-    var img = document.createElement("img");
-    img.src = app.icon; img.alt = ""; img.width = 52; img.height = 52; img.loading = "lazy"; img.draggable = false;
-    a.appendChild(img); a.appendChild(appName(app, he));
-    li.appendChild(a);
-    list.appendChild(li);
+  }
+  set.top.forEach(appendTile);
+  (set.rest || []).forEach(function (app) {
+    if (app && app.sep) return; // separators only sit between the featured groups
+    appendTile(app);
   });
   renderHiddenApps(he, set);
-  box.hidden = !rest.length && !dnd; // Ron 2026-10-31: מדדים is now its own dropdown; signed in it stays as a drop target
 }
 
 /* Tile menu: long-press (~500ms) or right-click. A normal tap still opens the app. */
 var tileMenu = document.getElementById("tile-menu");
 var tilePress = null, tileBlockClick = false;
 function tileOf(node) {
-  var li = node && node.closest && node.closest("#app-grid li[data-href], #more-list li[data-href]");
+  var li = node && node.closest && node.closest("#app-grid li[data-href]");
   return li || null;
 }
 function closeTileMenu() { if (tileMenu) tileMenu.hidden = true; }
@@ -1095,7 +1076,7 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
       location.reload();
     });
   }
-  navigator.serviceWorker.register("sw.js?v=74", { scope: "./", updateViaCache: "none" }).then(function (reg) { if (reg.update) reg.update(); }).catch(function () {});
+  navigator.serviceWorker.register("sw.js?v=75", { scope: "./", updateViaCache: "none" }).then(function (reg) { if (reg.update) reg.update(); }).catch(function () {});
 }
 </script>
 <script>/* site metrics: real numbers only; all 0 until a real source is wired */
