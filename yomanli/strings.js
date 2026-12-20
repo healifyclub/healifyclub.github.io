@@ -51,7 +51,16 @@ window.RGMY_STRINGS = {
   "syncErrorPaused": "השרת מושהה כרגע. היומן נשאר במכשיר.",
   "syncErrorServer": "השמירה לענן נכשלה. היומן נשאר במכשיר.",
   "syncErrorTimeout": "השמירה לענן לא הסתיימה בזמן, אחרי כמה ניסיונות. היומן נשאר במכשיר.",
-  "del": "מחיקה"
+  "del": "מחיקה",
+  "menuBtn": "תפריט",
+  "homeBtn": "יומןלי, מסך הבית",
+  "menuLang": "שפה",
+  "menuZoom": "זום",
+  "menuNight": "מצב לילה",
+  "menuTheme": "ערכת נושא",
+  "menuSearch": "חיפוש",
+  "menuInstall": "התקנה למסך הבית",
+  "menuAccount": "חשבון"
  },
  "en": {
   "doc": "Journalify",
@@ -103,6 +112,15 @@ window.RGMY_STRINGS = {
   "syncErrorPaused": "The server is paused right now. The journal stayed on this device.",
   "syncErrorServer": "Saving to the cloud failed. The journal stayed on this device.",
   "syncErrorTimeout": "Saving to the cloud did not finish in time, after several tries. The journal stayed on this device.",
-  "del": "Delete"
+  "del": "Delete",
+  "menuBtn": "Menu",
+  "homeBtn": "Journalify, home",
+  "menuLang": "Language",
+  "menuZoom": "Zoom",
+  "menuNight": "Night mode",
+  "menuTheme": "Theme",
+  "menuSearch": "Search",
+  "menuInstall": "Install to home screen",
+  "menuAccount": "Account"
  }
 };
