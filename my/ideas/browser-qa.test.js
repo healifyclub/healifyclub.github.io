@@ -137,15 +137,15 @@ async function main() {
     await signPage.route("https://fra.cloud.appwrite.io/**", function (route) { route.abort(); });
     await signPage.addInitScript(userScript(cacheScript("QA-UNSYNCED", Date.now(), true)));
     await signPage.goto("http://127.0.0.1:" + PORT + "/my/ideas/", { waitUntil: "domcontentloaded" });
-    await signPage.waitForFunction(function () { return document.getElementById("build") && document.getElementById("build").textContent === "myideas-v68"; });
-    check(true, "the on-screen label shows myideas-v68");
+    await signPage.waitForFunction(function () { return document.getElementById("build") && document.getElementById("build").textContent === "myideas-v70"; });
+    check(true, "the on-screen label shows myideas-v70");
     var srcs = await signPage.evaluate(function () {
       return Array.prototype.map.call(document.scripts, function (s) { return s.src || ""; }).join("\n");
     });
-    check(srcs.indexOf("app.js?v=66") !== -1 && srcs.indexOf("attachments.js?v=1") !== -1 && srcs.indexOf("version.js?v=12") !== -1 && srcs.indexOf("rg-sync-status.js?v=9") !== -1 && srcs.indexOf("shared/rg-account.js?v=1") !== -1 && srcs.indexOf("sandbox-shared") === -1, "the page loads the bumped scripts");
+    check(srcs.indexOf("app.js?v=67") !== -1 && srcs.indexOf("attachments.js?v=1") !== -1 && srcs.indexOf("version.js?v=13") !== -1 && srcs.indexOf("rg-sync-status.js?v=9") !== -1 && srcs.indexOf("shared/rg-account.js?v=1") !== -1 && srcs.indexOf("sandbox-shared") === -1, "the page loads the bumped scripts");
     await signPage.evaluate(function () { document.getElementById("build").textContent = "rg-myideas-v8"; });
     await signPage.evaluate(function () { window.dispatchEvent(new Event("online")); });
-    await signPage.waitForFunction(function () { return document.getElementById("build").textContent === "myideas-v68"; });
+    await signPage.waitForFunction(function () { return document.getElementById("build").textContent === "myideas-v70"; });
     check(true, "the running script rewrites a stale v8 label");
     await sign.setOffline(true);
     await signPage.click("#menu-btn");
@@ -363,11 +363,20 @@ async function main() {
     check(fullIds.join(",") === "a1,a2,a3", "before a search the open list keeps its saved order");
     var closed = await searchPage.evaluate(function () {
       var row = document.getElementById("actrow");
-      var form = document.querySelector(".addform");
+      var form = document.querySelector("#addslot .addform");
+      var bars = document.querySelector(".listbars");
+      var panels = document.getElementById("panels");
       var notes = document.getElementById("notesbar");
-      return { search: !!(row && row.hidden), add: !!(form && form.hidden), notes: !notes || getComputedStyle(notes).display === "none" };
+      var fb = form && form.getBoundingClientRect();
+      var bb = bars && bars.getBoundingClientRect();
+      var pb = panels && panels.getBoundingClientRect();
+      return {
+        search: !!(row && row.hidden),
+        add: !!(form && !form.hidden && fb && bb && pb && fb.top >= bb.bottom - 2 && pb.top >= fb.bottom - 2),
+        notes: !notes || getComputedStyle(notes).display === "none"
+      };
     });
-    check(closed.search && closed.add && closed.notes, "search, the add row, and הצג הערות stay off the main page");
+    check(closed.search && closed.add && closed.notes, "search stays in the menu, the add field sits under the dropdowns and above the items, and הצג הערות stays off the main page");
     await searchPage.setViewportSize({ width: 393, height: 780 });
     var menuGeom = await searchPage.evaluate(function () {
       document.getElementById("menu-btn").click();

@@ -1180,17 +1180,70 @@
       (chips ? '<div class="fchips">' + chips + "</div>" : "") +
       "</li>"; // swipe right deletes, swipe left moves (no row icons, so the text gets the room)
   }
-  var addOpen = false, searchOpen = false;
+  var searchOpen = false;
+  /* Dictation uses the browser's Web Speech API. No key is stored. The button stays hidden when the API is missing. */
+  var MICSVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0"/><path d="M12 17v3"/></svg>';
+  var micRec = null;
+  function speechCtor() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
+  function speechLang() { return document.documentElement.lang === "en" ? "en-US" : "he-IL"; }
+  function stopMic() {
+    var r = micRec; micRec = null;
+    if (!r) return;
+    r.onresult = null; r.onerror = null; r.onend = null;
+    try { r.abort(); } catch (e) { try { r.stop(); } catch (e2) {} }
+    document.querySelectorAll(".addmic.on").forEach(function (b) {
+      b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); b.setAttribute("aria-label", t("micAdd"));
+    });
+  }
+  function paintMic() {
+    var ok = !!speechCtor();
+    document.querySelectorAll(".addmic").forEach(function (b) { b.hidden = !ok; });
+  }
+  function toggleMic(btn) {
+    if (!btn) return;
+    if (micRec) { stopMic(); return; }
+    var Ctor = speechCtor(); if (!Ctor) { btn.hidden = true; return; }
+    var form = btn.closest(".addform"), field = form && form.querySelector('[name="text"]');
+    if (!field) return;
+    var r;
+    try { r = new Ctor(); } catch (e) { btn.hidden = true; return; }
+    micRec = r;
+    var base = String(field.value || "");
+    r.lang = speechLang();
+    r.interimResults = true;
+    r.continuous = false;
+    r.maxAlternatives = 1;
+    r.onresult = function (ev) {
+      if (micRec !== r || !ev.results) return;
+      var said = "", i;
+      for (i = 0; i < ev.results.length; i++) said += ev.results[i][0].transcript;
+      said = said.replace(/\s+/g, " ").replace(/^\s+/, "").replace(/\s+$/, "");
+      if (!said) return;
+      var gap = base && !/\s$/.test(base) ? " " : "";
+      field.value = (base + gap + said).slice(0, 200);
+      if (field.classList && field.classList.contains("grow")) grow(field);
+    };
+    r.onerror = function () { if (micRec === r) stopMic(); };
+    r.onend = function () { if (micRec === r) stopMic(); };
+    btn.classList.add("on");
+    btn.setAttribute("aria-pressed", "true");
+    btn.setAttribute("aria-label", t("micStop"));
+    try { r.start(); } catch (e2) { stopMic(); }
+  }
+  /* Always on the open list, directly under the dropdowns. Menu → Add item focuses this field. */
+  function addBar(sec) {
+    var prices = hasPrices(sec);
+    return '<form class="addform" data-add="' + esc(sec) + '" autocomplete="off"><div class="addrow"><textarea name="text" class="grow" rows="1" maxlength="200" enterkeyhint="done" placeholder="' + esc(t("phTitle")) + '" aria-label="' + esc(t("phTitle")) + '"></textarea><button type="button" class="addmic" data-mic hidden aria-pressed="false" aria-label="' + esc(t("micAdd")) + '">' + MICSVG + '</button><button type="submit">' + esc(t("add")) + "</button></div>" +
+      '<div class="addextra"><div class="notewrap"><textarea name="note" class="notein" rows="2" maxlength="' + NOTE_MAX + '" placeholder="' + esc(t("phNote")) + '" aria-label="' + esc(t("phNote")) + '"></textarea><p class="notemax" hidden></p></div>' +
+      (prices ? '<input type="text" name="price" class="addprice" inputmode="decimal" maxlength="10" enterkeyhint="done" placeholder="₪" aria-label="' + esc(t("priceLabel")) + '">' : "") + "</div></form>";
+  }
   function panel(sec) {
     showP = hasPrices(sec); showC = isChk(sec);
     var act = live(sec).sort(byOrder), cked = [], chosen = [];
     if (showC) { cked = act.filter(function (x) { return !!x.ck; }); act = act.filter(function (x) { return !x.ck; }); } // checklist: the existing checked section
     else { chosen = act.filter(function (x) { return x.mark === "ok"; }); act = act.filter(function (x) { return x.mark !== "ok"; }); } // ✓ moves into נבחרים; clearing it returns the item
     var done = []; // old "done" נבחר stays off (Ron 31.10). ✓ uses mark, which already syncs.
-    return '<form class="addform"' + (addOpen ? "" : " hidden") + ' data-add="' + esc(sec) + '" autocomplete="off"><div class="addrow"><textarea name="text" class="grow" rows="1" maxlength="200" enterkeyhint="done" placeholder="' + esc(t("phTitle")) + '" aria-label="' + esc(t("phTitle")) + '"></textarea><button type="submit">' + esc(t("add")) + '</button><button type="button" class="addx" data-addx aria-label="' + esc(t("addClose")) + '">✕</button></div>' +
-      '<div class="addextra"><div class="notewrap"><textarea name="note" class="notein" rows="2" maxlength="' + NOTE_MAX + '" placeholder="' + esc(t("phNote")) + '" aria-label="' + esc(t("phNote")) + '"></textarea><p class="notemax" hidden></p></div>' +
-      (showP ? '<input type="text" name="price" class="addprice" inputmode="decimal" maxlength="10" enterkeyhint="done" placeholder="₪" aria-label="' + esc(t("priceLabel")) + '">' : "") + "</div></form>" +
-      (done.length ? '<details class="donebox" data-sec="' + esc(sec) + '"' + (doneOpen[sec] !== false ? " open" : "") + '><summary>' + esc(t("doneHead")) + "</summary>" +
+    return (done.length ? '<details class="donebox" data-sec="' + esc(sec) + '"' + (doneOpen[sec] !== false ? " open" : "") + '><summary>' + esc(t("doneHead")) + "</summary>" +
         '<div class="card listcard"><ul class="list" id="list-done">' + done.map(row).join("") + "</ul></div></details>" : "") +  // selected ("נבחר") group sits ABOVE the open items (Ron 30.10)
 
       (chosen.length ? '<div class="ckhead"><span aria-hidden="true">✓</span>' + esc(document.documentElement.lang !== "en" ? "נבחרים" : "Chosen") + ' <span class="ckn">(' + chosen.length + ')</span></div><div class="card listcard ckcard"><ul class="list" id="list-ck">' + chosen.map(row).join("") + "</ul></div>" : "") +
@@ -1223,10 +1276,11 @@
   function render() {
     var panels = $("panels"), pn = $("picker-name"); if (!panels || !pn) return;
     if (drag || idrag) { needRender = true; return; } // never rebuild under a finger that is dragging (a category or an item)
-    if (!uid) { pn.textContent = ""; closeMenu(); closeBoxMenu(); panels.innerHTML = ""; var nb0 = $("notesbar"); if (nb0) nb0.hidden = true; setStatus(); return; } // signed out: nothing private on the page
+    if (!uid) { pn.textContent = ""; closeMenu(); closeBoxMenu(); stopMic(); panels.innerHTML = ""; var slot0 = $("addslot"); if (slot0) slot0.innerHTML = ""; var nb0 = $("notesbar"); if (nb0) nb0.hidden = true; setStatus(); return; } // signed out: nothing private on the page
     var unm = false; for (var uk in items) { var ux = items[uk]; if (!ux.deleted && ux.type !== "meta" && ux.sec && isSel(ux)) { upd(uk, { done: false, dord: null }); unm = true; } } // unmark old "נבחר" items: one list only (Ron 31.10)
     if (unm) { pending = true; saveLocal(); syncSoon(); }
     if (editing && (!items[editing] || items[editing].deleted)) editing = null;
+    stopMic();
     var ae = document.activeElement, keep = null;
     if (ae && ae.closest && ae.closest(".addform")) keep = { form: ae.closest(".addform").getAttribute("data-add"), name: ae.name };
     var drafts = {}; document.querySelectorAll(".addform input,.addform textarea").forEach(function (i) { drafts[i.closest("form").getAttribute("data-add") + "/" + i.name] = i.value; });
@@ -1247,7 +1301,9 @@
     // (the ☰ list-edit button was removed: rename/delete/reorder live inside the list menu)
     if (menuOpen()) fillMenu();
     var hint = $("cathint"); if (hint) { hint.textContent = t("catHint"); hint.hidden = !!lsGet("rg-myideas-hint3"); }
-    panels.innerHTML = searchRaw() ? searchView() : (!cur ? '<div class="card empty"><p>' + esc(curBox() ? t("boxEmpty") : t("noCats")) + "</p></div>" : '<section role="tabpanel" data-panel="' + esc(cur) + '">' + panel(cur) + "</section>");
+    var searching = !!searchRaw(), slot = $("addslot");
+    if (slot) slot.innerHTML = (!searching && cur) ? addBar(cur) : "";
+    panels.innerHTML = searching ? searchView() : (!cur ? '<div class="card empty"><p>' + esc(curBox() ? t("boxEmpty") : t("noCats")) + "</p></div>" : '<section role="tabpanel" data-panel="' + esc(cur) + '">' + panel(cur) + "</section>");
     document.querySelectorAll(".addform input,.addform textarea").forEach(function (i) { var v = drafts[i.closest("form").getAttribute("data-add") + "/" + i.name]; if (v) i.value = v; });
     if (keep) { var k = document.querySelector('.addform[data-add="' + keep.form + '"] [name="' + keep.name + '"]'); if (k) k.focus(); }
     growAll();
@@ -1259,6 +1315,7 @@
     sumNow();
     document.querySelectorAll(".e-note, .notein").forEach(paintNoteMax);
     paintNotesAll();
+    paintMic();
     rendering = false;
     setStatus();
   }
@@ -2191,7 +2248,6 @@
     closeMenu();
     closeBoxMenu();
     editing = null;
-    addOpen = false;
     searchOpen = false;
     var s = $("list-search"); if (s) s.value = "";
     var row = $("actrow"); if (row) row.hidden = true;
@@ -2200,7 +2256,6 @@
     try { window.scrollTo({ top: 0 }); } catch (e) {}
   }
   function openSearch() {
-    addOpen = false;
     searchOpen = true;
     render();
     var row = $("actrow"); if (row) row.hidden = false;
@@ -2215,9 +2270,8 @@
     var s = $("list-search"); if (s) s.value = "";
     var row = $("actrow"); if (row) row.hidden = true;
     var clr = $("search-clear"); if (clr) clr.hidden = true;
-    addOpen = true;
     render();
-    var el = document.querySelector(".addform textarea[name=text]");
+    var el = document.querySelector("#addslot textarea[name=text]");
     if (!el) return;
     try { el.scrollIntoView({ block: "center" }); } catch (e2) {}
     el.focus();
@@ -2294,11 +2348,12 @@
       var nf = f.querySelector('[name="note"]'), pf = f.querySelector('[name="price"]'), pr = pf ? parsePrice(pf.value) : null;
       if (typeof pr === "number" && isNaN(pr)) { pf.focus(); pf.select(); return; }
       add(sec, ti.value, nf ? nf.value : "", pr); f.reset(); f.querySelectorAll("input,textarea").forEach(function (i) { i.value = ""; }); growAll();
-      addOpen = false; changed();
+      changed();
+      var n = document.querySelector('#addslot textarea[name="text"]'); if (n) n.focus();
     });
     main.addEventListener("keydown", function (e) {
       var f = e.target.closest && e.target.closest(".addform");
-      if (f && e.key === "Escape") { e.preventDefault(); addOpen = false; render(); return; }
+      if (f && e.key === "Escape") { e.preventDefault(); stopMic(); if (e.target && e.target.blur) e.target.blur(); return; }
       if (f && e.key === "Enter" && e.target.name === "text" && !e.isComposing) { e.preventDefault(); f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true })); }
       if (e.target.classList && e.target.classList.contains("body") && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.target.click(); }
       var ed = e.target.closest && e.target.closest("[data-ed]");
@@ -2330,7 +2385,8 @@
       if (id && picked.length) queueFiles(id, picked);
     });
     main.addEventListener("click", function (e) {
-      if (e.target.closest && e.target.closest("[data-addx]")) { e.preventDefault(); addOpen = false; render(); return; }
+      var micBtn = e.target.closest && e.target.closest("[data-mic]");
+      if (micBtn) { e.preventDefault(); toggleMic(micBtn); return; }
       if (noClick && e.target.closest(".list")) { noClick = false; e.preventDefault(); return; }
       if (e.target.closest && e.target.closest(".fatt")) {
         var why = filesApi() && filesApi().blockReason && filesApi().blockReason();
