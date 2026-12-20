@@ -127,9 +127,11 @@ var ySw = fs.readFileSync(path.join(root, "yomanli/sw.js"), "utf8");
 var yStrings = fs.readFileSync(path.join(root, "yomanli/strings.js"), "utf8");
 var yStore = fs.readFileSync(path.join(root, "yomanli/rg-store.js"), "utf8");
 assert(yHtml.indexOf("<title>Journalify</title>") !== -1, "Journalify keeps its English tab title");
-assert(yHtml.indexOf("rg-sync-status.js?v=1") !== -1 && yHtml.indexOf("rg-sync-status.js?v=1") < yHtml.indexOf("../shared/rg-account.js?v=1"), "Journalify loads the helper before the shared account script");
-assert(yHtml.indexOf("rg-store.js?v=1") !== -1 && yHtml.indexOf("../shared/rg-public-store.js") === -1, "Journalify uses its own store, not the shared one");
-assert(yHtml.indexOf("app.js?v=5") !== -1 && yHtml.indexOf("strings.js?v=6") !== -1, "Journalify cache-busts the changed scripts");
+assert(yHtml.indexOf("rg-sync-status.js?v=2") !== -1 && yHtml.indexOf("rg-sync-status.js?v=2") < yHtml.indexOf("../shared/rg-account.js?v=2"), "Journalify loads the helper before the shared account script");
+assert(yHtml.indexOf("rg-store.js?v=2") !== -1 && yHtml.indexOf("../shared/rg-public-store.js") === -1, "Journalify uses its own store, not the shared one");
+assert(yHtml.indexOf("app.js?v=6") !== -1 && yHtml.indexOf("strings.js?v=7") !== -1, "Journalify cache-busts the changed scripts");
+assert(yHtml.indexOf('id="app-home"') !== -1 && yHtml.indexOf('id="menu-btn"') !== -1 && yHtml.indexOf('id="appmenu"') !== -1, "Journalify header is the app icon and the menu button");
+assert(yHtml.indexOf('id="lang-sel"') !== -1 && yHtml.indexOf('id="theme-btn"') !== -1 && yHtml.indexOf("data-rg-account") !== -1, "language, theme, and account controls stay on the page");
 assert(yHtml.indexOf('id="status"') === -1, "Journalify no longer keeps the status under the journal");
 assert(yApp.indexOf('RGStore("pubyomanli"') !== -1, "Journalify still uses pubyomanli");
 assert(yApp.indexOf("openDeletion") !== -1 && yApp.indexOf("restoreBulk") !== -1 && yApp.indexOf("confirmBulk") !== -1, "Journalify opens the popup and can restore or upload");
@@ -138,9 +140,11 @@ assert(yStore.indexOf('APP = "pubyomanli"') === -1, "the store still takes the a
 assert(yStrings.indexOf('"doc": "Journalify"') !== -1 && yStrings.indexOf('"title": "יומןלי"') !== -1, "in-page Hebrew title stays יומןלי");
 assert(yStrings.indexOf("syncErrorTimeout") !== -1 && yStrings.indexOf("syncErrorAuth") !== -1, "Journalify has named sync errors in both places");
 assert(yApp.indexOf("rg-pub-yomanli-stat") !== -1 && yApp.indexOf('class="jhead"') !== -1 && yApp.indexOf('data-a="stat"') !== -1, "Journalify status sits beside היומן שלי and can fold");
+assert(yApp.indexOf('act === "export"') !== -1 && yApp.indexOf('act === "topics"') !== -1 && yApp.indexOf('act === "acct"') !== -1 && yApp.indexOf('act === "lang"') !== -1 && yApp.indexOf('act === "sync"') !== -1, "the menu still opens account, language, export, topics, and sync");
+assert(yStrings.indexOf('"menuBtn": "תפריט"') !== -1 && yStrings.indexOf('"menuBtn": "Menu"') !== -1, "the menu button is labeled in Hebrew and English");
 assert(yStrings.indexOf('"statusPeek": "שים לב"') !== -1, "a folded problem keeps a short notice");
-assert(ySw.indexOf('CACHE = "rg-pub-yomanli-v8"') !== -1, "Journalify service worker cache was bumped");
-assert(ySw.indexOf("rg-sync-status.js?v=1") !== -1 && ySw.indexOf("rg-store.js?v=1") !== -1 && ySw.indexOf("app.js?v=5") !== -1, "the Journalify service worker precaches the new scripts");
+assert(ySw.indexOf('CACHE = "rg-pub-yomanli-v9"') !== -1, "Journalify service worker cache was bumped");
+assert(ySw.indexOf("rg-sync-status.js?v=2") !== -1 && ySw.indexOf("rg-store.js?v=2") !== -1 && ySw.indexOf("app.js?v=6") !== -1 && ySw.indexOf("strings.js?v=7") !== -1, "the Journalify service worker precaches the new scripts");
 assert(yApp.indexOf("לחתוך") === -1 && yStrings.indexOf("לחתוך") === -1, "Journalify copy has no violent Hebrew");
 
 var pHtml = fs.readFileSync(path.join(root, "purchasify/index.html"), "utf8");
