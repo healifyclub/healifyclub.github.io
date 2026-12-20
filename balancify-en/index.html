@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<script>/* display size (rg-zoom, set from the top bar) before first paint */(function(){try{var z=+localStorage.getItem("rg-zoom");if([75,90,110,125,150].indexOf(z)>-1)document.documentElement.style.zoom=z/100;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d2a6b">
+<meta name="color-scheme" content="dark light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Balancify EN">
+<meta name="description" content="Balancify, calm, balance and flow.">
+<script>/* before first paint: theme (dark default) and background. English only: ignore saved language and any ?lang= query. */(function(){var d=document.documentElement,t="dark",b="sunset";try{t=localStorage.getItem("rg-balancify-en-theme")==="light"?"light":"dark";b=localStorage.getItem("rg-balancify-en-bg")||"sunset";if(!/^[a-z]+$/.test(b))b="sunset";}catch(e){}d.setAttribute("data-theme",t);d.style.setProperty("--bgimg",'url("../balancify/bg/'+b+'.webp")');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="light"?"#f4efe9":"#0d2a6b");d.lang="en";d.dir="ltr";})();</script>
+<title>Balancify EN</title>
+<link rel="manifest" href="manifest.json?v=1">
+<link rel="icon" href="icon.svg?v=1" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png?v=1">
+<link rel="preload" href="../shared/fonts/heebo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../shared/fonts/heebo.css">
+<link rel="stylesheet" href="../shared/rg-site.css">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div class="scene" aria-hidden="true"></div>
+<div class="wrap">
+  <header class="top">
+    <a hidden class="back" id="back" href="../index.html"></a>
+    <div class="tools">
+      <span data-rg-account style="display:inline-flex;min-width:0"></span>
+      <button type="button" class="pill" id="bg-btn"></button>
+      <button type="button" class="pill" id="theme-btn"><span class="ti"></span><span class="tl"></span></button>
+    </div>
+  </header>
+
+  <div class="hero">
+    <button type="button" class="hero-home" id="app-home" aria-label="Back to lists" title="Back to lists"><img src="icon.svg?v=1" alt="" width="56" height="56"></button>
+    <div class="menubar">
+    <button type="button" class="menubtn" id="menu-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="appmenu" aria-label="Menu" title="Menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6.5h18M3 12h18M3 17.5h18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    </button>
+    <div class="menu" id="appmenu" hidden role="menu">
+      <button type="button" role="menuitem" class="onlylist" id="home-btn" data-menu="back" aria-label="Back" title="Back"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Back</button>
+      <button type="button" role="menuitem" class="onlylist" id="notes-all" data-menu="notes" aria-pressed="true" aria-label="Notes" title="Notes"><span class="mic"><svg class="nshow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7.2L19 8.2V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 20V5A1.5 1.5 0 0 1 7.5 3.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 3.5V8.5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 13h7M8.5 16.5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="nhide" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7.2L19 8.2V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 20V5A1.5 1.5 0 0 1 7.5 3.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 3.5V8.5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 13h7M8.5 16.5h5M5 19L19 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>Notes</button>
+      <button type="button" role="menuitem" class="onlylist" id="add-open" data-menu="add" aria-label="Add" title="Add"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>Add</button>
+      <button type="button" role="menuitem" class="onlylist" id="print-btn" data-menu="print" aria-label="Print" title="Print"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3.5h10V8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6 17H4.8A1.8 1.8 0 0 1 3 15.2v-5A1.8 1.8 0 0 1 4.8 8.4h14.4A1.8 1.8 0 0 1 21 10.2v5a1.8 1.8 0 0 1-1.8 1.8H18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 13.5h10V21H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>Print</button>
+      <button type="button" role="menuitem" class="onlylist" id="search-open" data-menu="search" aria-pressed="false" aria-label="Search" title="Search"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L20.5 20.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>Search</button>
+      <button type="button" role="menuitem" id="hist-btn" data-menu="hist" aria-label="History" title="History"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v4.5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>History</button>
+      <button type="button" role="menuitem" id="backup-link" data-menu="bak" aria-label="Backup" title="Backup"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 11l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>Backup</button>
+      <button type="button" role="menuitem" id="zoom-menu" data-menu="zoom" aria-label="Zoom" title="Zoom"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.2 15.2L20.5 20.5M10.5 8v5M8 10.5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>Zoom</button>
+      <button type="button" role="menuitem" id="theme-menu" data-menu="theme" aria-label="Display" title="Display"><span class="mic"><svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5v2M12 18.5v2M5.1 5.1l1.4 1.4M17.5 17.5l1.4 1.4M3.5 12h2M18.5 12h2M5.1 18.9l1.4-1.4M17.5 6.5l1.4-1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8 8 0 1 1 9.8 4 6.4 6.4 0 0 0 20 14.2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>Display</button>
+      <button type="button" role="menuitem" id="color-menu" data-menu="colors" aria-label="Colors" title="Colors"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1 0 1.7-.8 1.7-1.7 0-.5-.2-.8-.5-1.1-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16.8a3.6 3.6 0 0 0 3.7-3.6A6.9 6.9 0 0 0 12 3.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="10.5" r="1" fill="currentColor"/><circle cx="10.2" cy="7.2" r="1" fill="currentColor"/><circle cx="14" cy="7" r="1" fill="currentColor"/><circle cx="16.4" cy="10" r="1" fill="currentColor"/></svg></span>Colors</button>
+      <button type="button" role="menuitem" id="acct-menu" data-menu="acct" aria-label="Account" title="Account"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 19.2c1.3-2.8 3.5-4.2 6.5-4.2s5.2 1.4 6.5 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>Account</button>
+    </div>
+    </div>
+  </div>
+
+  <main id="home">
+    <p class="movebar" id="movebar" hidden><span id="move-note"></span><button type="button" class="btn pri" id="move-done"></button></p>
+    <ul class="lists" id="lists"></ul>
+    <button type="button" class="addlist" id="add-list"></button>
+  </main>
+
+  <main id="list" hidden>
+    <div class="searchrow" id="searchrow" hidden>
+      <input type="text" id="search-q" maxlength="80" enterkeyhint="search" autocomplete="off" placeholder="Search this list" aria-label="Search this list">
+      <button type="button" class="searchx" id="search-x" aria-label="Clear and close" title="Clear and close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <h2 class="print-title" id="print-title"></h2>
+    <div id="panels"></div>
+  </main>
+
+  <div class="syncbox">
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+    <p class="lastsync" id="lastsync"></p>
+    <p class="lastsync" id="cloudat"></p>
+    <p class="lastsync" id="build"></p>
+  </div>
+  <p class="privnote"><svg class="rg-lock" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Data in this area is stored in your account, and only you can see it.</p>
+  <footer>
+    <p class="rg-copy">© 2026 Healify Ltd. All rights reserved.</p>
+  </footer>
+</div>
+
+<div class="sheet" id="bg-sheet" hidden>
+  <div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="bg-title">
+    <div class="sheet-head"><h3 id="bg-title"></h3><button type="button" class="x" id="bg-close" aria-label="Close">✕</button></div>
+    <div class="bg-grid" id="bg-grid"></div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<div class="sheet addsheet" id="add-sheet" hidden>
+  <div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="add-dlg-title">
+    <div class="sheet-head">
+      <h3 id="add-dlg-title">Add an item</h3>
+      <button type="button" class="x" id="add-close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <form id="add-form" autocomplete="off">
+      <input type="text" id="add-text" maxlength="200" enterkeyhint="done" placeholder="Item title" aria-label="Item title">
+      <textarea id="add-note" class="notein" rows="3" maxlength="2500" placeholder="Note" aria-label="Note"></textarea>
+      <p class="notemax" id="add-max" hidden></p>
+      <button type="submit" class="btn pri" id="add-btn">Add</button>
+    </form>
+  </div>
+</div>
+
+<script src="data.js?v=1"></script>
+<script src="version.js?v=1"></script>
+<script src="model.js?v=1"></script>
+<script src="rg-sync-status.js?v=1"></script>
+<script src="app.js?v=1"></script>
+<script src="../shared/rg-account.js?v=1"></script>
+<script>if (window.RGAccount) RGAccount.syncPrefs(["rg-balancify-en-theme", "rg-balancify-en-bg"]);</script>
+<script src="../shared/rg-topbar.js?v=10" data-nohome="1" data-slot="header.top"></script>
+
+<!-- rg-install: button only when the browser offers a real install prompt -->
+<style>#rg-inst-w{position:fixed;bottom:14px;inset-inline-start:14px;z-index:9999;font:14px/1.4 Heebo,system-ui,sans-serif}#rg-inst-w[hidden]{display:none}#rg-inst{display:block;font:600 15px/1.2 Heebo,system-ui,sans-serif;background:linear-gradient(135deg,#0b2a6b,#1e4fd1);color:#f5d27a;border:1.5px solid #d4af37;border-radius:22px;padding:9px 40px 9px 14px;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}#rg-inst-x{position:absolute;top:-10px;right:-10px;width:32px;height:32px;border-radius:50%;border:1.5px solid #d4af37;background:#0b1a3f;color:#f5d27a;font:700 18px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4);padding:0}</style>
+<div id="rg-inst-w" hidden><button id="rg-inst" type="button"></button><button id="rg-inst-x" type="button">✕</button></div>
+<script>(function(){
+if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(function(){});}
+var K="rg-balancify-en-inst-off",w=document.getElementById("rg-inst-w"),b=document.getElementById("rg-inst"),x=document.getElementById("rg-inst-x"),dp=null;
+function R(){b.textContent="📲 Install app";x.title="Close";x.setAttribute("aria-label","Close");}
+function sa(){return(window.matchMedia&&(matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||matchMedia("(display-mode: minimal-ui)").matches))||navigator.standalone===true;}
+function off(){try{return localStorage.getItem(K)==="1";}catch(e){return false;}}
+function U(){w.hidden=!(dp&&!sa()&&!off());}
+R();U();
+addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;U();});
+addEventListener("appinstalled",function(){dp=null;U();});
+b.onclick=function(){if(!dp)return;var d=dp;dp=null;U();d.prompt();};
+x.onclick=function(){try{localStorage.setItem(K,"1");}catch(e){}U();};
+})();</script>
+</body>
+</html>
