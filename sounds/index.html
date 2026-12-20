@@ -633,7 +633,7 @@
     if (REAL[id] && !realFail[id]) {
       if (realBufs[id]) return Promise.resolve(realBufs[id]);
       if (!realLoad[id]) {
-        realLoad[id] = fetch("audio/" + id + ".mp3?v=1").then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.arrayBuffer(); })
+        realLoad[id] = fetch("audio/" + id + ".mp3?v=2").then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.arrayBuffer(); })
           .then(function (data) { return new Promise(function (res, rej) { ctx.decodeAudioData(data, res, rej); }); })
           .then(function (ab) { realBufs[id] = ab; delete realLoad[id]; delete loading[id]; renderTiles(); return ab; },
                 function () { realFail[id] = 1; delete realLoad[id]; delete loading[id]; renderTiles(); return bufferFor(id); });
@@ -1110,7 +1110,7 @@
   // Warm up the saved mix in the background so ▶ starts fast (no sound until the user taps).
   st.on.forEach(function (id) { getSound(id).catch(function () {}); });
   if (window.RGSoundMixes) RGSoundMixes.onChange(function () { renderMixes(); });
-  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js?v=39", { scope: "./" }).catch(function () {});
+  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js?v=40", { scope: "./" }).catch(function () {});
 
   window.__mixer = { toneSpec: toneSpec, q: q, get state() { return st; }, get playing() { return playing; }, get ctx() { return ctx; }, voices: voices, keep: keep, buffers: buffers };
 })();
