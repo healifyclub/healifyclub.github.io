@@ -2,7 +2,7 @@
    Sub-apps (alarm/, relax/, sounds/, ...) have their own service workers with
    narrower scopes; this worker never touches their files, so it just lets those
    requests go straight to the network. */
-var CACHE = "rg-home-v75";
+var CACHE = "rg-home-v76";
 var FILES = ["./", "index.html", "home-dnd.js?v=36", "about/", "about/index.html", "shared/rg-account.js?v=1", "shared/rg-install.js?v=2", "shared/rg-topbar.js?v=4", "shared/fonts/heebo.css", "shared/rg-site.css", "shared/fonts/heebo-hebrew.woff2", "shared/fonts/heebo-latin.woff2", "shared/fonts/heebo-latin-ext.woff2", "assets/avatar.jpg", "manifest.json?v=39", "app-icon.svg", "app-icon-192.png", "app-icon-512.png", "app-icon-maskable-192.png", "app-icon-maskable-512.png", "apple-touch-icon.png", "favicon-32.png", "favicon.ico"];
 var BASE = new URL("./", self.location).pathname;          // directory of this worker
 var OWN = FILES.map(function (f) { return new URL(f, self.location).pathname; });

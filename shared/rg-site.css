@@ -38,7 +38,7 @@ html[data-theme="light"] .rg-install-hint { color: #0b1f4d; background: rgba(255
   #lang-he::after, .top .langs #he::after { content: "עב"; font-size: 13px; }
   #lang-en::after, .top .langs #en::after { content: "EN"; font-size: 13px; }
   header.top .lang button { padding: 6px 10px !important; }
-  /* Clockify (clock/, clockify/) */
+  /* Clockify (my/clock/) */
   .top { flex-wrap: nowrap !important; gap: 6px !important; }
   .top > .langs { flex: none; gap: 4px !important; }
   .top > .langs .pill { min-height: 36px; padding: 0 10px; }

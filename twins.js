@@ -1,5 +1,6 @@
-/* Live home list rule. One map of public path -> private path.
-   A signed-in list keeps the private app and drops the public twin.
+/* Live home list rule. One map of a leftover public path -> the my/ path.
+   The home grid lists my/ideas, my/journal, my/rehabify, my/calmify, my/shopping, and my/clock directly.
+   A signed-in list still collapses a leftover public href onto that my/ tile, so the two never both show.
    A signed-out list does not use this file. */
 (function (root, factory) {
   var api = factory();

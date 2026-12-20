@@ -73,7 +73,7 @@ assert(store.indexOf("lsSet(cacheKey(uid), null)") === -1, "public store does no
 assert(store.indexOf("RGIsolate.maySync(uid)") !== -1, "public store syncs only a real account");
 
 var root = path.join(__dirname, "..");
-var dirs = ["listify", "yomanli", "rehabify", "rogali", "purchasify", "smokify"];
+var dirs = ["smokify"];
 var banned = ["מאיה", "Moshe", "nattokinase", "lorivan", "seraquel", "trazodil", "אמנדה", "לבקר במרקטפלייס", "הרגלים שלי", "ניקויים", "נוטלה", "m:shopimport", "myideas", "myjournal", "myrehab", "mycalm", "rg-myideas", "rg-my-shopping", "rg-myjournal", "rg-myrehab", "rg-mycalm", "rg-myshop"];
 function walk(dir, out) {
   fs.readdirSync(dir).forEach(function (name) {
@@ -97,15 +97,32 @@ dirs.forEach(function (d) {
 });
 
 var home = fs.readFileSync(path.join(root, "index.html"), "utf8");
-["listify/index.html", "yomanli/index.html", "rehabify/index.html", "rogali/index.html", "purchasify/index.html", "smokify/index.html"].forEach(function (href) {
+["my/ideas/", "my/journal/", "my/rehabify/", "my/calmify/", "my/shopping/", "my/clock/", "smokify/index.html"].forEach(function (href) {
   assert(home.indexOf('href: "' + href + '"') !== -1, "homepage lists " + href);
 });
-assert(/\{\s*hidden:\s*true,\s*href:\s*"clockify\/index.html"/.test(home), "the public Clockify tile stays hidden");
+["listify/", "yomanli/", "rehabify/index.html", "rogali/", "purchasify/", "clockify/"].forEach(function (href) {
+  assert(home.indexOf(href) === -1, "homepage does not mention removed " + href);
+});
+assert(!/\{\s*hidden:\s*true,\s*href:\s*"my\/clock\/"/.test(home), "Clockify is visible on the home page");
 var myApps = fs.readFileSync(path.join(root, "my/apps.js"), "utf8");
-assert(/\{\s*hidden:\s*true,\s*href:\s*"clock\/"/.test(myApps), "the private clock stays hidden");
+assert(myApps.indexOf('href: "clock/"') !== -1, "my/apps.js lists Clockify");
+assert(!/\{\s*hidden:\s*true,\s*href:\s*"clock\/"/.test(myApps), "Clockify is not hidden in my/apps.js");
+var myHub = fs.readFileSync(path.join(root, "my/index.html"), "utf8");
+assert(myHub.indexOf('href="clock/"') !== -1 && myHub.indexOf('href="clock/" hidden') === -1, "the private hub shows Clockify");
+[
+  ["listify", "my/ideas"],
+  ["yomanli", "my/journal"],
+  ["rehabify", "my/rehabify"],
+  ["rogali", "my/calmify"],
+  ["purchasify", "my/shopping"],
+  ["clockify", "my/clock"]
+].forEach(function (pair) {
+  assert(!fs.existsSync(path.join(root, pair[0])), pair[0] + "/ is removed");
+  assert(fs.existsSync(path.join(root, pair[1])), pair[1] + "/ stays");
+});
 var sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
-assert(sw.indexOf("rg-home-v75") !== -1, "home service worker cache is bumped");
-assert(home.indexOf("sw.js?v=75") !== -1, "home page registers the bumped service worker");
+assert(sw.indexOf("rg-home-v76") !== -1, "home service worker cache is bumped");
+assert(home.indexOf("sw.js?v=76") !== -1, "home page registers the bumped service worker");
 
 assert(home.indexOf("healify-sandbox") === -1 && home.indexOf("yomanli-sandbox") === -1, "homepage does not link the sandboxes");
 var hIso = require(path.join(root, "healify-sandbox/rg-isolate.js"));
