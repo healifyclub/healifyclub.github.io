@@ -11,7 +11,8 @@
   var FB_KEY = "cookieFallback";
   var MAX = 10000000; // the live bucket rejects anything over 10 MB (10,000,000 bytes)
   var MAX_N = 20;
-  var MSG = {
+  /* Hebrew stays the fallback. On the page, the same wording lives in RGMY_STRINGS and follows the language. */
+  var HE = {
     needAccount: "כדי לצרף קבצים צריך להתחבר לחשבון.",
     needNet: "אין חיבור. כדי לצרף קבצים צריך חיבור לאינטרנט והתחברות לחשבון.",
     tooBig: "הקובץ גדול מדי. אפשר לצרף עד 10 מגה.",
@@ -23,6 +24,41 @@
     download: "הורדה",
     close: "סגירה"
   };
+  var EN = {
+    needAccount: "Sign in to attach files.",
+    needNet: "No connection. Attaching files needs an internet connection and a signed-in account.",
+    tooBig: "This file is too large. You can attach up to 10 MB.",
+    tooMany: "You can attach up to 20 files to an item.",
+    uploading: "Uploading file...",
+    upFail: "The file could not be attached. Try again.",
+    openFail: "The file could not be opened.",
+    delFail: "The file could not be deleted. Try again.",
+    download: "Download",
+    close: "Close"
+  };
+  var MSG_KEY = {
+    needAccount: "fileNeedAccount", needNet: "fileNeedNet", tooBig: "fileTooBig", tooMany: "fileTooMany",
+    uploading: "fileUploading", upFail: "fileUpFail", openFail: "fileOpenFail", delFail: "fileDelFail",
+    download: "fileDownload", close: "fileClose"
+  };
+  function uiLang() {
+    try { if (window.RGMy && typeof window.RGMy.lang === "function") return window.RGMy.lang() === "en" ? "en" : "he"; } catch (e) {}
+    try { if (document.documentElement && document.documentElement.lang === "en") return "en"; } catch (e2) {}
+    try { if (localStorage.getItem("rg-lang") === "en") return "en"; } catch (e3) {}
+    return "he";
+  }
+  function text(code) {
+    var key = MSG_KEY[code], s = "";
+    try {
+      if (key && window.RGMy && typeof window.RGMy.t === "function") s = window.RGMy.t(key) || "";
+    } catch (e) {}
+    if (s) return s;
+    return (uiLang() === "en" ? EN : HE)[code] || HE[code] || "";
+  }
+  var MSG = {};
+  Object.keys(HE).forEach(function (code) {
+    Object.defineProperty(MSG, code, { enumerable: true, get: function () { return text(code); } });
+  });
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }

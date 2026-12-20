@@ -291,12 +291,18 @@
   .sheet .mlist .mi { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .sheet .mi .mn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sheet .mi .mc { flex: none; color: var(--faint); font-size: 13px; font-weight: 700; }
+  .sheet .mcat { display: flex; flex-direction: column; gap: 6px; }
+  .sheet .mcat + .mcat { margin-top: 12px; }
+  .sheet .mcat-h { display: block; margin: 0; padding: 8px 14px; border-radius: 12px; border: 1.5px solid var(--accent); background: var(--bg); color: var(--accent); font: 800 16px/1.35 var(--sans); text-align: start; overflow-wrap: anywhere; }
+  html[data-theme="light"] .sheet .mcat-h { background: #0b2a6b; color: #f5c542; border-color: #c4a046; }
   @media (min-width: 700px) { /* computer: a smaller centered window */
     .sheetwrap { align-items: center; }
     .sheet { max-width: 420px; max-height: 80vh; padding: 14px 14px 12px; gap: 6px; }
     .sheet h3 { font-size: 16px; }
     .sheet .mi { min-height: 38px; padding: 0 12px; font-size: 14.5px; border-radius: 10px; }
     .sheet .mlist { gap: 4px; }
+    .sheet .mcat-h { font-size: 15px; padding: 6px 12px; }
+    .sheet .mcat + .mcat { margin-top: 8px; }
   }
   .status { display: block; text-align: center; margin: 14px auto 2px; padding: 0 12px; color: var(--muted); font-size: 12px; line-height: 1.4; opacity: .85; white-space: normal; overflow-wrap: anywhere; }
   .status:empty { display: none; }
@@ -571,7 +577,14 @@ window.RGMY_STRINGS = {
         restoreHidden: "מוסתרות בקובץ", restoreBuiltins: "רשימות קבועות בלי רשומה בקובץ יופיעו ריקות אחרי הטעינה.",
         restoreLoad: "טען לרשימות", restoreBad: "הקובץ הזה אינו קובץ שחזור של ליסטיפיי.",
         restoreRead: "לא הצלחתי לקרוא את הקובץ.", restoreNeed: "צריך להיות מחובר כדי לטעון.",
-        restoreDone: "הקובץ נטען. מה שהיה כאן נשמר כגיבוי במכשיר הזה.", restoreFail: "השמירה לא הצליחה." },
+        restoreDone: "הקובץ נטען. מה שהיה כאן נשמר כגיבוי במכשיר הזה.", restoreFail: "השמירה לא הצליחה.",
+        attachFile: "צרף קובץ", fileOpen: "פתיחת {x}", fileRemove: "הסרת {x}", fileDelAsk: "למחוק את הקובץ „{x}”?",
+        fileNeedAccount: "כדי לצרף קבצים צריך להתחבר לחשבון.",
+        fileNeedNet: "אין חיבור. כדי לצרף קבצים צריך חיבור לאינטרנט והתחברות לחשבון.",
+        fileTooBig: "הקובץ גדול מדי. אפשר לצרף עד 10 מגה.", fileTooMany: "אפשר לצרף עד 20 קבצים לפריט.",
+        fileUploading: "מעלה קובץ...", fileUpFail: "לא הצלחנו לצרף את הקובץ. נסה שוב.",
+        fileOpenFail: "לא הצלחנו לפתוח את הקובץ.", fileDelFail: "לא הצלחנו למחוק את הקובץ. נסה שוב.",
+        fileDownload: "הורדה", fileClose: "סגירה" },
   en: { doc: "Listify", title: "Listify", sub: "Your lists by category, saved in your account – only you can see them",
         catAdd: "New list", catPh: "List name", catKind: "Category type", create: "Create", kTask: "✓ Checklist", kIdea: "💡 Ideas", kGoal: "🎯 Goals",
         rename: "✏️ Rename", renameTitle: "Rename category", moveR: "Move right ▶", moveL: "◀ Move left", delCat: "🗑 Delete category",
@@ -607,7 +620,14 @@ window.RGMY_STRINGS = {
         restoreHidden: "Hidden in the file", restoreBuiltins: "Built-in lists with no record in the file show up empty after loading.",
         restoreLoad: "Load the lists", restoreBad: "This file is not a Listify restore file.",
         restoreRead: "The file could not be read.", restoreNeed: "Sign in to load this file.",
-        restoreDone: "The file was loaded. What was here was kept as a backup on this device.", restoreFail: "Could not save the lists." }
+        restoreDone: "The file was loaded. What was here was kept as a backup on this device.", restoreFail: "Could not save the lists.",
+        attachFile: "Attach file", fileOpen: "Open {x}", fileRemove: "Remove {x}", fileDelAsk: "Delete the file “{x}”?",
+        fileNeedAccount: "Sign in to attach files.",
+        fileNeedNet: "No connection. Attaching files needs an internet connection and a signed-in account.",
+        fileTooBig: "This file is too large. You can attach up to 10 MB.", fileTooMany: "You can attach up to 20 files to an item.",
+        fileUploading: "Uploading file...", fileUpFail: "The file could not be attached. Try again.",
+        fileOpenFail: "The file could not be opened.", fileDelFail: "The file could not be deleted. Try again.",
+        fileDownload: "Download", fileClose: "Close" }
 };
 </script>
 <script src="rg-sync-status.js?v=9"></script>
