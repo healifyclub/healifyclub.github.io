@@ -13,8 +13,8 @@ var ver = fs.readFileSync(path.join(dir, "version.js"), "utf8");
 var account = fs.readFileSync(path.join(dir, "../../shared/rg-account.js"), "utf8");
 
 assert.strictEqual(account.indexOf("attachments"), -1, "shared rg-account.js is not part of this feature");
-assert.ok(ver.indexOf('RG_MYIDEAS_CACHE = "rg-myideas-v72"') !== -1, "cache is v72");
-assert.strictEqual(app.indexOf("rg-myideas-v72"), -1, "app.js does not repeat the cache name");
+assert.ok(ver.indexOf('RG_MYIDEAS_CACHE = "rg-myideas-v73"') !== -1, "cache is v73");
+assert.strictEqual(app.indexOf("rg-myideas-v73"), -1, "app.js does not repeat the cache name");
 ["נחתך", "לחתוך"].forEach(function (w) {
   assert.strictEqual(src.indexOf(w), -1, "attachments.js avoids " + w);
   assert.strictEqual(app.indexOf(w), -1, "app.js avoids " + w);
@@ -23,7 +23,9 @@ var css = html.slice(html.indexOf(".ffiles"), html.indexOf(".fvpdf"));
 ["orange", "purple", "red", "gray", "pink", "lightblue", "#7fb6ff"].forEach(function (w) {
   assert.strictEqual(css.toLowerCase().indexOf(w), -1, "attachment styles avoid " + w);
 });
-assert.ok(app.indexOf("📎 צרף קובץ") !== -1, "each item editor has the attach control");
+assert.ok(app.indexOf('t("attachFile")') !== -1 && app.indexOf('class="fatt"') !== -1, "each item editor has the attach control");
+assert.strictEqual(app.indexOf("צרף קובץ"), -1, "the attach label is not hardcoded in the editor");
+assert.ok(html.indexOf('attachFile: "צרף קובץ"') !== -1 && html.indexOf('attachFile: "Attach file"') !== -1, "Hebrew keeps צרף קובץ and English says Attach file");
 assert.ok(src.indexOf('fd.append("permissions[]"') !== -1, "upload sends permissions[]");
 assert.ok(src.indexOf('"/storage/buckets/" + BUCKET + "/files"') !== -1 && src.indexOf('BUCKET = "attachments"') !== -1, "the bucket id is attachments");
 

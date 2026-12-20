@@ -304,10 +304,12 @@
     var b = boxRec(id);
     return b && !b.gone ? id : "";
   }
-  function listsNow() {
-    var bid = curBox();
-    return cats().filter(function (c) { return listBoxId(c) === bid; });
+  /* Same order as the list menu for one category: cats() is already sorted, then filtered to that box. */
+  function listsInBox(bid) {
+    var id = bid || "";
+    return cats().filter(function (c) { return listBoxId(c) === id; });
   }
+  function listsNow() { return listsInBox(curBox()); }
   function upBox(bid, patch) {
     var r = boxRec(bid), y = {}, k;
     if (!r) return;
@@ -1066,17 +1068,18 @@
     var F = filesApi();
     return F && F.normalize ? F.normalize(x && x.files) : [];
   }
+  function fileLabel(key, name) { return t(key).replace("{x}", name); }
   function fileChips(x) {
     return filesOf(x).map(function (f) {
-      return '<div class="frow"><button type="button" class="fchip" data-a="fopen" data-fid="' + esc(f.id) + '" aria-label="' + esc("פתיחת " + f.name) + '"><span class="fn">' + esc(f.name) + '</span></button>' +
-        '<button type="button" class="fchipx" data-a="fdel" data-fid="' + esc(f.id) + '" aria-label="' + esc("הסרת " + f.name) + '">✕</button></div>';
+      return '<div class="frow"><button type="button" class="fchip" data-a="fopen" data-fid="' + esc(f.id) + '" aria-label="' + esc(fileLabel("fileOpen", f.name)) + '"><span class="fn">' + esc(f.name) + '</span></button>' +
+        '<button type="button" class="fchipx" data-a="fdel" data-fid="' + esc(f.id) + '" aria-label="' + esc(fileLabel("fileRemove", f.name)) + '">✕</button></div>';
     }).join("");
   }
   function fileBlock(x) {
     var F = filesApi(), busy = fileBusy[x.id] || "", chips = fileChips(x);
     return '<div class="ffiles">' + (chips ? '<div class="fchips">' + chips + "</div>" : "") +
       '<p class="fstat" role="status"' + (busy ? "" : " hidden") + ">" + esc(busy) + "</p>" +
-      '<label class="fatt"' + (busy ? ' aria-disabled="true"' : "") + ">📎 צרף קובץ" +
+      '<label class="fatt"' + (busy ? ' aria-disabled="true"' : "") + ">📎 " + esc(t("attachFile")) +
       '<input type="file" class="finput" multiple' + (busy ? " disabled" : "") + "></label></div>";
   }
   function editor(x) {
@@ -1420,7 +1423,7 @@
     if (!meta) return;
     var why = F.blockReason ? F.blockReason() : "";
     if (why) { toast(why); return; }
-    if (!window.confirm("למחוק את הקובץ „" + meta.name + "”?")) return;
+    if (!window.confirm(fileLabel("fileDelAsk", meta.name))) return;
     F.remove(meta.id).then(function () { dropFile(id, fid); }, function (err) {
       if (err && err.status === 404) { dropFile(id, fid); return; }
       toast((err && err.message) || F.MSG.delFail);
@@ -1451,7 +1454,8 @@
       closeSheet(); done(v);
     });
   }
-  /* move one item to another list through a small menu (same save + sync as every other change) */
+  /* move one item to another list through a small menu (same save + sync as every other change).
+     Categories follow the category menu. Lists inside each category follow that category's list menu. */
   function moveTo(id, cid) {
     var c = catOf(cid); if (!c) return;
     if (editing === id) editing = null;
@@ -1459,9 +1463,16 @@
   }
   function moveMenu(id) {
     var x = items[id]; if (!x || x.deleted) return;
-    var from = x.sec, others = cats().filter(function (c) { return c.cat !== from; });
+    var from = x.sec, blocks = [];
+    boxViews().forEach(function (b) {
+      var lists = listsInBox(b.id).filter(function (c) { return c.cat !== from; });
+      if (!lists.length) return;
+      blocks.push('<section class="mcat"><h4 class="mcat-h">' + esc(b.name) + "</h4>" + lists.map(function (c) {
+        return '<button type="button" class="mi" data-s="to:' + esc(c.cat) + '"><span class="mn">' + esc(catName(c)) + '</span><span class="mc">' + live(c.cat).length + "</span></button>";
+      }).join("") + "</section>");
+    });
     var html = '<h3>' + esc(t("moveTitle")) + '</h3><p class="mnote">' + esc(label(x)) + "</p>";
-    if (others.length) html += '<div class="mlist">' + others.map(function (c) { return '<button type="button" class="mi" data-s="to:' + esc(c.cat) + '"><span class="mn">' + esc(catName(c)) + '</span><span class="mc">' + live(c.cat).length + "</span></button>"; }).join("") + "</div>";
+    if (blocks.length) html += '<div class="mlist">' + blocks.join("") + "</div>";
     else html += '<p class="mnote">' + esc(t("noOther")) + '</p><button type="button" class="mi big" data-s="new">' + esc("＋ " + t("catAdd")) + "</button>";
     html += '<div class="mrow"><button type="button" class="mi" data-s="x">' + esc(t("cancel")) + '</button><button type="button" class="mi dng" data-s="del">' + esc(t("delItem")) + "</button></div>";
     sheet(html, function (a) {
