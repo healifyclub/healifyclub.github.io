@@ -8,8 +8,8 @@
 <meta name="robots" content="noindex">
 <title>Journalify</title>
 <link rel="manifest" href="manifest.json?v=1">
-<link rel="icon" href="icon.svg?v=6" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-192.png?v=6">
+<link rel="icon" href="icon.svg?v=7" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png?v=7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="יומןלי">
 <script>(function(){var d=document.documentElement,l,t;try{l=localStorage.getItem("rg-lang");t=localStorage.getItem("rg-home-theme");}catch(e){}if(l==="en"){d.lang="en";d.dir="ltr";}d.setAttribute("data-theme",t==="light"?"light":"dark");if(t==="light"){var m=document.querySelector("meta[name=theme-color]");if(m)m.content="#f3efe6";}})();</script>
@@ -96,6 +96,44 @@
   #build:empty { display: none; }
   html[data-theme="light"] #build { color: #1A47A0; }
   @media (min-width: 700px) { .sheetwrap { align-items: center; } .sheet { max-width: 420px; } }
+  /* Listify header. The old top bar stays in the page so its buttons still work, and it takes no height. */
+  .wrap { padding-top: calc(8px + env(safe-area-inset-top)); }
+  header.topbar { display: none !important; height: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; border: 0 !important; }
+  html body .rgtb { min-height: 0 !important; height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; }
+  html body .rgtb .rgtb-acct,
+  html body .rgtb .rgacc-btn,
+  html body .rgtb .rgtb-bg,
+  html body .rgtb .rgtb-theme,
+  html body .rgtb .rgtb-zoom > .rgtb-b,
+  html body .rgtb .rgtb-lang > .rgtb-b { position: absolute !important; width: 1px !important; height: 1px !important; min-width: 0 !important; padding: 0 !important; margin: 0 !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; border: 0 !important; pointer-events: none !important; }
+  html body .rgtb .rgtb-zoom,
+  html body .rgtb .rgtb-lang { position: absolute !important; width: 0 !important; height: 0 !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; border: 0 !important; }
+  html body .rgtb .rgtb-zoom .rgtb-menu,
+  html body .rgtb .rgtb-lang .rgtb-menu { position: fixed !important; top: 68px !important; inset-inline-end: 16px !important; inset-inline-start: auto !important; z-index: 80 !important; }
+  .hero { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; padding: 0 0 6px; min-width: 0; }
+  .hero-home { width: 56px; height: 56px; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 16px; background: transparent; flex: none; }
+  .hero-home img { width: 56px; height: 56px; margin: 0; border-radius: 16px; box-shadow: none; display: block; }
+  .hero .menubar { margin-inline-start: auto; flex: none; }
+  .menubar { position: relative; display: flex; justify-content: flex-start; margin: 0; z-index: 45; }
+  .menubtn { width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; border-radius: 14px; border: 2px solid #f5c542; background: color-mix(in srgb, #0b2a6b 78%, #f5c542); color: #f5c542; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 0 0 3px rgba(11, 31, 77, .35); }
+  html[data-theme="light"] .menubtn { background: #f6f2ea; color: #8a6a10; border-color: #c4a046; box-shadow: none; }
+  .menubtn svg { width: 26px; height: 26px; display: block; }
+  .menubtn[aria-expanded="true"] { background: #f5c542; color: #0b2a6b; }
+  #appmenu { position: absolute; z-index: 50; inset-inline-end: 0; inset-inline-start: auto; top: calc(100% + 4px); min-width: 220px; max-width: calc(100vw - 32px); max-height: calc(100dvh - 70px - env(safe-area-inset-top)); overflow: auto; margin: 0; padding: 4px; border-radius: 16px; border: 1.5px solid #f5c542; background: #102454; box-shadow: 0 14px 36px rgba(0, 0, 0, .4); }
+  html[data-theme="light"] #appmenu { background: #f6f2ea; }
+  #appmenu button { display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: 100%; box-sizing: border-box; min-height: 40px; min-width: 40px; margin: 0; padding: 0 10px; border: 0; border-radius: 10px; background: transparent; color: #fff; font: 700 15px/1 var(--sans); text-align: start; text-decoration: none; box-shadow: none; white-space: nowrap; cursor: pointer; }
+  #appmenu button[hidden] { display: none !important; }
+  html[data-theme="light"] #appmenu button { color: #0b1f4d; }
+  #appmenu button:hover, #appmenu button:focus-visible, #appmenu button[aria-checked="true"] { background: color-mix(in srgb, #f5c542 18%, transparent); }
+  #appmenu .mic { width: 20px; height: 20px; flex: none; color: #f5c542; display: inline-flex; align-items: center; justify-content: center; }
+  html[data-theme="light"] #appmenu .mic { color: #8a6a10; }
+  #appmenu .mic svg { width: 20px; height: 20px; display: block; }
+  #menu-night .ic-moon { display: none; }
+  html[data-theme="light"] #menu-night .ic-sun { display: none; }
+  html[data-theme="light"] #menu-night .ic-moon { display: block; }
+  @media print {
+    .rgtb, .topbar, .hero, .menubar, .menu, #appmenu, #menu-btn { display: none !important; }
+  }
 </style>
 <script src="../../shared/rg-bg.js" data-app="myjournal" data-slot=".topbar .tools" data-before="#theme-btn"></script>
 </head>
@@ -108,6 +146,28 @@
       <button type="button" class="themebtn" id="theme-btn"></button>
     </div>
   </header>
+  <div class="hero">
+    <button type="button" class="hero-home" id="app-home" data-i18n-label="homeBtn" aria-label="יומןלי, מסך הבית" title="יומןלי, מסך הבית"><img src="icon.svg?v=7" alt="" width="56" height="56"></button>
+    <div class="menubar">
+      <button type="button" class="menubtn" id="menu-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="appmenu" data-i18n-label="menuBtn" aria-label="תפריט" title="תפריט">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6.5h18M3 12h18M3 17.5h18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      </button>
+      <div class="menu" id="appmenu" hidden role="menu">
+        <button type="button" role="menuitem" id="menu-lang" data-menu="lang"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 4c2.2 2.4 3.3 5.1 3.3 8s-1.1 5.6-3.3 8c-2.2-2.4-3.3-5.1-3.3-8s1.1-5.6 3.3-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="mlab" data-i18n="menuLang">שפה</span></button>
+        <button type="button" role="menuitem" id="menu-zoom" data-menu="zoom"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.2 15.2L20.5 20.5M10.5 8v5M8 10.5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="mlab" data-i18n="menuZoom">זום</span></button>
+        <button type="button" role="menuitem" id="menu-night" data-menu="night"><span class="mic" aria-hidden="true"><svg class="ic-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5v2M12 18.5v2M5.1 5.1l1.4 1.4M17.5 17.5l1.4 1.4M3.5 12h2M18.5 12h2M5.1 18.9l1.4-1.4M17.5 6.5l1.4-1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="ic-moon" viewBox="0 0 24 24"><path d="M20 14.2A8 8 0 1 1 9.8 4 6.4 6.4 0 0 0 20 14.2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="mlab" data-i18n="menuNight">מצב לילה</span></button>
+        <button type="button" role="menuitem" id="menu-theme" data-menu="theme"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1 0 1.7-.8 1.7-1.7 0-.5-.2-.8-.5-1.1-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16.8a3.6 3.6 0 0 0 3.7-3.6A6.9 6.9 0 0 0 12 3.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="10.5" r="1" fill="currentColor"/><circle cx="10.2" cy="7.2" r="1" fill="currentColor"/><circle cx="14" cy="7" r="1" fill="currentColor"/><circle cx="16.4" cy="10" r="1" fill="currentColor"/></svg></span><span class="mlab" data-i18n="menuTheme">ערכת נושא</span></button>
+        <button type="button" role="menuitem" id="menu-export" data-menu="export"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 11l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="mlab" data-i18n="export">גיבוי – הורדת קובץ</span></button>
+        <button type="button" role="menuitem" id="menu-topics" data-menu="topics"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 7h11M8 12h11M8 17h11M5 7h.01M5 12h.01M5 17h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="mlab" data-i18n="topicsTitle">ניהול נושאים</span></button>
+        <button type="button" role="menuitemradio" id="menu-day" data-menu="day" aria-checked="true"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 3.5v3M16 3.5v3M4 10h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="mlab" data-i18n="byDay">לפי יום</span></button>
+        <button type="button" role="menuitemradio" id="menu-topic" data-menu="topic" aria-checked="false"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12.5V5.5h7l8.2 8.2a1.5 1.5 0 0 1 0 2.1l-4.4 4.4a1.5 1.5 0 0 1-2.1 0L4 12.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="9" cy="9" r="1" fill="currentColor"/></svg></span><span class="mlab" data-i18n="byTopic">לפי נושא</span></button>
+        <button type="button" role="menuitem" id="menu-search" data-menu="search"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L20.5 20.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="mlab" data-i18n="menuSearch">חיפוש</span></button>
+        <button type="button" role="menuitem" id="menu-sync" data-menu="sync"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 0 1-12.8 5.3M4.5 12a7.5 7.5 0 0 1 12.8-5.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16.5 4.5H20V8M7.5 19.5H4V16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="mlab">הסתרת מצב השמירה</span></button>
+        <button type="button" role="menuitem" id="menu-install" data-menu="install"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 8h2M12 11v5M9.5 13.5 12 16l2.5-2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="mlab" data-i18n="menuInstall">התקנה למסך הבית</span></button>
+        <button type="button" role="menuitem" id="menu-acct" data-menu="acct"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 19.2c1.3-2.8 3.5-4.2 6.5-4.2s5.2 1.4 6.5 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="mlab" data-i18n="menuAccount">חשבון</span></button>
+      </div>
+    </div>
+  </div>
   <div class="backrow" hidden><a hidden class="back" data-i18n="backHub"></a></div>
   <section class="card gate" data-when="out" hidden>
     <div class="lock" aria-hidden="true">🔒</div>
@@ -123,12 +183,12 @@
   <div class="rg-install-wrap" id="install-wrap"><button type="button" class="rg-install" id="install-btn" data-i18n="install"></button><div class="rg-install-hint" id="install-hint" hidden></div></div>
   <footer data-i18n="footer"></footer>
 </div>
-<script src="strings.js?v=6"></script>
+<script src="strings.js?v=7"></script>
 <script src="rg-sync-status.js?v=1"></script>
 <script src="../../shared/rg-account.js?v=1"></script>
 <script src="../common.js"></script>
 <script src="rg-store.js?v=1"></script>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 <script src="../../shared/rg-topbar.js?v=6" data-nohome="1" data-slot=".topbar"></script>
 
 <!-- rg-install v3: button only when the browser offers a real install prompt -->

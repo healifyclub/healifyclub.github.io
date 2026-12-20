@@ -21,7 +21,7 @@
   /* Topic editor, same menu as Listify's categories: ⋮ then סידור / שינוי שם / מחיקה, ▲▼ and ☰, ＋ to add.
      Order is a pos field on the topic item (the same items row). No new storage key. */
   var catOpen = false, bmOpt = null, bmMove = false, bmSort = null, noClick = false, quiet = 0;
-  var BUILD = "rg-myjournal-v22";
+  var BUILD = "rg-myjournal-v23";
   var S = RGStore("myjournal", { onChange: function () { if (!quiet) render(); }, onStatus: setStatus, busy: typing });
   function typing() { var a = document.activeElement; return !!(a && a.closest && a.closest("#panels") && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); }
   function applyStatChrome() {
@@ -381,6 +381,136 @@
     panels.addEventListener("pointercancel", upE);
   }
 
+  /* Header menu, same drawer as Listify: the icon and ☰ stay on screen, and each row clicks a control that already exists. */
+  function closeBarMenus() {
+    document.querySelectorAll(".rgtb-menu").forEach(function (m) {
+      m.hidden = true;
+      var b = m.parentNode && m.parentNode.querySelector(".rgtb-b");
+      if (b) b.setAttribute("aria-expanded", "false");
+    });
+  }
+  function quietBar() {
+    document.querySelectorAll(".rgtb .rgtb-b, .rgtb .rgacc-btn").forEach(function (n) { n.setAttribute("tabindex", "-1"); });
+  }
+  function closeAppMenu() {
+    var m = $("appmenu"), b = $("menu-btn");
+    if (m) m.hidden = true;
+    if (b) b.setAttribute("aria-expanded", "false");
+  }
+  function openAppMenu() {
+    var m = $("appmenu"), b = $("menu-btn");
+    if (!m) return;
+    closeBarMenus();
+    if (catOpen) closeCatMenu();
+    paintMenuChrome();
+    m.hidden = false;
+    if (b) b.setAttribute("aria-expanded", "true");
+  }
+  function goAppHome() {
+    closeAppMenu();
+    closeBarMenus();
+    var bg = $("rgbg-sheet"); if (bg) bg.hidden = true;
+    try { window.scrollTo({ top: 0 }); } catch (e) {}
+  }
+  function openTopics() {
+    var d = document.querySelector("details.jtopics");
+    if (!d) return;
+    d.open = true;
+    var sum = d.querySelector("summary");
+    try { (sum || d).scrollIntoView({ block: "start" }); } catch (e) {}
+  }
+  function setView(v) {
+    if (v !== "day" && v !== "topic") return;
+    view = v;
+    lsSet("rg-myjournal-view", view);
+    render(true);
+    var chips = document.querySelector(".chips");
+    if (chips) try { chips.scrollIntoView({ block: "nearest" }); } catch (e) {}
+  }
+  function openSearch() {
+    var el = document.querySelector('#panels [data-a="q"]');
+    if (!el) return;
+    try { el.scrollIntoView({ block: "center" }); } catch (e) {}
+    el.focus();
+  }
+  function clickBar(sel) {
+    var n = document.querySelector(sel);
+    if (!n) return false;
+    n.click();
+    return true;
+  }
+  function installedDisplay() {
+    try {
+      if (navigator.standalone === true) return true;
+      if (!window.matchMedia) return false;
+      return window.matchMedia("(display-mode: standalone)").matches || window.matchMedia("(display-mode: fullscreen)").matches || window.matchMedia("(display-mode: minimal-ui)").matches;
+    } catch (e) { return false; }
+  }
+  function paintMenuChrome() {
+    ["app-home", "menu-btn"].forEach(function (id) {
+      var n = $(id); if (!n) return;
+      var lab = n.getAttribute("aria-label");
+      if (lab) n.title = lab;
+    });
+    var inst = $("menu-install");
+    if (inst) inst.hidden = installedDisplay();
+    var day = $("menu-day"), topic = $("menu-topic");
+    if (day) day.setAttribute("aria-checked", view === "day" ? "true" : "false");
+    if (topic) topic.setAttribute("aria-checked", view === "topic" ? "true" : "false");
+    var syncBtn = $("menu-sync"), syncLab = syncBtn && syncBtn.querySelector(".mlab");
+    if (syncLab) syncLab.textContent = t(statOpen ? "statusHide" : "statusShow");
+  }
+  function runAppMenu(act) {
+    closeAppMenu();
+    if (act === "lang") { setTimeout(function () { clickBar(".rgtb-lang > .rgtb-b"); }, 30); return; }
+    if (act === "zoom") { setTimeout(function () { clickBar(".rgtb-zoom > .rgtb-b"); }, 30); return; }
+    if (act === "night") { if (!clickBar(".rgtb-theme")) clickBar("#theme-btn"); return; }
+    if (act === "theme") { setTimeout(function () { clickBar(".rgtb-bg"); }, 30); return; }
+    if (act === "export") { exportJson(); return; }
+    if (act === "topics") { openTopics(); return; }
+    if (act === "day") { setView("day"); return; }
+    if (act === "topic") { setView("topic"); return; }
+    if (act === "search") { openSearch(); return; }
+    if (act === "sync") { toggleStat(); return; }
+    if (act === "install") { clickBar("#install-btn"); return; }
+    if (act === "acct") { setTimeout(function () { if (!clickBar(".rgtb .rgacc-btn")) clickBar(".rgacc-btn"); }, 30); return; }
+  }
+  function bootAppMenu() {
+    var home = $("app-home"), btn = $("menu-btn"), menu = $("appmenu");
+    paintMenuChrome();
+    if (window.matchMedia) {
+      ["standalone", "fullscreen", "minimal-ui"].forEach(function (mode) {
+        try {
+          var mq = window.matchMedia("(display-mode: " + mode + ")");
+          if (mq.addEventListener) mq.addEventListener("change", paintMenuChrome);
+          else if (mq.addListener) mq.addListener(paintMenuChrome);
+        } catch (e) {}
+      });
+    }
+    document.addEventListener("DOMContentLoaded", quietBar);
+    setTimeout(quietBar, 0);
+    setTimeout(quietBar, 400);
+    if (home) home.addEventListener("click", function () { goAppHome(); });
+    if (btn) btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (menu && menu.hidden) openAppMenu(); else closeAppMenu();
+    });
+    if (menu) menu.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("[data-menu]");
+      if (!b) return;
+      e.stopPropagation();
+      runAppMenu(b.getAttribute("data-menu"));
+    });
+    document.addEventListener("click", function (e) {
+      if (!menu || menu.hidden) return;
+      if (e.target.closest && (e.target.closest("#appmenu") || e.target.closest("#menu-btn") || e.target.closest(".rgtb-menu") || e.target.closest(".rgacc-back") || e.target.closest("#rgbg-sheet"))) return;
+      closeAppMenu();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && menu && !menu.hidden && !$("sheet")) { closeAppMenu(); if (btn) btn.focus(); }
+    });
+  }
+
   function boot() {
     var panels = $("panels");
     panels.addEventListener("focusout", function () { setTimeout(function () { if (deferred && !typing()) render(); }, 0); });
@@ -440,7 +570,8 @@
       if (e.key === "Escape" && !$("sheet") && catOpen) { closeCatMenu(); var p = $("box-picker"); if (p) p.focus(); }
     });
     bootCatDrag(panels);
-    M.onLang(function () { render(true); });
+    try { bootAppMenu(); } catch (e) { setTimeout(function () { throw e; }); }
+    M.onLang(function () { paintMenuChrome(); render(true); });
     render(true);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();

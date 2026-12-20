@@ -1,7 +1,7 @@
 /* Offline cache for the private "Journalify" app (my/journal/). Scope: my/journal/ only.
    Only the app shell is cached; personal data lives in the account (Appwrite, cross-origin, never cached here) and in localStorage. */
-var CACHE = "rg-myjournal-v22";
-var FILES = ["./", "index.html", "strings.js?v=6", "rg-sync-status.js?v=1", "rg-store.js?v=1", "app.js?v=7", "manifest.json?v=1", "icon.svg", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "../common.css", "../common.js", "../care.css",
+var CACHE = "rg-myjournal-v23";
+var FILES = ["./", "index.html", "strings.js?v=7", "rg-sync-status.js?v=1", "rg-store.js?v=1", "app.js?v=8", "manifest.json?v=1", "icon.svg?v=7", "icon-192.png?v=7", "icon-512.png", "icon-maskable-512.png", "../common.css", "../common.js", "../care.css",
   "../../shared/rg-account.js?v=1", "../../shared/rg-topbar.js?v=6", "../../shared/fonts/heebo.css", "../../shared/rg-site.css", "../../shared/fonts/heebo-hebrew.woff2", "../../shared/fonts/heebo-latin.woff2", "../../shared/fonts/heebo-latin-ext.woff2", "../../shared/rg-bg.js"];
 
 self.addEventListener("install", function (e) {
