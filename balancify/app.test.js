@@ -70,17 +70,25 @@ assert.ok(app.indexOf("nbtn") === -1 && app.indexOf("M16.5 3.5") === -1, "the pe
 assert.ok(html.indexOf('id="status"') !== -1 && html.indexOf('id="hist-btn"') !== -1 && html.indexOf('id="backup-link"') !== -1, "sync, history, and backup are on the page");
 assert.ok(html.indexOf('class="histrow"') === -1, "history and backup left the footer");
 assert.ok(app.indexOf("balancify") !== -1 && read("rg-sync-status.js").indexOf('appName !== "balancify"') !== -1, "cloud app id is balancify");
-assert.ok(ver.indexOf("rg-balancify-v37") !== -1 && sw.indexOf("RG_BALANCIFY_CACHE") !== -1, "cache version is v37");
-assert.ok(ver.indexOf("rg-balancify-v32") === -1, "the old cache name is not the current one");
-assert.ok(html.indexOf("app.js?v=20") !== -1 && sw.indexOf("app.js?v=20") !== -1, "app cache param is bumped");
-assert.ok(html.indexOf("style.css?v=19") !== -1 && sw.indexOf("style.css?v=19") !== -1, "style cache param is bumped");
-assert.ok(html.indexOf("version.js?v=11") !== -1 && sw.indexOf("version.js?v=11") !== -1, "version.js cache param is bumped");
+assert.ok(ver.indexOf("rg-balancify-v38") !== -1 && sw.indexOf("RG_BALANCIFY_CACHE") !== -1, "cache version is v38");
+assert.ok(ver.indexOf("rg-balancify-v37") === -1 && ver.indexOf("rg-balancify-v32") === -1, "the old cache name is not the current one");
+assert.ok(html.indexOf("app.js?v=21") !== -1 && sw.indexOf("app.js?v=21") !== -1, "app cache param is bumped");
+assert.ok(html.indexOf("style.css?v=20") !== -1 && sw.indexOf("style.css?v=20") !== -1, "style cache param is bumped");
+assert.ok(html.indexOf("version.js?v=12") !== -1 && sw.indexOf("version.js?v=12") !== -1, "version.js cache param is bumped");
 assert.ok(app.indexOf('x.mark === "ok" ? null : "ok"') !== -1, "a check toggles between chosen and empty");
 assert.ok(app.indexOf('=== "ok" ? "no"') === -1 && app.indexOf("on-no") === -1 && app.indexOf('? "✕"') === -1, "the skipped X state is not rendered");
 assert.ok(html.indexOf('id="menu-btn"') !== -1 && html.indexOf('id="appmenu"') !== -1, "one menu button opens the list tools");
-["חזרה", "הערות", "הוספה", "הדפסה", "חיפוש", "היסטוריה", "גיבוי", "שפה", "זום", "תצוגה", "צבעים", "חשבון"].forEach(function (word) {
+["חזרה", "הערות", "הוספה", "הדפסה", "חיפוש", "היסטוריה", "גיבוי", "זום", "תצוגה", "צבעים", "חשבון"].forEach(function (word) {
   assert.ok(html.indexOf(word) !== -1, "menu has " + word);
 });
+assert.ok(html.indexOf('id="lang-menu"') === -1 && html.indexOf('data-menu="lang"') === -1 && html.indexOf(">שפה<") === -1, "the language menu item is gone");
+assert.ok(html.indexOf('id="lang-he"') === -1 && html.indexOf('id="lang-en"') === -1 && html.indexOf('class="lang"') === -1, "the language toggle is gone");
+assert.ok(html.indexOf('d.lang="he"') !== -1 && html.indexOf('d.dir="rtl"') !== -1, "the page is Hebrew RTL before first paint");
+assert.ok(html.indexOf('getItem("rg-lang")') === -1 && html.indexOf("Install app") === -1, "a saved language does not switch the page or the install button");
+assert.ok(app.indexOf('var lang = "he"') !== -1, "the UI language variable is Hebrew");
+assert.ok(app.indexOf('d.lang = "he"') !== -1 && app.indexOf('d.dir = "rtl"') !== -1, "the document is forced to Hebrew RTL");
+assert.ok(app.indexOf("LANG_KEY") === -1 && app.indexOf('lang = "en"') === -1 && app.indexOf('clickBar(".rgtb-lang') === -1, "nothing switches the language");
+assert.ok(css.indexOf(".rgtb-lang{display:none") !== -1, "the shared language control stays hidden");
 assert.ok(html.indexOf('class="hero"') < html.indexOf('id="menu-btn"') && html.indexOf('id="menu-btn"') < html.indexOf('id="home"'), "the menu button is in the app header, before either screen");
 assert.ok(app.indexOf('clickBar(".rgacc-btn")') !== -1, "the account menu item clicks the shared pill");
 assert.ok(css.indexOf("grid-template-columns:44px 44px minmax(0,1fr) 44px") !== -1, "every item row uses the same fixed columns");
@@ -96,7 +104,7 @@ assert.ok(css.indexOf(".tundo{flex:none;min-width:44px;min-height:44px") !== -1,
 assert.ok(html.indexOf('id="title"') === -1 && html.indexOf('id="tagline"') === -1, "the header title and tagline are gone");
 assert.ok(html.indexOf('id="app-home"') !== -1, "the app icon is a home button");
 assert.ok(css.indexOf("@media print") !== -1, "printing has its own stylesheet");
-assert.ok(app.indexOf('clickBar(".rgtb-theme")') !== -1 && app.indexOf('clickBar(".rgtb-bg")') !== -1 && app.indexOf('clickBar(".rgtb-lang > .rgtb-b")') !== -1 && app.indexOf('clickBar(".rgtb-zoom > .rgtb-b")') !== -1, "menu items call the top-bar buttons");
+assert.ok(app.indexOf('clickBar(".rgtb-theme")') !== -1 && app.indexOf('clickBar(".rgtb-bg")') !== -1 && app.indexOf('clickBar(".rgtb-zoom > .rgtb-b")') !== -1, "menu items call the top-bar buttons");
 assert.ok(app.indexOf("AXIS = 12") !== -1 && app.indexOf("SWIPE = 0.35") !== -1, "swipe thresholds match Listify");
 assert.ok(app.indexOf('closest(".notetog")') !== -1, "a swipe does not start on the note toggle");
 assert.ok(app.indexOf("delWithUndo") !== -1 && app.indexOf("delListWithUndo") !== -1, "a destructive swipe keeps undo");
@@ -181,7 +189,8 @@ assert.strictEqual(manJson.id, "/balancify/");
 assert.strictEqual(manJson.start_url, "./");
 assert.strictEqual(manJson.scope, "./");
 assert.ok(html.indexOf("rg-balancify-theme") !== -1 && html.indexOf("rg-balancify-bg") !== -1, "theme and background keys stay the live ones");
-assert.ok(html.indexOf('syncPrefs(["rg-lang", "rg-balancify-theme", "rg-balancify-bg"])') !== -1, "theme and background still sync with the account");
+assert.ok(html.indexOf('syncPrefs(["rg-lang", "rg-balancify-theme", "rg-balancify-bg"]') !== -1, "theme and background still sync with the account");
+assert.ok(html.indexOf('delete c["rg-lang"]') !== -1, "a synced language value is kept and not applied to the page");
 assert.ok(html.indexOf("sandbox-tag") === -1, "the sandbox badge is gone");
 assert.ok(read("model.js").indexOf("removeItem") === -1, "adopting the old keys never deletes them");
 ["app.js", "model.js", "rg-sync-status.js", "index.html", "sw.js", "version.js", "manifest.json", "style.css", "data.js"].forEach(function (name) {

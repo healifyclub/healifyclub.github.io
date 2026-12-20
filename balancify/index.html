@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Balancify">
 <meta name="description" content="איזוניפיי · הרגעה, איזון וזרימה. Balancify, calm, balance and flow.">
-<script>/* before first paint: theme (dark default), background, language */(function(){var d=document.documentElement,t="dark",b="sunset";try{t=localStorage.getItem("rg-balancify-theme")==="light"?"light":"dark";b=localStorage.getItem("rg-balancify-bg")||"sunset";if(!/^[a-z]+$/.test(b))b="sunset";}catch(e){}d.setAttribute("data-theme",t);d.style.setProperty("--bgimg",'url("bg/'+b+'.webp")');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="light"?"#f4efe9":"#0d2a6b");try{if(localStorage.getItem("rg-lang")==="en"){d.lang="en";d.dir="ltr";}}catch(e){}})();</script>
+<script>/* before first paint: theme (dark default) and background. Hebrew only: ignore saved language and any ?lang= query. */(function(){var d=document.documentElement,t="dark",b="sunset";try{t=localStorage.getItem("rg-balancify-theme")==="light"?"light":"dark";b=localStorage.getItem("rg-balancify-bg")||"sunset";if(!/^[a-z]+$/.test(b))b="sunset";}catch(e){}d.setAttribute("data-theme",t);d.style.setProperty("--bgimg",'url("bg/'+b+'.webp")');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="light"?"#f4efe9":"#0d2a6b");d.lang="he";d.dir="rtl";})();</script>
 <title>Balancify</title>
 <link rel="manifest" href="manifest.json?v=12">
 <link rel="icon" href="icon.svg?v=8" type="image/svg+xml">
@@ -19,7 +19,7 @@
 <link rel="preload" href="../shared/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../shared/fonts/heebo.css">
 <link rel="stylesheet" href="../shared/rg-site.css">
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
 <div class="scene" aria-hidden="true"></div>
@@ -30,10 +30,6 @@
       <span data-rg-account style="display:inline-flex;min-width:0"></span>
       <button type="button" class="pill" id="bg-btn"></button>
       <button type="button" class="pill" id="theme-btn"><span class="ti"></span><span class="tl"></span></button>
-      <div class="lang" role="group" aria-label="Language / שפה">
-        <button type="button" id="lang-he" aria-pressed="true">עב</button>
-        <button type="button" id="lang-en" aria-pressed="false">EN</button>
-      </div>
     </div>
   </header>
 
@@ -51,7 +47,6 @@
       <button type="button" role="menuitem" class="onlylist" id="search-open" data-menu="search" aria-pressed="false" aria-label="חיפוש" title="חיפוש"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L20.5 20.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>חיפוש</button>
       <button type="button" role="menuitem" id="hist-btn" data-menu="hist" aria-label="היסטוריה" title="היסטוריה"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v4.5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>היסטוריה</button>
       <button type="button" role="menuitem" id="backup-link" data-menu="bak" aria-label="גיבוי" title="גיבוי"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 11l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>גיבוי</button>
-      <button type="button" role="menuitem" id="lang-menu" data-menu="lang" aria-label="שפה" title="שפה"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 4c2.2 2.4 3.3 5.1 3.3 8s-1.1 5.6-3.3 8c-2.2-2.4-3.3-5.1-3.3-8s1.1-5.6 3.3-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>שפה</button>
       <button type="button" role="menuitem" id="zoom-menu" data-menu="zoom" aria-label="זום" title="זום"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.2 15.2L20.5 20.5M10.5 8v5M8 10.5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>זום</button>
       <button type="button" role="menuitem" id="theme-menu" data-menu="theme" aria-label="תצוגה" title="תצוגה"><span class="mic"><svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5v2M12 18.5v2M5.1 5.1l1.4 1.4M17.5 17.5l1.4 1.4M3.5 12h2M18.5 12h2M5.1 18.9l1.4-1.4M17.5 6.5l1.4-1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8 8 0 1 1 9.8 4 6.4 6.4 0 0 0 20 14.2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>תצוגה</button>
       <button type="button" role="menuitem" id="color-menu" data-menu="colors" aria-label="צבעים" title="צבעים"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1 0 1.7-.8 1.7-1.7 0-.5-.2-.8-.5-1.1-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16.8a3.6 3.6 0 0 0 3.7-3.6A6.9 6.9 0 0 0 12 3.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="10.5" r="1" fill="currentColor"/><circle cx="10.2" cy="7.2" r="1" fill="currentColor"/><circle cx="14" cy="7" r="1" fill="currentColor"/><circle cx="16.4" cy="10" r="1" fill="currentColor"/></svg></span>צבעים</button>
@@ -111,12 +106,12 @@
 </div>
 
 <script src="data.js?v=11"></script>
-<script src="version.js?v=11"></script>
+<script src="version.js?v=12"></script>
 <script src="model.js?v=5"></script>
 <script src="rg-sync-status.js?v=5"></script>
-<script src="app.js?v=20"></script>
+<script src="app.js?v=21"></script>
 <script src="../shared/rg-account.js?v=1"></script>
-<script>if (window.RGAccount) RGAccount.syncPrefs(["rg-lang", "rg-balancify-theme", "rg-balancify-bg"]);</script>
+<script>if (window.RGAccount) RGAccount.syncPrefs(["rg-lang", "rg-balancify-theme", "rg-balancify-bg"], function (c) { if (c) delete c["rg-lang"]; });</script>
 <script src="../shared/rg-topbar.js?v=10" data-nohome="1" data-slot="header.top"></script>
 
 <!-- rg-install v3: button only when the browser offers a real install prompt -->
@@ -125,15 +120,11 @@
 <script>(function(){
 if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(function(){});}
 var K="rg-inst-off",w=document.getElementById("rg-inst-w"),b=document.getElementById("rg-inst"),x=document.getElementById("rg-inst-x"),dp=null;
-var T={he:{b:"📲 התקנה למסך הבית",x:"סגירה"},en:{b:"📲 Install app",x:"Close"}};
-function L(){var l="";try{l=localStorage.getItem("rg-lang")||"";}catch(e){}if(l!=="en"&&l!=="he")l=/^en/i.test(document.documentElement.lang)?"en":"he";return l;}
-function R(){var t=T[L()];b.textContent=t.b;x.title=t.x;x.setAttribute("aria-label",t.x);}
+function R(){b.textContent="📲 התקנה למסך הבית";x.title="סגירה";x.setAttribute("aria-label","סגירה");}
 function sa(){return(window.matchMedia&&(matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||matchMedia("(display-mode: minimal-ui)").matches))||navigator.standalone===true;}
 function off(){try{return localStorage.getItem(K)==="1";}catch(e){return false;}}
 function U(){w.hidden=!(dp&&!sa()&&!off());}
 R();U();
-addEventListener("storage",function(e){if(e.key==="rg-lang")R();});addEventListener("rg-lang",R);
-new MutationObserver(R).observe(document.documentElement,{attributes:true,attributeFilter:["lang","dir"]});
 addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;U();});
 addEventListener("appinstalled",function(){dp=null;U();});
 b.onclick=function(){if(!dp)return;var d=dp;dp=null;U();d.prompt();};

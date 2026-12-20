@@ -8,7 +8,7 @@
 (function () {
   "use strict";
   var M = window.BALModel, D = window.BAL_DATA;
-  var LANG_KEY = "rg-lang", THEME_KEY = "rg-balancify-theme", BG_KEY = "rg-balancify-bg";
+  var THEME_KEY = "rg-balancify-theme", BG_KEY = "rg-balancify-bg";
   var NOTE_MAX = 2500;
   var S = {
     he: {
@@ -82,7 +82,7 @@
   function cleanNote(s) { return String(s || "").replace(/[ \t\u00a0]+/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, NOTE_MAX); }
   function t(k) { return S[lang][k]; }
 
-  var lang = get(LANG_KEY) === "en" ? "en" : "he";
+  var lang = "he";
   var theme = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
   var bg = get(BG_KEY) || D.defaultBg;
   if (!D.backgrounds.some(function (b) { return b.id === bg; })) bg = D.defaultBg;
@@ -1163,11 +1163,15 @@
       grid.appendChild(o);
     });
   }
+  function lockHebrew() {
+    lang = "he";
+    var d = document.documentElement;
+    if (d.lang !== "he") d.lang = "he";
+    if (d.dir !== "rtl") d.dir = "rtl";
+    if (document.title !== "Balancify") document.title = "Balancify";
+  }
   function paintChrome() {
-    var he = lang !== "en";
-    document.documentElement.lang = he ? "he" : "en";
-    document.documentElement.dir = he ? "rtl" : "ltr";
-    document.title = "Balancify";
+    lockHebrew();
     if ($("title")) $("title").textContent = (D.APP_NAME && (D.APP_NAME[lang] || D.APP_NAME.he)) || "";
     if ($("tagline")) $("tagline").textContent = (D.subtitle && (D.subtitle[lang] || D.subtitle.he)) || "";
     if ($("bg-btn")) $("bg-btn").textContent = t("bg");
@@ -1179,8 +1183,6 @@
     if ($("add-dlg-title")) $("add-dlg-title").textContent = t("addDlg");
     if ($("search-q")) { $("search-q").placeholder = t("searchPh"); $("search-q").setAttribute("aria-label", t("searchPh")); }
     if ($("search-x")) { $("search-x").setAttribute("aria-label", t("searchClose")); $("search-x").title = t("searchClose"); }
-    if ($("lang-he")) $("lang-he").setAttribute("aria-pressed", he ? "true" : "false");
-    if ($("lang-en")) $("lang-en").setAttribute("aria-pressed", he ? "false" : "true");
     applyTheme();
     renderBg();
   }
@@ -1260,7 +1262,6 @@
     if (act === "search") { openSearch(); return; }
     if (act === "hist") { openHistory(); return; }
     if (act === "bak") { downloadBackup(); return; }
-    if (act === "lang") { setTimeout(function () { clickBar(".rgtb-lang > .rgtb-b"); }, 30); return; }
     if (act === "zoom") { setTimeout(function () { clickBar(".rgtb-zoom > .rgtb-b"); }, 30); return; }
     if (act === "theme") { clickBar(".rgtb-theme"); return; }
     if (act === "colors") { clickBar(".rgtb-bg"); return; }
@@ -1285,8 +1286,8 @@
     paintChrome();
     route();
     bootGestures();
-    if ($("lang-he")) $("lang-he").onclick = function () { lang = "he"; set(LANG_KEY, "he"); paintChrome(); render(); };
-    if ($("lang-en")) $("lang-en").onclick = function () { lang = "en"; set(LANG_KEY, "en"); paintChrome(); render(); };
+    try { new MutationObserver(lockHebrew).observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "dir"] }); } catch (e) {}
+    window.addEventListener("pageshow", lockHebrew);
     if ($("theme-btn")) $("theme-btn").onclick = function () { theme = theme === "light" ? "dark" : "light"; set(THEME_KEY, theme); applyTheme(); };
     if ($("bg-btn")) $("bg-btn").onclick = function () { $("bg-sheet").hidden = false; };
     if ($("bg-close")) $("bg-close").onclick = function () { $("bg-sheet").hidden = true; };

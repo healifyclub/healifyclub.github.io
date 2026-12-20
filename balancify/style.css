@@ -32,9 +32,6 @@ html[data-theme=light] .scene{background:linear-gradient(180deg,rgba(246,242,234
 header.top{display:none !important;height:0 !important;min-height:0 !important;margin:0 !important;padding:0 !important;overflow:hidden !important}
 .tools{display:flex;align-items:center;gap:6px;min-width:0}
 .pill{display:inline-flex;align-items:center;gap:5px;min-height:36px;font:700 13px var(--sans);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 10px}
-.lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--card)}
-.lang button{font:800 12.5px var(--sans);color:var(--muted);background:none;border:0;border-radius:999px;padding:6px 10px}
-.lang button[aria-pressed=true]{background:var(--accent);color:var(--accentink)}
 .hero{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 6px;min-width:0}
 .hero-home{width:56px;height:56px;min-width:44px;min-height:44px;padding:0;border:0;border-radius:16px;background:transparent;flex:none}
 .hero-home img,.hero img{width:56px;height:56px;border-radius:16px;display:block}
@@ -222,12 +219,10 @@ html body .rgtb .rgtb-acct,
 html body .rgtb .rgacc-btn{position:absolute !important;width:1px !important;height:1px !important;min-width:0 !important;padding:0 !important;margin:0 !important;overflow:hidden !important;clip:rect(0,0,0,0) !important;border:0 !important;pointer-events:none !important}
 html body .rgtb .rgtb-bg,
 html body .rgtb .rgtb-theme,
-html body .rgtb .rgtb-zoom > .rgtb-b,
-html body .rgtb .rgtb-lang > .rgtb-b{position:absolute !important;width:1px !important;height:1px !important;min-width:0 !important;padding:0 !important;margin:0 !important;overflow:hidden !important;clip:rect(0,0,0,0) !important;border:0 !important;pointer-events:none !important}
-html body .rgtb .rgtb-zoom,
-html body .rgtb .rgtb-lang{position:absolute !important;width:0 !important;height:0 !important;min-width:0 !important;margin:0 !important;padding:0 !important;overflow:visible !important;border:0 !important}
-html body .rgtb .rgtb-zoom .rgtb-menu,
-html body .rgtb .rgtb-lang .rgtb-menu{position:fixed !important;top:56px !important;inset-inline-start:12px !important;inset-inline-end:auto !important;z-index:80 !important}
+html body .rgtb .rgtb-zoom > .rgtb-b{position:absolute !important;width:1px !important;height:1px !important;min-width:0 !important;padding:0 !important;margin:0 !important;overflow:hidden !important;clip:rect(0,0,0,0) !important;border:0 !important;pointer-events:none !important}
+html body .rgtb .rgtb-zoom{position:absolute !important;width:0 !important;height:0 !important;min-width:0 !important;margin:0 !important;padding:0 !important;overflow:visible !important;border:0 !important}
+html body .rgtb .rgtb-zoom .rgtb-menu{position:fixed !important;top:56px !important;inset-inline-start:12px !important;inset-inline-end:auto !important;z-index:80 !important}
+html body .rgtb .rgtb-lang{display:none !important}
 @media print{
   .scene,header.top,.rgtb,.hero,.menubar,.searchrow,.syncbox,.privnote,footer,.toast,.sheet,#bg-sheet,#rg-inst-w,.ihandle,.notetog,.menu{display:none !important}
   html,body,.wrap{background:#fff !important;color:#0b1f4d !important}
