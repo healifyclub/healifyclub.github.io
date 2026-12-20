@@ -487,14 +487,14 @@ var WAITLIST = { endpoint: "https://fra.cloud.appwrite.io/v1", project: "6adef4a
 var topics = [];
 
 // "My apps" grid on the landing page. Each app lives in its own folder with its own icon.
-// hidden: true keeps an app off the grid (files untouched); remove the flag to show it again. Clockify hidden at Ron's request (2026-10-28).
+// Listify, Journalify, Rehabify, Calmify, Purchasify, and Clockify are the copies under my/ (one tile each, signed out or signed in).
 var apps = [
-  { hidden: true, href: "clockify/index.html",  icon: "clockify/icon-192.png",     he: "קלוקיפיי",      en: "Clockify",  heLine: "שעון מעורר פרטי עם רשימות משימות",   enLine: "My private alarm clock with task lists" },
-  { href: "listify/index.html",   icon: "listify/icon-192.png",   he: "ליסטיפיי",      en: "Listify",    heLine: "רשימות לפי קטגוריות", enLine: "Lists by category" },
-  { href: "yomanli/index.html",   icon: "yomanli/icon-192.png?v=6", he: "יומןלי",      en: "Yomanli",    heLine: "יומן אישי: פסקה ונושא, לפי יום או נושא", enLine: "A personal journal: a paragraph and a topic, by day or topic" },
-  { href: "rehabify/index.html",  icon: "rehabify/icon-192.png",  he: "ריהאביפיי",     en: "Rehabify",   heLine: "ספירת ימים נקיים וכלים לרגעי חשק", enLine: "Clean-day counter and tools for cravings" },
-  { href: "rogali/index.html",    icon: "rogali/icon-192.png",    he: "רוגעלי",        en: "Rogali",     heLine: "צ'ק-אין רגשי, נשימה וקרקוע", enLine: "Mood check-ins, breathing and grounding" },
-  { href: "purchasify/index.html", icon: "purchasify/icon-192.png?v=6", he: "קניותיפיי", en: "Purchasify", heLine: "רשימת קניות שנשמרת אצלך", enLine: "A shopping list that stays yours" },
+  { href: "my/clock/",    icon: "my/clock/icon-192.png",        he: "קלוקיפיי",      en: "Clockify",   heLine: "שעונים מעוררים עם רשימות משימות", enLine: "Alarms with task lists" },
+  { href: "my/ideas/",    icon: "my/ideas/icon-192.png",        he: "ליסטיפיי",      en: "Listify",    heLine: "רשימות לפי קטגוריות", enLine: "Lists by category" },
+  { href: "my/journal/",  icon: "my/journal/icon-192.png?v=5",  he: "יומןלי",        en: "Journalify", heLine: "יומן אישי: פסקה ונושא, לפי יום או נושא", enLine: "A personal journal: a paragraph and a topic, by day or topic" },
+  { href: "my/rehabify/", icon: "my/rehabify/icon-192.png",     he: "ריהאביפיי",     en: "Rehabify",   heLine: "ספירת ימים נקיים וכלים לרגעי חשק", enLine: "Clean-day counter and tools for cravings" },
+  { href: "my/calmify/",  icon: "my/calmify/icon-192.png",      he: "רוגעלי",        en: "Calmify",    heLine: "צ'ק-אין רגשי, נשימה וקרקוע", enLine: "Mood check-ins, breathing and grounding" },
+  { href: "my/shopping/", icon: "my/shopping/icon-192.png?v=5", he: "קניותיפיי",     en: "Purchasify", heLine: "מתעדכנת בזמן אמת בנייד ובלפטופ", enLine: "Updates live on phone and laptop" },
   { href: "smokify/index.html",   icon: "smokify/icon-192.png",   he: "סמוקיפיי",      en: "Smokify",   heLine: "יומן עדין לרגעים ואלטרנטיבות", enLine: "A gentle log of moments and alternatives" },
   { href: "news/index.html",      icon: "news/icon-192.png",      he: "עדכוניפיי",     en: "Updatify",   heLine: "חדשות יומיות על אנשים וחברות שאני עוקב אחריהם", enLine: "Daily news on the people and companies I follow" },
   { href: "relax/index.html",     icon: "relax/icon-192.png",     he: "רילקסיפיי",   en: "Relaxify", heLine: "משחקי רגיעה: שבעה משחקים שקטים, בלי ניקוד ובלי טיימר", enLine: "Relaxing games: seven quiet games, no scores, no timers" },
@@ -528,7 +528,17 @@ function ownerApps() {
   var all = apps.slice();
   privData.apps.forEach(function (app) {
     if (!app || app.hidden || typeof app.href !== "string" || /^[a-z]+:|^\/|\.\./i.test(app.href)) return; // only paths inside my/; hidden: true = off the list
-    all.push({ href: "my/" + app.href, icon: "my/" + app.icon, he: app.he, en: app.en, heLine: app.heLine, enLine: app.enLine, priv: true });
+    var href = "my/" + app.href, i, prev;
+    for (i = 0; i < all.length; i++) {
+      if (!all[i] || all[i].href !== href) continue;
+      // The home grid already lists this my/ app. Mark that one tile private instead of adding a second.
+      if (!all[i].priv) {
+        prev = all[i];
+        all[i] = { href: prev.href, icon: prev.icon, he: prev.he, en: prev.en, heLine: prev.heLine, enLine: prev.enLine, priv: true };
+      }
+      return;
+    }
+    all.push({ href: href, icon: "my/" + app.icon, he: app.he, en: app.en, heLine: app.heLine, enLine: app.enLine, priv: true });
   });
   var out = [], used = [];
   function pick(hrefs) { var g = []; hrefs.forEach(function (h) { all.forEach(function (a) { if (a.href === h && !a.hidden && used.indexOf(a) === -1) { g.push(a); used.push(a); } }); }); return g; }

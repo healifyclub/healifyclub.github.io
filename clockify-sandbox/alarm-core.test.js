@@ -76,16 +76,17 @@ assert(same.changed === false && same.cats.length === 3, "defaults alone are not
 var root = path.join(__dirname);
 var page = fs.readFileSync(path.join(root, "index.html"), "utf8");
 var core = fs.readFileSync(path.join(root, "alarm-core.js"), "utf8");
-var livePage = fs.readFileSync(path.join(root, "../clockify/index.html"), "utf8");
-var liveCore = fs.readFileSync(path.join(root, "../clockify/alarm-core.js"), "utf8");
+assert(!fs.existsSync(path.join(root, "../clockify/index.html")), "the public clockify copy is removed");
+var myPage = fs.readFileSync(path.join(root, "../my/clock/index.html"), "utf8");
+var myCore = fs.readFileSync(path.join(root, "../my/clock/alarm-core.js"), "utf8");
 ["rg-alarms-v1", "rg-alarm-snoozes-v1", "rg-alarm-cats-v1", "rg-alarm-defsound-v1", "rg-alarm-filter-v1", "rg-alarm-theme", "rg-alarm-bg", "rg-alarm-note-open", "rg-clock-alarms-v1"].forEach(function (k) {
   assert(page.indexOf(k) < 0, "sandbox page does not use live key " + k);
 });
 assert(page.indexOf("rg-sbx-clockify-alarms-v1") >= 0 && page.indexOf("rg-sbx-clockify-cats-v1") >= 0, "sandbox has its own alarm and category keys");
 assert(page.indexOf("<title>Clockify</title>") >= 0 && page.indexOf('document.title = "Clockify"') >= 0, "the browser tab title stays Clockify");
 assert(core.indexOf("נסיעות") >= 0 && core.indexOf("תרגולים") >= 0 && core.indexOf("טיפוח") >= 0, "sandbox defaults name the three categories");
-assert(liveCore.indexOf("נסיעות") < 0 && liveCore.indexOf("בוקר") >= 0 && liveCore.indexOf("groupAlarms") < 0, "live alarm logic was not changed");
-assert(livePage.indexOf("rg-alarms-v1") >= 0 && livePage.indexOf("rg-sbx-clockify") < 0 && livePage.indexOf('class="chips"') >= 0, "live Clockify page and its chip filter were not changed");
+assert(myCore.indexOf("rg-sbx-clockify") < 0, "my clock logic does not use sandbox keys");
+assert(myPage.indexOf("rg-sbx-clockify") < 0, "my clock page does not use sandbox keys");
 assert(page.indexOf('class="chips"') < 0 && page.indexOf('id="picker"') >= 0, "the sandbox uses the dropdown instead of the swipe chips");
 
 assert(C.soundFor({ sound: "none", cat: "c-travel" }, defs, "chime") === "none", "an alarm can be silent even when its category has a sound");
@@ -145,11 +146,10 @@ assert(ruleOf({ id: "dec", enabled: true, time: "09:00", type: "decade", date: "
 assert(page.indexOf('id="type-seg"') >= 0 && page.indexOf('id="days-seg"') >= 0 && page.indexOf('id="sound-seg"') >= 0 && page.indexOf('id="vib-seg"') >= 0, "the editor has repeat, weekday, sound, and vibration controls");
 assert(page.indexOf("alarm-core.js?v=2") >= 0 && page.indexOf("sounds.js?v=2") >= 0 && page.indexOf("ics.js?v=3") >= 0, "sandbox scripts are cache-busted");
 var sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
-var liveSw = fs.readFileSync(path.join(root, "../clockify/sw.js"), "utf8");
 var mySw = fs.readFileSync(path.join(root, "../my/clock/sw.js"), "utf8");
 assert(sw.indexOf('var CACHE = "rg-sbx-clockify-v3"') >= 0, "sandbox service worker cache was bumped");
-assert(liveSw.indexOf('rg-clockify-v16') >= 0 && liveSw.indexOf("rg-sbx-clockify") < 0, "live Clockify service worker was not changed");
-assert(mySw.indexOf('rg-myclock-v14') >= 0 && mySw.indexOf("ללא צליל") < 0, "my clock service worker was not changed");
+assert(!fs.existsSync(path.join(root, "../clockify/sw.js")), "the public clockify service worker is removed");
+assert(mySw.indexOf('rg-myclock-v14') >= 0 && mySw.indexOf("rg-sbx-clockify") < 0 && mySw.indexOf("ללא צליל") < 0, "my clock service worker was not changed");
 assert(page.indexOf('vibNone: "ללא"') >= 0, "vibration can be turned off");
 
 if (failed) { console.error(failed + " failed"); process.exit(1); }
