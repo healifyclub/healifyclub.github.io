@@ -1234,7 +1234,7 @@
   function addBar(sec) {
     var prices = hasPrices(sec);
     return '<form class="addform" data-add="' + esc(sec) + '" autocomplete="off"><div class="addrow"><textarea name="text" class="grow" rows="1" maxlength="200" enterkeyhint="done" placeholder="' + esc(t("phTitle")) + '" aria-label="' + esc(t("phTitle")) + '"></textarea><button type="button" class="addmic" data-mic hidden aria-pressed="false" aria-label="' + esc(t("micAdd")) + '">' + MICSVG + '</button><button type="submit">' + esc(t("add")) + "</button></div>" +
-      '<div class="addextra"><div class="notewrap"><textarea name="note" class="notein" rows="2" maxlength="' + NOTE_MAX + '" placeholder="' + esc(t("phNote")) + '" aria-label="' + esc(t("phNote")) + '"></textarea><p class="notemax" hidden></p></div>' +
+      '<div class="addextra"><div class="notewrap"><textarea name="note" class="notein" rows="1" maxlength="' + NOTE_MAX + '" placeholder="' + esc(t("phNote")) + '" aria-label="' + esc(t("phNote")) + '"></textarea><p class="notemax" hidden></p></div>' +
       (prices ? '<input type="text" name="price" class="addprice" inputmode="decimal" maxlength="10" enterkeyhint="done" placeholder="₪" aria-label="' + esc(t("priceLabel")) + '">' : "") + "</div></form>";
   }
   function panel(sec) {

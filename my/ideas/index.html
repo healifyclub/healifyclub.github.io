@@ -78,6 +78,8 @@
   #addslot .addform { margin-top: 0; }
   .addextra { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; }
   .addextra input, .addextra textarea { flex: 1; height: 42px; padding: 0 14px; font-size: 15px; border-width: 1px; }
+  /* One line of the add-item Note sits centered, like Item title. Further lines grow. */
+  .addextra textarea.notein { flex: 1 1 auto; height: auto; min-height: 42px; padding: 10px 14px; line-height: 20px; field-sizing: content; }
   .addextra label { color: var(--muted); font-size: 13.5px; white-space: nowrap; }
   .addextra input[type=date] { flex: 0 1 11rem; }
   .tools2 { display: flex; align-items: center; gap: 8px; margin: 6px 2px 0; color: var(--muted); font-size: 13.5px; }
