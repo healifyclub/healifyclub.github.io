@@ -13,8 +13,8 @@ var ver = fs.readFileSync(path.join(dir, "version.js"), "utf8");
 var account = fs.readFileSync(path.join(dir, "../../shared/rg-account.js"), "utf8");
 
 assert.strictEqual(account.indexOf("attachments"), -1, "shared rg-account.js is not part of this feature");
-assert.ok(ver.indexOf('RG_MYIDEAS_CACHE = "rg-myideas-v71"') !== -1, "cache is v71");
-assert.strictEqual(app.indexOf("rg-myideas-v71"), -1, "app.js does not repeat the cache name");
+assert.ok(ver.indexOf('RG_MYIDEAS_CACHE = "rg-myideas-v72"') !== -1, "cache is v72");
+assert.strictEqual(app.indexOf("rg-myideas-v72"), -1, "app.js does not repeat the cache name");
 ["נחתך", "לחתוך"].forEach(function (w) {
   assert.strictEqual(src.indexOf(w), -1, "attachments.js avoids " + w);
   assert.strictEqual(app.indexOf(w), -1, "app.js avoids " + w);
