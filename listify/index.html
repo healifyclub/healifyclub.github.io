@@ -67,6 +67,14 @@
   .addform input:focus, .addform textarea:focus, .ed input:focus, .ed textarea:focus, .ed select:focus { border-color: var(--accent); }
   .addform ::placeholder, .ed ::placeholder { color: var(--faint); }
   .addform button[type=submit] { flex: none; height: 50px; padding: 0 20px; border: 0; border-radius: 14px; background: var(--accent); color: var(--accentink); font-weight: 800; font-size: 16px; }
+  .addform .addmic { flex: none; box-sizing: border-box; width: 50px; height: 50px; min-width: 44px; min-height: 44px; padding: 0; border-radius: 14px; border: 2px solid #f5c542; background: #0b2a6b; color: #f5c542; display: inline-flex; align-items: center; justify-content: center; }
+  .addform .addmic[hidden] { display: none !important; }
+  .addform .addmic.on { background: #f5c542; color: #0b1f4d; box-shadow: 0 0 0 3px rgba(245, 197, 66, .45); }
+  html[data-theme="light"] .addform .addmic { background: #f6f2ea; color: #8a6a10; border-color: #c4a046; }
+  html[data-theme="light"] .addform .addmic.on { background: #f5c542; color: #0b1f4d; }
+  #addslot { margin-top: 10px; }
+  #addslot:empty { display: none; }
+  #addslot .addform { margin-top: 0; }
   .addextra { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
   .addextra input, .addextra textarea { flex: 1; height: 42px; padding: 0 14px; font-size: 15px; border-width: 1px; }
   .addextra label { color: var(--muted); font-size: 13.5px; white-space: nowrap; }
@@ -276,7 +284,7 @@
   .printrow { display: flex; justify-content: flex-start; margin: 2px 0 0; }
   .printbtn { box-sizing: border-box; min-height: 44px; min-width: 44px; padding: 0 18px; border-radius: 14px; border: 1px solid var(--line2); background: var(--card); color: var(--fg); font: 800 16px/1 var(--sans); cursor: pointer; -webkit-tap-highlight-color: transparent; }
   @media print {
-    .rgtb, .topbar, .printrow, .addform, .cathint, .drophint, .syncslot, #status, .status,
+    .rgtb, .topbar, .printrow, #addslot, .addform, .cathint, .drophint, .syncslot, #status, .status,
     .privnote, footer, .rg-install-wrap, #install-wrap, #rg-inst-w, .sandbox-tag,
     .pmenu, .sheetwrap, .toast, .gate, .handle, .pchev { display: none !important; }
     .picker { border: 0; box-shadow: none; background: transparent; min-height: 0; padding: 0; }
@@ -308,6 +316,7 @@
       <div class="pmenu" id="pmenu" role="listbox" hidden></div>
     </div>
     </div>
+    <div id="addslot"></div>
     <p class="cathint" id="cathint" hidden></p>
     <p class="drophint" id="drophint" hidden></p>
     <div id="panels"></div>
@@ -335,7 +344,7 @@ window.RGMY_STRINGS = {
         phGoal: "איזה יעד תרצה להשיג?", target: "תאריך יעד (לא חובה)", targetShort: "תאריך יעד", progress: "התקדמות",
         gNot: "לא התחיל", gDoing: "בתהליך", gDone: "הושג", achieve: "סמן כהושג", unachieve: "החזר ליעדים פתוחים",
         emptyGoals: "עוד אין יעדים. כתוב למעלה את היעד הראשון שלך.", allGoals: "כל הכבוד, השגת את כל היעדים! 🎯", goalsDone: "הושגו",
-        phIdea: "מה להוסיף לרשימה?", phNote: "הערה קצרה", phTask: "מה צריך לעשות?", add: "הוסף", print: "הדפס", due: "תאריך יעד (לא חובה)", dueShort: "תאריך יעד", note: "הערה",
+        phIdea: "מה להוסיף לרשימה?", phNote: "הערה קצרה", phTask: "מה צריך לעשות?", add: "הוסף", micAdd: "הכתבת פריט", micStop: "עצור הכתבה", print: "הדפס", due: "תאריך יעד (לא חובה)", dueShort: "תאריך יעד", note: "הערה",
         stNew: "רעיון", stDev: "בפיתוח", stDone: "הושלם", stLabel: "סטטוס", stCycle: "שינוי סטטוס",
         sortLabel: "מיון", sortManual: "הסדר שלי", sortNew: "החדשים קודם", sortAbc: "לפי שם", sortStatus: "לפי סטטוס",
         up: "הזז למעלה", down: "הזז למטה", ideas: "רעיונות", tasks: "פריטים",
@@ -360,7 +369,7 @@ window.RGMY_STRINGS = {
         phGoal: "What goal do you want to reach?", target: "Target date (optional)", targetShort: "Target date", progress: "Progress",
         gNot: "Not started", gDoing: "In progress", gDone: "Achieved", achieve: "Mark as achieved", unachieve: "Back to open goals",
         emptyGoals: "No goals yet. Write your first one above.", allGoals: "Well done, you've reached all your goals! 🎯", goalsDone: "Achieved",
-        phIdea: "What should go on this list?", phNote: "Short note", phTask: "What needs doing?", add: "Add", print: "Print", due: "Due date (optional)", dueShort: "Due date", note: "Note",
+        phIdea: "What should go on this list?", phNote: "Short note", phTask: "What needs doing?", add: "Add", micAdd: "Dictate item", micStop: "Stop dictation", print: "Print", due: "Due date (optional)", dueShort: "Due date", note: "Note",
         stNew: "Idea", stDev: "In development", stDone: "Done", stLabel: "Status", stCycle: "Change status",
         sortLabel: "Sort", sortManual: "My order", sortNew: "Newest first", sortAbc: "By name", sortStatus: "By status",
         up: "Move up", down: "Move down", ideas: "ideas", tasks: "items",
@@ -376,7 +385,7 @@ window.RGMY_STRINGS = {
 <script src="../shared/rg-topbar.js?v=6" data-nohome="1" data-slot=".topbar"></script>
 <script src="../my/common.js"></script>
 <script src="../shared/rg-isolate.js"></script>
-<script src="app.js?v=40"></script>
+<script src="app.js?v=41"></script>
 
 <!-- rg-install v3: button only when the browser offers a real install prompt -->
 <style>#rg-inst-w{position:fixed;bottom:14px;inset-inline-start:14px;z-index:9999;font:14px/1.4 Heebo,system-ui,sans-serif}#rg-inst-w[hidden]{display:none}#rg-inst{display:block;font:600 15px/1.2 Heebo,system-ui,sans-serif;background:linear-gradient(135deg,#0b2a6b,#1e4fd1);color:#f5d27a;border:1.5px solid #d4af37;border-radius:22px;padding:9px 40px 9px 14px;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}[dir=rtl] #rg-inst{padding:9px 14px 9px 40px}#rg-inst-x{position:absolute;top:-10px;right:-10px;width:32px;height:32px;border-radius:50%;border:1.5px solid #d4af37;background:#0b1a3f;color:#f5d27a;font:700 18px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4);padding:0}[dir=rtl] #rg-inst-x{right:auto;left:-10px}</style>
