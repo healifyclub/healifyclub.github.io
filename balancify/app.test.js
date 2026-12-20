@@ -57,7 +57,10 @@ assert.strictEqual(M.APP, "balancify");
 assert.strictEqual(M.KEY, "items");
 
 var html = read("index.html"), app = read("app.js"), css = read("style.css"), sw = read("sw.js"), man = read("manifest.json"), ver = read("version.js");
-assert.ok(html.indexOf("איזוניפיי") !== -1 && man.indexOf("איזוניפיי") !== -1, "Hebrew name is in the title and the manifest");
+assert.ok(html.indexOf("<title>Balancify</title>") !== -1 && html.indexOf('apple-mobile-web-app-title" content="Balancify"') !== -1, "the tab and Apple title are Balancify");
+assert.ok(man.indexOf('"name": "Balancify"') !== -1 && man.indexOf('"short_name": "Balancify"') !== -1, "manifest name and short name are Balancify");
+assert.ok(app.indexOf('document.title = "Balancify"') !== -1, "the tab stays Balancify when the UI language is Hebrew");
+assert.ok(html.indexOf("איזוניפיי") !== -1, "the Hebrew description stays on the page");
 assert.ok(html.indexOf("eran.org") === -1 && app.indexOf("eran.org") === -1 && app.indexOf("ער״ן") === -1, "the ERAN line is gone");
 assert.ok(app.indexOf("החלק ימינה") === -1 && html.indexOf("החלק ימינה") === -1, "the swipe hint is gone");
 assert.ok(app.indexOf("בחר אחת או כמה") === -1 && html.indexOf('id="instr"') === -1 && html.indexOf('id="list-title"') === -1, "the in-list heading and instruction are gone");
@@ -67,11 +70,11 @@ assert.ok(app.indexOf("nbtn") === -1 && app.indexOf("M16.5 3.5") === -1, "the pe
 assert.ok(html.indexOf('id="status"') !== -1 && html.indexOf('id="hist-btn"') !== -1 && html.indexOf('id="backup-link"') !== -1, "sync, history, and backup are on the page");
 assert.ok(html.indexOf('class="histrow"') === -1, "history and backup left the footer");
 assert.ok(app.indexOf("balancify") !== -1 && read("rg-sync-status.js").indexOf('appName !== "balancify"') !== -1, "cloud app id is balancify");
-assert.ok(ver.indexOf("rg-balancify-v36") !== -1 && sw.indexOf("RG_BALANCIFY_CACHE") !== -1, "cache version is v36");
+assert.ok(ver.indexOf("rg-balancify-v37") !== -1 && sw.indexOf("RG_BALANCIFY_CACHE") !== -1, "cache version is v37");
 assert.ok(ver.indexOf("rg-balancify-v32") === -1, "the old cache name is not the current one");
-assert.ok(html.indexOf("app.js?v=19") !== -1 && sw.indexOf("app.js?v=19") !== -1, "app cache param is bumped");
+assert.ok(html.indexOf("app.js?v=20") !== -1 && sw.indexOf("app.js?v=20") !== -1, "app cache param is bumped");
 assert.ok(html.indexOf("style.css?v=19") !== -1 && sw.indexOf("style.css?v=19") !== -1, "style cache param is bumped");
-assert.ok(html.indexOf("version.js?v=10") !== -1 && sw.indexOf("version.js?v=10") !== -1, "version.js cache param is bumped");
+assert.ok(html.indexOf("version.js?v=11") !== -1 && sw.indexOf("version.js?v=11") !== -1, "version.js cache param is bumped");
 assert.ok(app.indexOf('x.mark === "ok" ? null : "ok"') !== -1, "a check toggles between chosen and empty");
 assert.ok(app.indexOf('=== "ok" ? "no"') === -1 && app.indexOf("on-no") === -1 && app.indexOf('? "✕"') === -1, "the skipped X state is not rendered");
 assert.ok(html.indexOf('id="menu-btn"') !== -1 && html.indexOf('id="appmenu"') !== -1, "one menu button opens the list tools");

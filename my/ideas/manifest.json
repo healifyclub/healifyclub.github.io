@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "ליסטיפיי · Listify",
-  "short_name": "ליסטיפיי",
+  "name": "Listify",
+  "short_name": "Listify",
   "description": "רשימות פרטיות לפי קטגוריות: רעיונות, משימות ויעדים, שמורות בחשבון שלך · Private lists by category: ideas, tasks and goals, saved in your account",
   "start_url": "./",
   "scope": "./",

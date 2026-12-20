@@ -1,7 +1,7 @@
 /* Offline cache for Flyify · פלייפיי (scope: this folder only). */
-var CACHE = "rg-fly-v32";
+var CACHE = "rg-fly-v33";
 var FILES = ["./", "index.html", "game.js?v=31", "trail.js", "three.module.min.js", "fonts.css", "fonts/heebo-hebrew.woff2", "fonts/heebo-latin.woff2", "fonts/heebo-latin-ext.woff2",
-  "manifest.json?v=1", "icon.svg", "icon-192.png", "icon-512.png", "../shared/rg-topbar.js?v=6", "../shared/rg-account.js?v=1"];
+  "manifest.json?v=2", "icon.svg", "icon-192.png", "icon-512.png", "../shared/rg-topbar.js?v=6", "../shared/rg-account.js?v=1"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
 });

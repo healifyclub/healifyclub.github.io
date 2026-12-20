@@ -1,6 +1,6 @@
 /* Offline cache for Calcify (חישובלי). Scope: calc/ only. */
-var CACHE = "rg-calc-v11";
-var FILES = ["./", "index.html", "app.js?v=3", "manifest.json?v=3", "icon.svg", "icon-192.png", "icon-512.png", "../shared/rg-topbar.js?v=6", "../shared/rg-site.css", "../shared/fonts/heebo.css", "../shared/fonts/heebo-hebrew.woff2"];
+var CACHE = "rg-calc-v12";
+var FILES = ["./", "index.html", "app.js?v=3", "manifest.json?v=4", "icon.svg", "icon-192.png", "icon-512.png", "../shared/rg-topbar.js?v=6", "../shared/rg-site.css", "../shared/fonts/heebo.css", "../shared/fonts/heebo-hebrew.woff2"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
 });

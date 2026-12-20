@@ -126,7 +126,9 @@ var yApp = fs.readFileSync(path.join(root, "yomanli/app.js"), "utf8");
 var ySw = fs.readFileSync(path.join(root, "yomanli/sw.js"), "utf8");
 var yStrings = fs.readFileSync(path.join(root, "yomanli/strings.js"), "utf8");
 var yStore = fs.readFileSync(path.join(root, "yomanli/rg-store.js"), "utf8");
-assert(yHtml.indexOf("<title>Journalify</title>") !== -1, "Journalify keeps its English tab title");
+assert(yHtml.indexOf("<title>Journalify</title>") !== -1 && yHtml.indexOf('apple-mobile-web-app-title" content="Journalify"') !== -1, "Journalify keeps its English tab and home-screen title");
+var yMan = fs.readFileSync(path.join(root, "yomanli/manifest.json"), "utf8");
+assert(yMan.indexOf('"name": "Journalify"') !== -1 && yMan.indexOf('"short_name": "Journalify"') !== -1, "Journalify manifest name and short name are Journalify");
 assert(yHtml.indexOf("rg-sync-status.js?v=2") !== -1 && yHtml.indexOf("rg-sync-status.js?v=2") < yHtml.indexOf("../shared/rg-account.js?v=2"), "Journalify loads the helper before the shared account script");
 assert(yHtml.indexOf("rg-store.js?v=2") !== -1 && yHtml.indexOf("../shared/rg-public-store.js") === -1, "Journalify uses its own store, not the shared one");
 assert(yHtml.indexOf("app.js?v=6") !== -1 && yHtml.indexOf("strings.js?v=7") !== -1, "Journalify cache-busts the changed scripts");
@@ -143,7 +145,7 @@ assert(yApp.indexOf("rg-pub-yomanli-stat") !== -1 && yApp.indexOf('class="jhead"
 assert(yApp.indexOf('act === "export"') !== -1 && yApp.indexOf('act === "topics"') !== -1 && yApp.indexOf('act === "acct"') !== -1 && yApp.indexOf('act === "lang"') !== -1 && yApp.indexOf('act === "sync"') !== -1, "the menu still opens account, language, export, topics, and sync");
 assert(yStrings.indexOf('"menuBtn": "תפריט"') !== -1 && yStrings.indexOf('"menuBtn": "Menu"') !== -1, "the menu button is labeled in Hebrew and English");
 assert(yStrings.indexOf('"statusPeek": "שים לב"') !== -1, "a folded problem keeps a short notice");
-assert(ySw.indexOf('CACHE = "rg-pub-yomanli-v9"') !== -1, "Journalify service worker cache was bumped");
+assert(ySw.indexOf('CACHE = "rg-pub-yomanli-v10"') !== -1 && ySw.indexOf("manifest.json?v=4") !== -1, "Journalify service worker cache was bumped");
 assert(ySw.indexOf("rg-sync-status.js?v=2") !== -1 && ySw.indexOf("rg-store.js?v=2") !== -1 && ySw.indexOf("app.js?v=6") !== -1 && ySw.indexOf("strings.js?v=7") !== -1, "the Journalify service worker precaches the new scripts");
 assert(yApp.indexOf("לחתוך") === -1 && yStrings.indexOf("לחתוך") === -1, "Journalify copy has no violent Hebrew");
 

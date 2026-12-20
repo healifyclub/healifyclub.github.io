@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "חישובלי · Calcify",
-  "short_name": "חישובלי",
+  "name": "Calcify",
+  "short_name": "Calcify",
   "description": "מחשבון פשוט · A simple calculator",
   "start_url": "./",
   "scope": "./",

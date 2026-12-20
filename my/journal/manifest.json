@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "יומןלי · Journalify",
-  "short_name": "יומןלי",
+  "name": "Journalify",
+  "short_name": "Journalify",
   "description": "יומן אישי: פסקה ונושא, ממוין לפי יום או נושא · A personal journal: a paragraph and a topic, sorted by day or topic",
   "start_url": "./",
   "scope": "./",

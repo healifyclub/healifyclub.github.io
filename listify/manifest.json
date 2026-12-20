@@ -1,7 +1,7 @@
 {
   "id": "/listify/",
-  "name": "ליסטיפיי · Listify",
-  "short_name": "ליסטיפיי",
+  "name": "Listify",
+  "short_name": "Listify",
   "description": "רשימות לפי קטגוריות. בלי חשבון נשמרות במכשיר, עם חשבון רק אצלך. · Lists by category. On this device until you sign in, then only in your account.",
   "start_url": "./",
   "scope": "./",

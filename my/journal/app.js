@@ -21,7 +21,7 @@
   /* Topic editor, same menu as Listify's categories: ⋮ then סידור / שינוי שם / מחיקה, ▲▼ and ☰, ＋ to add.
      Order is a pos field on the topic item (the same items row). No new storage key. */
   var catOpen = false, bmOpt = null, bmMove = false, bmSort = null, noClick = false, quiet = 0;
-  var BUILD = "rg-myjournal-v23";
+  var BUILD = "rg-myjournal-v24";
   var S = RGStore("myjournal", { onChange: function () { if (!quiet) render(); }, onStatus: setStatus, busy: typing });
   function typing() { var a = document.activeElement; return !!(a && a.closest && a.closest("#panels") && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); }
   function applyStatChrome() {

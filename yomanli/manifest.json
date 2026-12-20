@@ -1,7 +1,7 @@
 {
   "id": "/yomanli/",
-  "name": "יומןלי · Journalify",
-  "short_name": "יומןלי",
+  "name": "Journalify",
+  "short_name": "Journalify",
   "description": "יומן אישי: פסקה ונושא. בלי חשבון נשמר במכשיר, עם חשבון רק אצלך. · A personal journal. On this device until you sign in, then only in your account.",
   "start_url": "./",
   "scope": "./",

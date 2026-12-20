@@ -7,8 +7,9 @@
 <meta name="theme-color" content="#0a1238">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Depornify</title>
-<link rel="manifest" href="manifest.json?v=3">
+<meta name="apple-mobile-web-app-title" content="Pornify">
+<title>Pornify</title>
+<link rel="manifest" href="manifest.json?v=4">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="../shared/fonts/heebo.css">
@@ -33,8 +34,8 @@ h1{margin:4px 0;font-size:32px;background:linear-gradient(180deg,#fff,var(--gold
   <a hidden class="back" id="b"></a>
 </div>
 <script>
-var S={"he": {"t": "דיפורניפיי", "d": "גמילה מפורנו", "s": "בקרוב · התוכן בבנייה", "b": "→ לדף הראשי"}, "en": {"t": "Depornify", "d": "Quitting porn", "s": "Coming soon · content in progress", "b": "← Home"}};
-function R(){var l="he";try{l=localStorage.getItem("rg-lang")==="en"?"en":"he";}catch(e){}var d=document.documentElement;d.lang=l;d.dir=l==="en"?"ltr":"rtl";var s=S[l];document.title="Depornify";["t","d","s","b"].forEach(function(k){document.getElementById(k).textContent=s[k];});}
+var S={"he": {"t": "Pornify", "d": "גמילה מפורנו", "s": "בקרוב · התוכן בבנייה", "b": "→ לדף הראשי"}, "en": {"t": "Pornify", "d": "Quitting porn", "s": "Coming soon · content in progress", "b": "← Home"}};
+function R(){var l="he";try{l=localStorage.getItem("rg-lang")==="en"?"en":"he";}catch(e){}var d=document.documentElement;d.lang=l;d.dir=l==="en"?"ltr":"rtl";var s=S[l];document.title="Pornify";["t","d","s","b"].forEach(function(k){document.getElementById(k).textContent=s[k];});}
 R();addEventListener("storage",function(e){if(e.key==="rg-lang")R();});addEventListener("rg-lang",R);
 </script>
 <script src="../shared/rg-topbar.js?v=6" data-nohome="1" data-slot="#top" data-where="prepend"></script>
