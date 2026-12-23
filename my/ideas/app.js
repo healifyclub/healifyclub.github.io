@@ -457,14 +457,56 @@
     bulkOk = overwriteOk;
     holdBlocked = false; syncErr = ""; offline = false; sync();
   }
+  /* "Keep the cloud" (השאר את הענן): this device adopts the cloud copy that raised the question,
+     like "load from cloud". The device copy from before is kept in version history and in the -bak key.
+     The cloud is only read here, never written. cloudAdopt = the adopted cloud copy; while the device copy still
+     equals it (apart from this app's own visibility stamps), nothing is uploaded. cloudAnswered = "<cloud $updatedAt>|<reason>"
+     of the question that was answered, so the same question about the same cloud version is not asked again. */
+  var cloudAdopt = null, cloudAnswered = "", holdReason = "";
+  function adoptKey(id) { return "rg-myideas-cloudadopt:" + id; }
+  function answeredKey(id) { return "rg-myideas-cloudanswered:" + id; }
+  function cloudVersion() { var SS = window.RGSyncStatus; return (SS && SS.cloudUpdatedAt) || ""; }
+  function plainCopy(m) {
+    var o = {}, k, x, f, y;
+    for (k in (m || {})) {
+      x = m[k];
+      if (!x || typeof x !== "object") { o[k] = x; continue; }
+      y = {}; for (f in x) if (f !== "_f" && f !== "at") y[f] = x[f];
+      o[k] = y;
+    }
+    return stable(o);
+  }
+  function stable(v) {
+    if (Array.isArray(v)) return "[" + v.map(stable).join(",") + "]";
+    if (v && typeof v === "object") return "{" + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ":" + stable(v[k]); }).join(",") + "}";
+    return JSON.stringify(v);
+  }
   function restoreBlocked() {
-    var SS = window.RGSyncStatus;
+    var SS = window.RGSyncStatus, cloud = blockedCloud, before;
     if (SS) SS.closeDeletion();
+    if (!cloud || typeof cloud !== "object" || !Object.keys(cloud).length) {
+      /* No cloud copy to adopt: keep the old behaviour rather than replace the device copy with nothing. */
+      rememberSnap(true);
+      if (SS && blockedCloud) items = SS.restoreLive(items, blockedCloud);
+      snap = stamp(items, null);
+      holdBlocked = false; blockedCloud = null; pending = true; syncErr = ""; offline = false;
+      saveLocal(); render(); sync();
+      return;
+    }
+    before = items;
     rememberSnap(true);
-    if (SS && blockedCloud) items = SS.restoreLive(items, blockedCloud);
+    if (uid) {
+      try { localStorage.setItem(cacheKey(uid) + ((SS && SS.BAK_SUFFIX) || "-bak"), JSON.stringify({ t: Date.now(), items: before, pending: pending, seeded: seeded, why: "keep-cloud" })); } catch (e) {}
+      if (SS && SS.pushHistory) { history = SS.pushHistory(history, before, Date.now(), true); saveHistory(); }
+    }
+    items = JSON.parse(JSON.stringify(cloud));
     snap = stamp(items, null);
-    holdBlocked = false; blockedCloud = null; pending = true; syncErr = ""; offline = false;
-    saveLocal(); render(); sync();
+    cloudAdopt = items;
+    cloudAnswered = cloudVersion() + "|" + (holdReason || "");
+    if (uid) { writeLocal(adoptKey(uid), JSON.stringify(cloudAdopt)); if (cloudVersion()) lsSet(answeredKey(uid), cloudAnswered); }
+    holdBlocked = false; blockedCloud = null; pending = false; syncErr = ""; offline = false;
+    saveLocal(); render();
+    sync();
   }
   function lastSyncKey(id) { return (window.RGSyncStatus && RGSyncStatus.LAST_PREFIX || "rg-myideas-lastsync:") + id; }
   function markLastSync() {
@@ -663,19 +705,28 @@
       }
       seeded = true;
       if (mergeGroups()) dirty = true;
+      if (uid && !cloudAdopt) { var savedAdopt = jparse(lsGet(adoptKey(uid)), null); if (savedAdopt && typeof savedAdopt === "object") cloudAdopt = savedAdopt; }
+      if (uid && !cloudAnswered) cloudAnswered = lsGet(answeredKey(uid)) || "";
+      var adoptedSame = false;
+      if (cloudAdopt) {
+        if (!restoring && plainCopy(items) === plainCopy(cloudAdopt) && plainCopy(cl) === plainCopy(cloudAdopt)) adoptedSame = true;
+        else { cloudAdopt = null; if (uid) lsSet(adoptKey(uid), null); } /* the device or the cloud moved on: normal sync rules apply again */
+      }
       var cloudAt = SS && SS.cloudUpdatedAt ? (Date.parse(SS.cloudUpdatedAt) || 0) : 0;
       var lastOk = parseInt(lsGet(lastSyncKey(who)) || "", 10) || 0;
       var report = SS ? SS.dropReport(items, cl) : null;
       var decision = SS ? SS.needsConfirm(report, { now: Date.now(), lastSync: lastOk, cloudUpdated: cloudAt, overwriteUntil: overwriteOk, differs: !same(items, cl) }) : { hold: tooManyGone(items, cl) };
+      if (adoptedSame) decision = { hold: false, reason: "" };
+      else if (decision.hold && cloudAnswered && decision.reason === "stale" && cloudAnswered === cloudVersion() + "|stale") decision = { hold: false, reason: "", answered: true };
       if (!(cloudSeeded && same(items, cl)) && decision.hold) {
-        blocked = true; holdBlocked = true; pending = true; phase = "held"; blockedCloud = cl;
+        blocked = true; holdBlocked = true; pending = true; phase = "held"; blockedCloud = cl; holdReason = decision.reason || "";
       }
       if (dirty || blocked) { saveLocal(); render(); }
       if (blocked) {
         try { console.warn("Listify: a write that removes most items was blocked; the cloud copy is untouched"); } catch (e) {}
         return;
       }
-      if (cloudSeeded && same(items, cl)) { phase = "same"; return; }
+      if (adoptedSame || (cloudSeeded && same(items, cl))) { phase = "same"; return; } /* adoptedSame keeps cloudAdopt: later polls must not upload the stamp-only difference either */
       holdBlocked = false;
       if (SS) SS.closeDeletion();
       backup(cl);

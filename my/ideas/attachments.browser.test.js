@@ -202,7 +202,7 @@ async function main() {
       } catch (e) {}
     }, { user: { id: UID, email: "qa@example.com", name: "QA" }, doc: doc });
     await page.goto("http://127.0.0.1:" + PORT + "/my/ideas/", { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(function () { return document.getElementById("build") && document.getElementById("build").textContent === "myideas-v74"; });
+    await page.waitForFunction(function () { return document.getElementById("build") && document.getElementById("build").textContent === "myideas-v75"; });
     await page.getByText("משימה עם קובץ", { exact: true }).waitFor();
     check(await page.getByText("פריט שני", { exact: true }).count() === 1, "the other item is on the list before any upload");
     await page.getByText("משימה עם קובץ", { exact: true }).click();

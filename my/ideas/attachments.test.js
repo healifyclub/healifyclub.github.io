@@ -13,8 +13,8 @@ var ver = fs.readFileSync(path.join(dir, "version.js"), "utf8");
 var account = fs.readFileSync(path.join(dir, "../../shared/rg-account.js"), "utf8");
 
 assert.strictEqual(account.indexOf("attachments"), -1, "shared rg-account.js is not part of this feature");
-assert.ok(ver.indexOf('RG_MYIDEAS_CACHE = "rg-myideas-v74"') !== -1, "cache is v74");
-assert.strictEqual(app.indexOf("rg-myideas-v74"), -1, "app.js does not repeat the cache name");
+assert.ok(ver.indexOf('RG_MYIDEAS_CACHE = "rg-myideas-v75"') !== -1, "cache is v75");
+assert.strictEqual(app.indexOf("rg-myideas-v75"), -1, "app.js does not repeat the cache name");
 assert.ok(html.indexOf("אפשר לצרף עד 250 מגה.") !== -1 && html.indexOf("You can attach up to 250 MB.") !== -1, "the page strings name the 250 MB limit");
 assert.ok(src.indexOf("250 * 1024 * 1024") !== -1 && src.indexOf("5 * 1024 * 1024") !== -1, "the helper uses a 250 MB cap and 5 MB chunks");
 assert.strictEqual(src.indexOf("10000000"), -1, "the old 10 MB byte cap is gone");
