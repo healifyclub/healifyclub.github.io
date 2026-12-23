@@ -3,15 +3,44 @@
    Needs playwright-core (or playwright) and Chrome. */
 "use strict";
 var http = require("http");
+var https = require("https");
 var fs = require("fs");
 var path = require("path");
+var { execSync } = require("child_process");
 
 var ROOT = path.join(__dirname, "../..");
 var PORT = 9881;
 var UID = "qa-user";
 var PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
 var PDF = Buffer.from("%PDF-1.1\n1 0 obj<</Type/Catalog>>endobj\ntrailer<<>>\n%%EOF\n");
+var ZIP_SIZE = 200 * 1024 * 1024;
+var CHUNK = 5 * 1024 * 1024;
 var ART = "/opt/cursor/artifacts";
+var ZIP_PATH = "/tmp/listify-backup-200mb.zip";
+var APPWRITE_PORT = 9897;
+
+function writeZip(file) {
+  var fd = fs.openSync(file, "w");
+  var chunk = Buffer.alloc(CHUNK, 7);
+  var left = ZIP_SIZE;
+  while (left > 0) {
+    var n = Math.min(left, chunk.length);
+    fs.writeSync(fd, chunk, 0, n);
+    left -= n;
+  }
+  fs.closeSync(fd);
+}
+function ensureCert() {
+  if (fs.existsSync("/tmp/listify-dl-key.pem") && fs.existsSync("/tmp/listify-dl-cert.pem")) return;
+  execSync('openssl req -x509 -newkey rsa:2048 -keyout /tmp/listify-dl-key.pem -out /tmp/listify-dl-cert.pem -days 1 -nodes -subj "/CN=fra.cloud.appwrite.io"', { stdio: "ignore" });
+}
+function cors(req, res) {
+  res.setHeader("Access-Control-Allow-Origin", req.headers.origin || "*");
+  res.setHeader("Access-Control-Allow-Credentials", "true");
+  res.setHeader("Access-Control-Allow-Headers", req.headers["access-control-request-headers"] || "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
+  res.setHeader("Access-Control-Expose-Headers", "X-Fallback-Cookies");
+}
 
 function types(p) {
   if (p.endsWith(".js")) return "text/javascript; charset=utf-8";
@@ -92,6 +121,15 @@ async function main() {
     var page = await ctx.newPage();
     var errors = [];
     page.on("pageerror", function (err) { errors.push(String(err) + "\n" + (err && err.stack || "")); });
+    page.on("console", function (msg) {
+      if (msg.type() !== "error") return;
+      var text = msg.text();
+      if (text.indexOf("Failed to load resource") !== -1 && text.indexOf("404") !== -1) return;
+      errors.push(text);
+    });
+    page.on("response", function (r) {
+      if (r.status() >= 400 && r.url().indexOf("fra.cloud.appwrite.io") === -1) errors.push(r.status() + " " + r.url());
+    });
     await page.route("https://fra.cloud.appwrite.io/**", async function (route) {
       var req = route.request();
       var url = new URL(req.url());
@@ -100,7 +138,13 @@ async function main() {
       if (url.pathname.indexOf("/storage/buckets/attachments/files") !== -1) {
         if (method === "POST") {
           var body = req.postDataBuffer() || Buffer.alloc(0);
-          uploads.push({ headers: headers, type: headers["content-type"] || "", perms: permsOf(body) });
+          var range = headers["content-range"] || "";
+          var xid = headers["x-appwrite-id"] || "";
+          uploads.push({ headers: headers, type: headers["content-type"] || "", perms: permsOf(body), range: range, xid: xid, bytes: body.length });
+          if (range) {
+            var zipId = xid || "att-zip-1";
+            return route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ $id: zipId, name: "backup.zip", mimeType: "application/zip", sizeOriginal: body.length }) });
+          }
           await hold();
           var id = uploads[uploads.length - 1].perms.pdf ? "att-pdf-1" : "att-img-1";
           return route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ $id: id, name: id, mimeType: id.indexOf("pdf") !== -1 ? "application/pdf" : "image/png", sizeOriginal: body.length }) });
@@ -158,7 +202,7 @@ async function main() {
       } catch (e) {}
     }, { user: { id: UID, email: "qa@example.com", name: "QA" }, doc: doc });
     await page.goto("http://127.0.0.1:" + PORT + "/my/ideas/", { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(function () { return document.getElementById("build") && document.getElementById("build").textContent === "myideas-v73"; });
+    await page.waitForFunction(function () { return document.getElementById("build") && document.getElementById("build").textContent === "myideas-v74"; });
     await page.getByText("משימה עם קובץ", { exact: true }).waitFor();
     check(await page.getByText("פריט שני", { exact: true }).count() === 1, "the other item is on the list before any upload");
     await page.getByText("משימה עם קובץ", { exact: true }).click();
@@ -286,10 +330,31 @@ async function main() {
 
     var posts = uploads.length;
     var bigMsg = await page.evaluate(function () {
-      var big = new File([new Uint8Array(window.RGListifyFiles.MAX + 1)], "big.pdf", { type: "application/pdf" });
-      return window.RGListifyFiles.upload(big).then(function () { return "ok"; }, function (e) { return e.message; });
+      return window.RGListifyFiles.upload({ name: "huge.zip", size: window.RGListifyFiles.MAX + 1, type: "application/zip" }).then(function () { return "ok"; }, function (e) { return e.message; });
     });
-    check(bigMsg.indexOf("הקובץ גדול מדי") !== -1 && uploads.length === posts, "a file over 10MB is refused in the page without an upload");
+    check(bigMsg.indexOf("הקובץ גדול מדי") !== -1 && bigMsg.indexOf("250") !== -1 && uploads.length === posts, "a file over 250 MB is refused in the page without an upload");
+
+    await page.getByText("משימה עם קובץ", { exact: true }).click();
+    await page.locator(".fatt").waitFor();
+    var zipStart = uploads.length;
+    writeZip(ZIP_PATH);
+    await page.locator(".finput").setInputFiles([ZIP_PATH]);
+    await page.locator(".fchip", { hasText: "listify-backup-200mb.zip" }).waitFor({ timeout: 120000 });
+    var zipUploads = uploads.slice(zipStart);
+    var expectChunks = Math.ceil(ZIP_SIZE / CHUNK);
+    check(zipUploads.length === expectChunks, "the ~200 MB zip was sent as " + expectChunks + " chunks, got " + zipUploads.length);
+    check(zipUploads[0] && zipUploads[0].range === "bytes 0-" + (CHUNK - 1) + "/" + ZIP_SIZE && !zipUploads[0].xid, "the first chunk has Content-Range and no file id yet");
+    check(zipUploads.slice(1).every(function (u) { return u.xid === "att-zip-1" && /^bytes \d+-\d+\/\d+$/.test(u.range); }), "later chunks send X-Appwrite-Id and Content-Range");
+    check(zipUploads.every(function (u) { return u.headers["x-appwrite-project"] === "6adef4a40004c12a1e9c" && u.headers["x-fallback-cookies"] === "fb-test-token" && u.perms.field && u.perms.read && u.perms.update && u.perms.del; }), "every chunk keeps the session headers and private permissions");
+    var lastRange = zipUploads[zipUploads.length - 1] && zipUploads[zipUploads.length - 1].range;
+    check(lastRange === "bytes " + ((expectChunks - 1) * CHUNK) + "-" + (ZIP_SIZE - 1) + "/" + ZIP_SIZE, "the last chunk ends at the final byte: " + lastRange);
+    var zipStored = await page.evaluate(function (uid) {
+      var doc = JSON.parse(localStorage.getItem("rg-myideas-v1:" + uid) || "{}");
+      return doc.items && doc.items.a && doc.items.a.files;
+    }, UID);
+    check(Array.isArray(zipStored) && zipStored.some(function (f) { return f.id === "att-zip-1" && f.name === "listify-backup-200mb.zip" && f.size === ZIP_SIZE; }), "the large attachment is recorded on the item");
+    await page.screenshot({ path: path.join(ART, "listify-attach-large-zip.png"), fullPage: true });
+    posts = uploads.length;
 
     await page.getByText("משימה עם קובץ", { exact: true }).click();
     await page.locator(".fatt").waitFor();
@@ -331,6 +396,86 @@ async function main() {
     check(outErrors.length === 0, "the signed-out page raised no script errors");
     await out.screenshot({ path: path.join(ART, "listify-attach-signed-out.png"), fullPage: true });
     await outCtx.close();
+
+    ensureCert();
+    writeZip(ZIP_PATH);
+    var dlReads = [];
+    var appwrite = https.createServer({
+      key: fs.readFileSync("/tmp/listify-dl-key.pem"),
+      cert: fs.readFileSync("/tmp/listify-dl-cert.pem")
+    }, function (req, res) {
+      cors(req, res);
+      if (req.method === "OPTIONS") { res.writeHead(204); res.end(); return; }
+      var u = req.url || "";
+      if (u.indexOf("/storage/buckets/attachments/files/att-zip-1/download") !== -1) {
+        dlReads.push({ url: u, project: req.headers["x-appwrite-project"], fallback: req.headers["x-fallback-cookies"] });
+        res.writeHead(200, { "content-type": "application/zip", "content-length": String(ZIP_SIZE) });
+        fs.createReadStream(ZIP_PATH).pipe(res);
+        return;
+      }
+      if (u === "/v1/account" || u.indexOf("/v1/account?") === 0) {
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(JSON.stringify({ $id: UID, email: "qa@example.com", name: "QA", passwordUpdate: "2020-01-01T00:00:00.000+00:00" }));
+        return;
+      }
+      if (u.indexOf("/rows") !== -1 && req.method === "GET") {
+        res.writeHead(404, { "content-type": "application/json" });
+        res.end(JSON.stringify({ message: "missing", type: "document_not_found" }));
+        return;
+      }
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end("{}");
+    });
+    await new Promise(function (resolve) { appwrite.listen(APPWRITE_PORT, "127.0.0.1", resolve); });
+    var dlBrowser = await chromium.launch({
+      executablePath: chrome,
+      headless: true,
+      args: ["--no-sandbox", "--disable-dev-shm-usage", "--ignore-certificate-errors", "--host-resolver-rules=MAP fra.cloud.appwrite.io 127.0.0.1:" + APPWRITE_PORT]
+    });
+    var dlCtx = await dlBrowser.newContext(Object.assign({}, phone, { acceptDownloads: true, ignoreHTTPSErrors: true }));
+    var dlPage = await dlCtx.newPage();
+    var dlErrors = [];
+    dlPage.on("pageerror", function (err) { dlErrors.push(String(err)); });
+    dlPage.on("console", function (msg) {
+      if (msg.type() !== "error") return;
+      var text = msg.text();
+      if (text.indexOf("Failed to load resource") !== -1 && text.indexOf("404") !== -1) return;
+      dlErrors.push(text);
+    });
+    dlPage.on("response", function (r) {
+      if (r.status() >= 400 && r.url().indexOf("fra.cloud.appwrite.io") === -1) dlErrors.push(r.status() + " " + r.url());
+    });
+    var dlDoc = {
+      items: {
+        a: { id: "a", sec: "ideas", text: "משימה עם קובץ", note: "הערה קצרה", price: 12, done: false, order: 1, created: 1000, at: 5000, files: [{ id: "att-zip-1", name: "listify-backup-200mb.zip", size: ZIP_SIZE, mime: "application/zip", at: 6000 }] }
+      },
+      pending: false,
+      seeded: true
+    };
+    await dlPage.addInitScript(function (payload) {
+      try {
+        localStorage.setItem("rg-lang", "he");
+        localStorage.setItem("cookieFallback", "fb-test-token");
+        localStorage.setItem("rg-account-user", JSON.stringify(payload.user));
+        localStorage.setItem("rg-myideas-v1:" + payload.user.id, JSON.stringify(payload.doc));
+      } catch (e) {}
+    }, { user: { id: UID, email: "qa@example.com", name: "QA" }, doc: dlDoc });
+    await dlPage.goto("http://127.0.0.1:" + PORT + "/my/ideas/", { waitUntil: "domcontentloaded" });
+    await dlPage.locator(".fchip", { hasText: "listify-backup-200mb.zip" }).waitFor();
+    var downloadPromise = dlPage.waitForEvent("download", { timeout: 120000 });
+    await dlPage.locator(".fchip", { hasText: "listify-backup-200mb.zip" }).click();
+    var download = await downloadPromise;
+    check(download.suggestedFilename() === "listify-backup-200mb.zip", "the zip download keeps the file name");
+    var downloaded = await download.path();
+    check(downloaded && fs.statSync(downloaded).size === ZIP_SIZE, "Android Chrome saved the ~200 MB zip");
+    check(dlReads.length === 1 && dlReads[0].project === "6adef4a40004c12a1e9c" && dlReads[0].fallback === "fb-test-token", "the large zip is fetched with the signed-in session");
+    check(dlPage.url().indexOf("appwrite.io") === -1, "the large download does not navigate to Appwrite");
+    check(dlErrors.length === 0, "the large download raised no script errors: " + dlErrors.join(" | "));
+    await dlPage.screenshot({ path: path.join(ART, "listify-attach-large-download.png"), fullPage: true });
+    await dlCtx.close();
+    await dlBrowser.close();
+    appwrite.close();
+    try { fs.unlinkSync(ZIP_PATH); } catch (eZip) {}
   } finally {
     await browser.close();
     server.close();

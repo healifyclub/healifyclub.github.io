@@ -13,8 +13,11 @@ var ver = fs.readFileSync(path.join(dir, "version.js"), "utf8");
 var account = fs.readFileSync(path.join(dir, "../../shared/rg-account.js"), "utf8");
 
 assert.strictEqual(account.indexOf("attachments"), -1, "shared rg-account.js is not part of this feature");
-assert.ok(ver.indexOf('RG_MYIDEAS_CACHE = "rg-myideas-v73"') !== -1, "cache is v73");
-assert.strictEqual(app.indexOf("rg-myideas-v73"), -1, "app.js does not repeat the cache name");
+assert.ok(ver.indexOf('RG_MYIDEAS_CACHE = "rg-myideas-v74"') !== -1, "cache is v74");
+assert.strictEqual(app.indexOf("rg-myideas-v74"), -1, "app.js does not repeat the cache name");
+assert.ok(html.indexOf("אפשר לצרף עד 250 מגה.") !== -1 && html.indexOf("You can attach up to 250 MB.") !== -1, "the page strings name the 250 MB limit");
+assert.ok(src.indexOf("250 * 1024 * 1024") !== -1 && src.indexOf("5 * 1024 * 1024") !== -1, "the helper uses a 250 MB cap and 5 MB chunks");
+assert.strictEqual(src.indexOf("10000000"), -1, "the old 10 MB byte cap is gone");
 ["נחתך", "לחתוך"].forEach(function (w) {
   assert.strictEqual(src.indexOf(w), -1, "attachments.js avoids " + w);
   assert.strictEqual(app.indexOf(w), -1, "app.js avoids " + w);
@@ -70,10 +73,20 @@ function response(status, json, blob) {
     blob: function () { return Promise.resolve(blob || new Blob(["data"], { type: "application/octet-stream" })); }
   };
 }
+var chunkState = { failAt: 0, posts: 0, id: "chunkfile1" };
 function fetchStub(url, opts) {
   calls.push({ url: String(url), opts: opts });
   var u = String(url);
   if (opts.method === "POST" && u.indexOf("/storage/buckets/attachments/files") !== -1) {
+    chunkState.posts++;
+    if (chunkState.failAt && chunkState.posts === chunkState.failAt) {
+      return Promise.resolve(response(500, { message: "cut" }));
+    }
+    var range = opts.headers["Content-Range"] || "";
+    var xid = opts.headers["X-Appwrite-Id"] || "";
+    if (range) {
+      return Promise.resolve(response(201, { $id: xid || chunkState.id, mimeType: "application/zip", chunksUploaded: chunkState.posts }));
+    }
     return Promise.resolve(response(201, { $id: "file" + calls.length, mimeType: "image/png", sizeOriginal: 4 }));
   }
   if (opts.method === "GET") return Promise.resolve(response(200, null, new Blob(["bytes"], { type: "image/png" })));
@@ -107,6 +120,7 @@ function last() { return calls[calls.length - 1]; }
   assert.strictEqual(up.opts.headers["X-Fallback-Cookies"], "fb-test-token");
   assert.strictEqual(up.opts.headers["content-type"], undefined);
   assert.strictEqual(up.opts.headers["Content-Type"], undefined);
+  assert.strictEqual(up.opts.headers["Content-Range"], undefined);
   var got = fields(up.opts.body);
   assert.deepStrictEqual(got.fileId, ["unique()"]);
   assert.deepStrictEqual(got["permissions[]"], ['read("user:user1")', 'update("user:user1")', 'delete("user:user1")']);
@@ -130,9 +144,50 @@ function last() { return calls[calls.length - 1]; }
   assert.strictEqual(calls.length, n, "offline does not call storage");
   session.onLine = true;
 
-  var big = await api.upload(new File([new Uint8Array(api.MAX + 1)], "big.pdf", { type: "application/pdf" })).then(function () { return ""; }, function (e) { return e.message; });
+  assert.strictEqual(api.MAX, 250 * 1024 * 1024);
+  assert.strictEqual(api.MAX_N, 20);
+  assert.ok(api.MSG.tooBig.indexOf("250") !== -1, api.MSG.tooBig);
+  var big = await api.upload({ name: "big.zip", size: api.MAX + 1, type: "application/zip" }).then(function () { return ""; }, function (e) { return e.message; });
   assert.strictEqual(big, api.MSG.tooBig);
   assert.strictEqual(calls.length, n, "an oversized file is refused before upload");
+
+  var chunkSize = 5 * 1024 * 1024;
+  var zipSize = 12 * 1024 * 1024 + 100;
+  var zip = new File([new Uint8Array(zipSize)], "backup.zip", { type: "application/zip" });
+  chunkState.posts = 0;
+  chunkState.failAt = 0;
+  var zipMeta = await api.upload(zip);
+  var chunkCalls = calls.slice(n);
+  assert.strictEqual(zipMeta.id, "chunkfile1");
+  assert.strictEqual(zipMeta.name, "backup.zip");
+  assert.strictEqual(zipMeta.size, zipSize);
+  assert.strictEqual(chunkCalls.length, 3, "a file over 5 MB is sent in 5 MB chunks");
+  assert.strictEqual(chunkCalls[0].opts.headers["Content-Range"], "bytes 0-" + (chunkSize - 1) + "/" + zipSize);
+  assert.strictEqual(chunkCalls[0].opts.headers["X-Appwrite-Id"], undefined);
+  assert.strictEqual(chunkCalls[1].opts.headers["Content-Range"], "bytes " + chunkSize + "-" + (chunkSize * 2 - 1) + "/" + zipSize);
+  assert.strictEqual(chunkCalls[1].opts.headers["X-Appwrite-Id"], "chunkfile1");
+  assert.strictEqual(chunkCalls[2].opts.headers["Content-Range"], "bytes " + (chunkSize * 2) + "-" + (zipSize - 1) + "/" + zipSize);
+  assert.strictEqual(chunkCalls[2].opts.headers["X-Appwrite-Id"], "chunkfile1");
+  chunkCalls.forEach(function (c) {
+    assert.strictEqual(c.opts.credentials, "include");
+    assert.strictEqual(c.opts.headers["X-Appwrite-Project"], "6adef4a40004c12a1e9c");
+    assert.strictEqual(c.opts.headers["X-Fallback-Cookies"], "fb-test-token");
+    var gotChunk = fields(c.opts.body);
+    assert.deepStrictEqual(gotChunk["permissions[]"], ['read("user:user1")', 'update("user:user1")', 'delete("user:user1")']);
+    assert.ok(gotChunk.file[0].size <= chunkSize);
+  });
+  assert.strictEqual(fields(chunkCalls[0].opts.body).file[0].size, chunkSize);
+  assert.strictEqual(fields(chunkCalls[2].opts.body).file[0].size, zipSize - chunkSize * 2);
+
+  n = calls.length;
+  chunkState.posts = 0;
+  chunkState.failAt = 2;
+  var cut = await api.upload(zip).then(function () { return ""; }, function (e) { return e.message; });
+  assert.strictEqual(cut, api.MSG.upFail);
+  var afterCut = calls.slice(n);
+  assert.ok(afterCut.some(function (c) { return c.opts.method === "DELETE" && c.url.indexOf("/files/chunkfile1") !== -1; }), "a failed chunk deletes the unfinished file");
+  chunkState.failAt = 0;
+  chunkState.posts = 0;
 
   var clean = api.normalize([{ id: "ok_1", name: "../a/b.png", size: 3, mime: "image/png", at: 5 }, { id: "bad id", name: "x" }, null]);
   assert.strictEqual(clean.length, 1);
@@ -175,6 +230,12 @@ function last() { return calls[calls.length - 1]; }
   var down = last();
   assert.ok(down.url.indexOf("/files/doc1/download") !== -1, down.url);
   assert.strictEqual(saved.name, "notes.txt");
+  var savedZip = await api.open({ id: "zip1", name: "backup.zip", size: 12 * 1024 * 1024, mime: "application/zip", at: 3 });
+  var zipDown = last();
+  assert.ok(zipDown.url.indexOf("/files/zip1/download") !== -1, zipDown.url);
+  assert.strictEqual(zipDown.opts.credentials, "include");
+  assert.strictEqual(zipDown.opts.headers["X-Fallback-Cookies"], "fb-test-token");
+  assert.strictEqual(savedZip.name, "backup.zip");
   var anchors = clicked.filter(function (n) { return n.tagName === "a"; });
   assert.ok(anchors.length >= 1);
   assert.ok(String(anchors[anchors.length - 1].href).indexOf("blob:") === 0, anchors[anchors.length - 1].href);

@@ -1,7 +1,9 @@
 /* Private file attachments for live Listify (my/ideas/).
    Uses the same Appwrite session as RGAccount (cookies + X-Fallback-Cookies).
    Does not read or write list items. The app stores metadata on the item and syncs it
-   with the normal myideas/items row. Every file is limited to the signed-in user. */
+   with the normal myideas/items row. Every file is limited to the signed-in user.
+   Files larger than 5 MB go up in Appwrite chunks; a failed large upload deletes the
+   unfinished Storage file so the item is left unchanged. */
 (function () {
   "use strict";
   if (window.RGListifyFiles) return;
@@ -9,13 +11,14 @@
   var PROJECT = "6adef4a40004c12a1e9c";
   var BUCKET = "attachments";
   var FB_KEY = "cookieFallback";
-  var MAX = 10000000; // the live bucket rejects anything over 10 MB (10,000,000 bytes)
+  var MAX = 250 * 1024 * 1024; // 250 MB; the live bucket is being raised to this size
   var MAX_N = 20;
+  var CHUNK = 5 * 1024 * 1024; // Appwrite requires chunks of at most 5 MB
   /* Hebrew stays the fallback. On the page, the same wording lives in RGMY_STRINGS and follows the language. */
   var HE = {
     needAccount: "כדי לצרף קבצים צריך להתחבר לחשבון.",
     needNet: "אין חיבור. כדי לצרף קבצים צריך חיבור לאינטרנט והתחברות לחשבון.",
-    tooBig: "הקובץ גדול מדי. אפשר לצרף עד 10 מגה.",
+    tooBig: "הקובץ גדול מדי. אפשר לצרף עד 250 מגה.",
     tooMany: "אפשר לצרף עד 20 קבצים לפריט.",
     uploading: "מעלה קובץ...",
     upFail: "לא הצלחנו לצרף את הקובץ. נסה שוב.",
@@ -27,7 +30,7 @@
   var EN = {
     needAccount: "Sign in to attach files.",
     needNet: "No connection. Attaching files needs an internet connection and a signed-in account.",
-    tooBig: "This file is too large. You can attach up to 10 MB.",
+    tooBig: "This file is too large. You can attach up to 250 MB.",
     tooMany: "You can attach up to 20 files to an item.",
     uploading: "Uploading file...",
     upFail: "The file could not be attached. Try again.",
@@ -89,14 +92,21 @@
     e.status = status;
     return e;
   }
-  function send(method, path, body, asBlob, fallback) {
-    var h = { "X-Appwrite-Project": PROJECT };
+  function headers(asBlob, extra) {
+    var h = { "X-Appwrite-Project": PROJECT }, k;
     if (!asBlob) h.accept = "application/json";
     var fb = lsGet(FB_KEY);
     if (fb) h["X-Fallback-Cookies"] = fb;
-    return fetch(ENDPOINT + path, { method: method, headers: h, credentials: "include", cache: "no-store", body: body }).then(function (r) {
-      var nf = r.headers && r.headers.get && r.headers.get("X-Fallback-Cookies");
-      if (nf) lsSet(FB_KEY, nf);
+    if (extra) for (k in extra) if (Object.prototype.hasOwnProperty.call(extra, k) && extra[k]) h[k] = extra[k];
+    return h;
+  }
+  function rememberFallback(r) {
+    var nf = r.headers && r.headers.get && r.headers.get("X-Fallback-Cookies");
+    if (nf) lsSet(FB_KEY, nf);
+  }
+  function send(method, path, body, asBlob, fallback, extra) {
+    return fetch(ENDPOINT + path, { method: method, headers: headers(asBlob, extra), credentials: "include", cache: "no-store", body: body }).then(function (r) {
+      rememberFallback(r);
       if (asBlob) {
         if (!r.ok) return r.text().then(function () { throw httpErr(r.status, fallback); });
         return r.blob();
@@ -135,26 +145,71 @@
     if (m === "application/pdf" || /\.pdf$/.test(n)) return "pdf";
     return "";
   }
+  function fileForm(part, name) {
+    var id = uid(), fd = new FormData();
+    fd.append("fileId", "unique()");
+    fd.append("file", part, name);
+    ["read", "update", "delete"].forEach(function (op) { fd.append("permissions[]", op + '("user:' + id + '")'); });
+    return fd;
+  }
+  function savedMeta(file, res) {
+    var fid = res && (res.$id || res.id);
+    if (!safeId(fid)) throw fail("bad", MSG.upFail);
+    return {
+      id: fid,
+      name: cleanName((file && file.name) || (res && res.name) || ""),
+      size: file.size,
+      mime: String((file && file.type) || (res && res.mimeType) || "application/octet-stream").slice(0, 120),
+      at: Date.now()
+    };
+  }
+  function dropPartial(fid) {
+    if (!safeId(fid)) return Promise.resolve();
+    return send("DELETE", filePath(fid, ""), undefined, false, MSG.delFail).then(function () {}, function () {});
+  }
+  function uploadSmall(file) {
+    var name = cleanName(file.name);
+    return send("POST", filePath(""), fileForm(file, name), false, MSG.upFail).then(function (res) {
+      return savedMeta(file, res);
+    });
+  }
+  function uploadChunked(file) {
+    var name = cleanName(file.name);
+    var total = file.size;
+    var start = 0;
+    var fid = "";
+    var last = null;
+    function next() {
+      var stop = blocked();
+      if (stop) return Promise.reject(stop);
+      if (start >= total) return Promise.resolve(last);
+      var end = Math.min(start + CHUNK, total);
+      var part = file.slice(start, end, file.type || "application/octet-stream");
+      var extra = { "Content-Range": "bytes " + start + "-" + (end - 1) + "/" + total };
+      if (fid) extra["X-Appwrite-Id"] = fid;
+      return send("POST", filePath(""), fileForm(part, name), false, MSG.upFail, extra).then(function (res) {
+        last = res;
+        if (!fid) {
+          fid = res && (res.$id || res.id);
+          if (!safeId(fid)) throw fail("bad", MSG.upFail);
+        }
+        start = end;
+        return next();
+      });
+    }
+    return next().then(function (res) {
+      return savedMeta(file, { $id: fid, name: name, mimeType: (res && res.mimeType) || file.type });
+    }, function (err) {
+      return dropPartial(fid).then(function () { throw err; });
+    });
+  }
   function upload(file) {
     var stop = blocked();
     if (stop) return Promise.reject(stop);
     if (!file || typeof file.size !== "number") return Promise.reject(fail("bad", MSG.upFail));
     if (file.size > MAX) return Promise.reject(fail("too_big", MSG.tooBig));
-    var id = uid(), fd = new FormData();
-    fd.append("fileId", "unique()");
-    fd.append("file", file, cleanName(file.name));
-    ["read", "update", "delete"].forEach(function (op) { fd.append("permissions[]", op + '("user:' + id + '")'); });
-    return send("POST", filePath(""), fd, false, MSG.upFail).then(function (res) {
-      var fid = res && (res.$id || res.id);
-      if (!safeId(fid)) throw fail("bad", MSG.upFail);
-      return {
-        id: fid,
-        name: cleanName((file && file.name) || (res && res.name) || ""),
-        size: file.size,
-        mime: String((file && file.type) || (res && res.mimeType) || "application/octet-stream").slice(0, 120),
-        at: Date.now()
-      };
-    });
+    if (file.size > CHUNK && typeof file.slice === "function") return uploadChunked(file);
+    return uploadSmall(file);
   }
   function remove(fileId) {
     var stop = blocked();
@@ -244,9 +299,11 @@
     if (!clean) return Promise.reject(fail("bad", MSG.openFail));
     var kind = kindOf(clean);
     var mode = kind ? "view" : "download";
+    /* The file stays private: it is fetched with the signed-in session, then saved from a blob URL.
+       A ~200 MB zip is not copied a second time before the download starts. */
     return send("GET", filePath(clean.id, "/" + mode), undefined, true, MSG.openFail).then(function (blob) {
       var type = (blob && blob.type) || clean.mime || "application/octet-stream";
-      if (blob && !blob.type) blob = new Blob([blob], { type: type });
+      if (blob && !blob.type && blob.size <= CHUNK) blob = new Blob([blob], { type: type });
       if (kind) show(clean, blob, kind);
       else saveAs(clean.name, blob);
       return clean;
