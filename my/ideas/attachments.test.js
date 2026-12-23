@@ -13,8 +13,8 @@ var ver = fs.readFileSync(path.join(dir, "version.js"), "utf8");
 var account = fs.readFileSync(path.join(dir, "../../shared/rg-account.js"), "utf8");
 
 assert.strictEqual(account.indexOf("attachments"), -1, "shared rg-account.js is not part of this feature");
-assert.ok(ver.indexOf('RG_MYIDEAS_CACHE = "rg-myideas-v75"') !== -1, "cache is v75");
-assert.strictEqual(app.indexOf("rg-myideas-v75"), -1, "app.js does not repeat the cache name");
+assert.ok(ver.indexOf('RG_MYIDEAS_CACHE = "rg-myideas-v76"') !== -1, "cache is v76");
+assert.strictEqual(app.indexOf("rg-myideas-v76"), -1, "app.js does not repeat the cache name");
 assert.ok(html.indexOf("אפשר לצרף עד 250 מגה.") !== -1 && html.indexOf("You can attach up to 250 MB.") !== -1, "the page strings name the 250 MB limit");
 assert.ok(src.indexOf("250 * 1024 * 1024") !== -1 && src.indexOf("5 * 1024 * 1024") !== -1, "the helper uses a 250 MB cap and 5 MB chunks");
 assert.strictEqual(src.indexOf("10000000"), -1, "the old 10 MB byte cap is gone");
@@ -29,6 +29,9 @@ var css = html.slice(html.indexOf(".ffiles"), html.indexOf(".fvpdf"));
 assert.ok(app.indexOf('t("attachFile")') !== -1 && app.indexOf('class="fatt"') !== -1, "each item editor has the attach control");
 assert.strictEqual(app.indexOf("צרף קובץ"), -1, "the attach label is not hardcoded in the editor");
 assert.ok(html.indexOf('attachFile: "צרף קובץ"') !== -1 && html.indexOf('attachFile: "Attach file"') !== -1, "Hebrew keeps צרף קובץ and English says Attach file");
+assert.ok(html.indexOf('fileUploadingPct: "מעלה קובץ: {name} · {p}%"') !== -1 && html.indexOf('fileUploadingPct: "Uploading file: {name} · {p}%"') !== -1, "upload progress strings exist in Hebrew and English");
+assert.ok(html.indexOf('fileEtaLeft: "נותרו כ-{t}"') !== -1 && html.indexOf('fileEtaLeft: "about {t} left"') !== -1, "ETA strings exist in Hebrew and English");
+assert.ok(app.indexOf("fileUploadText") !== -1 && app.indexOf("paintFileBusy") !== -1 && src.indexOf("XMLHttpRequest") !== -1, "uploads report percentage and ETA from bytes sent");
 assert.ok(src.indexOf('fd.append("permissions[]"') !== -1, "upload sends permissions[]");
 assert.ok(src.indexOf('"/storage/buckets/" + BUCKET + "/files"') !== -1 && src.indexOf('BUCKET = "attachments"') !== -1, "the bucket id is attachments");
 
@@ -111,7 +114,12 @@ function last() { return calls[calls.length - 1]; }
 
 (async function () {
   store.cookieFallback = "fb-test-token";
-  var meta = await api.upload(new File([new Uint8Array([1, 2, 3, 4])], "photo.png", { type: "image/png" }));
+  var smallProg = [];
+  var meta = await api.upload(new File([new Uint8Array([1, 2, 3, 4])], "photo.png", { type: "image/png" }), function (p) { smallProg.push(p); });
+  assert.ok(smallProg.length >= 2, "a small upload reports progress");
+  assert.strictEqual(smallProg[0].loaded, 0);
+  assert.strictEqual(smallProg[smallProg.length - 1].loaded, 4);
+  assert.strictEqual(smallProg[smallProg.length - 1].total, 4);
   var up = last();
   assert.strictEqual(up.url, "https://fra.cloud.appwrite.io/v1/storage/buckets/attachments/files");
   assert.strictEqual(up.opts.method, "POST");
@@ -156,7 +164,16 @@ function last() { return calls[calls.length - 1]; }
   var zip = new File([new Uint8Array(zipSize)], "backup.zip", { type: "application/zip" });
   chunkState.posts = 0;
   chunkState.failAt = 0;
-  var zipMeta = await api.upload(zip);
+  var zipProg = [];
+  var zipMeta = await api.upload(zip, function (p) { zipProg.push(p); });
+  assert.ok(zipProg.length >= 4, "a chunked upload reports progress as chunks go up");
+  assert.strictEqual(zipProg[0].loaded, 0);
+  assert.strictEqual(zipProg[zipProg.length - 1].loaded, zipSize);
+  assert.ok(zipProg.some(function (p) { return p.loaded > 0 && p.loaded < zipSize; }), "chunked progress rises before the file is finished");
+  zipProg.forEach(function (p, n) {
+    assert.strictEqual(p.total, zipSize);
+    if (n) assert.ok(p.loaded >= zipProg[n - 1].loaded, "chunked progress does not go backwards");
+  });
   var chunkCalls = calls.slice(n);
   assert.strictEqual(zipMeta.id, "chunkfile1");
   assert.strictEqual(zipMeta.name, "backup.zip");

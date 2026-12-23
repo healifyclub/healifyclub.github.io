@@ -1126,10 +1126,47 @@
         '<button type="button" class="fchipx" data-a="fdel" data-fid="' + esc(f.id) + '" aria-label="' + esc(fileLabel("fileRemove", f.name)) + '">✕</button></div>';
     }).join("");
   }
+  function fileBusyOf(id) {
+    var b = fileBusy[id];
+    if (!b) return null;
+    if (typeof b === "string") return { text: b, pct: 0 };
+    return b;
+  }
+  function fileEtaText(sec) {
+    if (sec == null || !isFinite(sec)) return t("fileEtaWait");
+    if (sec < 60) return t("fileEtaSec").replace("{n}", String(Math.max(1, Math.round(sec))));
+    if (sec < 3600) return t("fileEtaMin").replace("{n}", String(Math.max(1, Math.round(sec / 60))));
+    return t("fileEtaHour").replace("{n}", String(Math.max(1, Math.round(sec / 3600))));
+  }
+  function fileUploadText(st) {
+    var line = t("fileUploadingPct").replace("{name}", st.name || "").replace("{p}", String(st.pct || 0));
+    if (st.n > 1) line = t("fileUploadOf").replace("{i}", String(st.i)).replace("{n}", String(st.n)) + " · " + line;
+    return line + " · " + (st.eta == null ? t("fileEtaWait") : t("fileEtaLeft").replace("{t}", fileEtaText(st.eta)));
+  }
+  function fileUploadHtml(st) {
+    var top = t("fileUploading") + " · " + String(st.pct || 0) + "% · " +
+      (st.eta == null ? t("fileEtaWait") : t("fileEtaLeft").replace("{t}", fileEtaText(st.eta)));
+    if (st.n > 1) top = t("fileUploadOf").replace("{i}", String(st.i)).replace("{n}", String(st.n)) + " · " + top;
+    return '<span class="fstatline">' + esc(top) + '</span><bdi class="fn">' + esc(st.name || "") + "</bdi>";
+  }
+  function paintFileBusy(id) {
+    var busy = fileBusyOf(id), ed = document.querySelector('[data-ed="' + id + '"]');
+    if (!ed || !busy) return;
+    var st = ed.querySelector(".fstat"), bar = ed.querySelector(".fprog"), fill = bar && bar.querySelector("i");
+    if (st) { st.hidden = false; st.innerHTML = busy.html || esc(busy.text || ""); }
+    if (bar) {
+      bar.hidden = false;
+      bar.setAttribute("aria-valuenow", String(busy.pct || 0));
+      bar.setAttribute("aria-label", busy.text || "");
+    }
+    if (fill) fill.style.width = (busy.pct || 0) + "%";
+  }
   function fileBlock(x) {
-    var F = filesApi(), busy = fileBusy[x.id] || "", chips = fileChips(x);
+    var F = filesApi(), busy = fileBusyOf(x.id), chips = fileChips(x), pct = busy ? (busy.pct || 0) : 0;
     return '<div class="ffiles">' + (chips ? '<div class="fchips">' + chips + "</div>" : "") +
-      '<p class="fstat" role="status"' + (busy ? "" : " hidden") + ">" + esc(busy) + "</p>" +
+      '<p class="fstat" role="status"' + (busy ? "" : " hidden") + ">" + (busy ? (busy.html || esc(busy.text)) : "") + "</p>" +
+      '<div class="fprog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"' +
+      (busy ? ' aria-label="' + esc(busy.text) + '"' : " hidden") + '><i style="width:' + pct + '%"></i></div>' +
       '<label class="fatt"' + (busy ? ' aria-disabled="true"' : "") + ">📎 " + esc(t("attachFile")) +
       '<input type="file" class="finput" multiple' + (busy ? " disabled" : "") + "></label></div>";
   }
@@ -1440,14 +1477,40 @@
       ok.push(f);
     }
     if (!ok.length) return;
-    fileBusy[id] = F.MSG.uploading;
+    var totalBytes = 0, doneBytes = 0, started = Date.now(), lastEta = null;
+    for (i = 0; i < ok.length; i++) totalBytes += ok[i].size;
+    function showUpload(file, index, loaded) {
+      var overall = doneBytes + Math.max(0, loaded || 0);
+      var pct = totalBytes > 0 ? Math.min(99, Math.floor(overall * 100 / totalBytes)) : 0;
+      var elapsed = Date.now() - started, eta = null;
+      if (elapsed >= 800 && overall > 0 && overall < totalBytes) {
+        eta = Math.round((totalBytes - overall) / (overall / elapsed) / 1000);
+        if (lastEta != null) eta = Math.round(lastEta * 0.65 + eta * 0.35);
+        lastEta = eta;
+      }
+      var st = {
+        name: String((file && file.name) || "").replace(/[\u0000-\u001f\u007f]/g, "").slice(0, 180),
+        i: index, n: ok.length, pct: pct, eta: eta
+      };
+      st.text = fileUploadText(st);
+      st.html = fileUploadHtml(st);
+      fileBusy[id] = st;
+      paintFileBusy(id);
+    }
+    showUpload(ok[0], 1, 0);
     /* Paint after this change event returns, so the file input is not replaced mid-pick. */
     setTimeout(function () { if (fileBusy[id]) render(); }, 0);
     i = 0;
     function step() {
       if (!items[id] || items[id].deleted || i >= ok.length) { delete fileBusy[id]; render(); return; }
-      F.upload(ok[i++]).then(function (meta) {
+      var file = ok[i], index = i + 1;
+      i++;
+      showUpload(file, index, 0);
+      F.upload(file, function (p) {
+        showUpload(file, index, p && typeof p.loaded === "number" ? p.loaded : 0);
+      }).then(function (meta) {
         var x = items[id];
+        doneBytes += file.size;
         if (!x || x.deleted || !meta) return;
         var cur = filesOf(x);
         if (cur.some(function (c) { return c.id === meta.id; }) || cur.length >= F.MAX_N) return;
@@ -1455,6 +1518,7 @@
         upd(id, { files: next });
         changed();
       }, function (err) {
+        doneBytes += file.size;
         toast((err && err.message) || (F.MSG && F.MSG.upFail) || "");
       }).then(step, step);
     }
