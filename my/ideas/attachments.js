@@ -118,6 +118,52 @@
       });
     }, function () { throw fail("offline", MSG.needNet); });
   }
+  /* Uploads use XMLHttpRequest when the browser has it, so each chunk can report bytes sent.
+     Node protocol tests have no XHR, so they keep the fetch path and still get chunk-level progress. */
+  function sendUpload(path, body, fallback, extra, onUpload) {
+    if (typeof XMLHttpRequest !== "function") return send("POST", path, body, false, fallback, extra);
+    return new Promise(function (resolve, reject) {
+      var xhr = new XMLHttpRequest();
+      xhr.open("POST", ENDPOINT + path);
+      xhr.withCredentials = true;
+      var h = headers(false, extra), k;
+      for (k in h) if (Object.prototype.hasOwnProperty.call(h, k) && h[k]) xhr.setRequestHeader(k, h[k]);
+      if (typeof onUpload === "function" && xhr.upload) {
+        xhr.upload.addEventListener("progress", function (ev) {
+          onUpload(ev.loaded || 0, ev.lengthComputable ? ev.total : 0);
+        });
+      }
+      xhr.onload = function () {
+        /* Read only exposed headers. getResponseHeader on a hidden CORS header logs a console error. */
+        var nf = "", all = "";
+        try { all = xhr.getAllResponseHeaders() || ""; } catch (e) {}
+        var m = /(?:^|\r?\n)x-fallback-cookies:\s*([^\r\n]+)/i.exec(all);
+        if (m && m[1]) nf = m[1].replace(/^\s+|\s+$/g, "");
+        if (nf) lsSet(FB_KEY, nf);
+        var txt = xhr.responseText || "";
+        var j = txt ? parse(txt) : null;
+        if (xhr.status < 200 || xhr.status >= 300) { reject(httpErr(xhr.status, fallback)); return; }
+        resolve(j);
+      };
+      xhr.onerror = function () { reject(fail("offline", MSG.needNet)); };
+      xhr.onabort = function () { reject(fail("offline", MSG.needNet)); };
+      xhr.send(body);
+    });
+  }
+  function reportProgress(onProgress, loaded, total) {
+    if (typeof onProgress !== "function") return;
+    var n = typeof loaded === "number" && isFinite(loaded) ? loaded : 0;
+    var t = typeof total === "number" && isFinite(total) && total > 0 ? total : 0;
+    if (n < 0) n = 0;
+    if (t && n > t) n = t;
+    onProgress({ loaded: n, total: t });
+  }
+  function chunkSent(start, end, loaded, xhrTotal) {
+    var span = end - start;
+    if (!(span > 0)) return start;
+    if (xhrTotal > 0) return start + Math.min(span, Math.round(Math.min(1, loaded / xhrTotal) * span));
+    return start;
+  }
   function filePath(id, tail) {
     return "/storage/buckets/" + BUCKET + "/files" + (id ? "/" + encodeURIComponent(id) : "") + (tail || "");
   }
@@ -167,18 +213,23 @@
     if (!safeId(fid)) return Promise.resolve();
     return send("DELETE", filePath(fid, ""), undefined, false, MSG.delFail).then(function () {}, function () {});
   }
-  function uploadSmall(file) {
+  function uploadSmall(file, onProgress) {
     var name = cleanName(file.name);
-    return send("POST", filePath(""), fileForm(file, name), false, MSG.upFail).then(function (res) {
+    reportProgress(onProgress, 0, file.size);
+    return sendUpload(filePath(""), fileForm(file, name), MSG.upFail, null, function (loaded, xhrTotal) {
+      reportProgress(onProgress, chunkSent(0, file.size, loaded, xhrTotal), file.size);
+    }).then(function (res) {
+      reportProgress(onProgress, file.size, file.size);
       return savedMeta(file, res);
     });
   }
-  function uploadChunked(file) {
+  function uploadChunked(file, onProgress) {
     var name = cleanName(file.name);
     var total = file.size;
     var start = 0;
     var fid = "";
     var last = null;
+    reportProgress(onProgress, 0, total);
     function next() {
       var stop = blocked();
       if (stop) return Promise.reject(stop);
@@ -187,29 +238,33 @@
       var part = file.slice(start, end, file.type || "application/octet-stream");
       var extra = { "Content-Range": "bytes " + start + "-" + (end - 1) + "/" + total };
       if (fid) extra["X-Appwrite-Id"] = fid;
-      return send("POST", filePath(""), fileForm(part, name), false, MSG.upFail, extra).then(function (res) {
+      return sendUpload(filePath(""), fileForm(part, name), MSG.upFail, extra, function (loaded, xhrTotal) {
+        reportProgress(onProgress, chunkSent(start, end, loaded, xhrTotal), total);
+      }).then(function (res) {
         last = res;
         if (!fid) {
           fid = res && (res.$id || res.id);
           if (!safeId(fid)) throw fail("bad", MSG.upFail);
         }
         start = end;
+        reportProgress(onProgress, start, total);
         return next();
       });
     }
     return next().then(function (res) {
+      reportProgress(onProgress, total, total);
       return savedMeta(file, { $id: fid, name: name, mimeType: (res && res.mimeType) || file.type });
     }, function (err) {
       return dropPartial(fid).then(function () { throw err; });
     });
   }
-  function upload(file) {
+  function upload(file, onProgress) {
     var stop = blocked();
     if (stop) return Promise.reject(stop);
     if (!file || typeof file.size !== "number") return Promise.reject(fail("bad", MSG.upFail));
     if (file.size > MAX) return Promise.reject(fail("too_big", MSG.tooBig));
-    if (file.size > CHUNK && typeof file.slice === "function") return uploadChunked(file);
-    return uploadSmall(file);
+    if (file.size > CHUNK && typeof file.slice === "function") return uploadChunked(file, onProgress);
+    return uploadSmall(file, onProgress);
   }
   function remove(fileId) {
     var stop = blocked();

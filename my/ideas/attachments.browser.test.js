@@ -143,6 +143,7 @@ async function main() {
           uploads.push({ headers: headers, type: headers["content-type"] || "", perms: permsOf(body), range: range, xid: xid, bytes: body.length });
           if (range) {
             var zipId = xid || "att-zip-1";
+            await new Promise(function (resolve) { setTimeout(resolve, 280); });
             return route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ $id: zipId, name: "backup.zip", mimeType: "application/zip", sizeOriginal: body.length }) });
           }
           await hold();
@@ -202,7 +203,7 @@ async function main() {
       } catch (e) {}
     }, { user: { id: UID, email: "qa@example.com", name: "QA" }, doc: doc });
     await page.goto("http://127.0.0.1:" + PORT + "/my/ideas/", { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(function () { return document.getElementById("build") && document.getElementById("build").textContent === "myideas-v75"; });
+    await page.waitForFunction(function () { return document.getElementById("build") && document.getElementById("build").textContent === "myideas-v76"; });
     await page.getByText("משימה עם קובץ", { exact: true }).waitFor();
     check(await page.getByText("פריט שני", { exact: true }).count() === 1, "the other item is on the list before any upload");
     await page.getByText("משימה עם קובץ", { exact: true }).click();
@@ -215,8 +216,12 @@ async function main() {
       { name: "מסמך.pdf", mimeType: "application/pdf", buffer: PDF }
     ]);
     await page.locator(".fstat").waitFor();
-    check((await page.locator(".fstat").innerText()).indexOf("מעלה קובץ") !== -1, "uploading shows מעלה קובץ...");
-    await page.screenshot({ path: path.join(ART, "listify-attach-uploading.png"), fullPage: true });
+    var smallStat = await page.locator(".fstat").innerText();
+    check(smallStat.indexOf("מעלה קובץ") !== -1, "uploading shows מעלה קובץ...");
+    check(/%/.test(smallStat), "a small upload shows a percentage: " + smallStat);
+    check(await page.locator(".fprog").count() === 1 && !(await page.locator(".fprog").isHidden()), "a small upload shows the progress bar");
+    check((await page.locator("html").getAttribute("dir")) === "rtl", "Hebrew upload progress stays in a right-to-left layout");
+    await page.screenshot({ path: path.join(ART, "listify-upload-progress-small-v76.png"), fullPage: true });
     var t0 = Date.now();
     while (uploads.length < 1 && Date.now() - t0 < 8000) await page.waitForTimeout(50);
     check(uploads.length >= 1, "the first upload reached storage");
@@ -339,6 +344,37 @@ async function main() {
     var zipStart = uploads.length;
     writeZip(ZIP_PATH);
     await page.locator(".finput").setInputFiles([ZIP_PATH]);
+    await page.locator(".fstat").waitFor();
+    var zipPcts = [];
+    var zipEta = "";
+    var zipStat = "";
+    var tZip = Date.now();
+    while (Date.now() - tZip < 20000) {
+      zipStat = await page.locator(".fstat").innerText().catch(function () { return ""; });
+      var mPct = zipStat.match(/(\d+)%/);
+      if (mPct) zipPcts.push(Number(mPct[1]));
+      if (zipStat.indexOf("נותרו") !== -1) zipEta = zipStat;
+      if (zipPcts.length >= 2 && zipPcts[zipPcts.length - 1] > zipPcts[0] && zipEta) break;
+      if (await page.locator(".fchip", { hasText: "listify-backup-200mb.zip" }).count()) break;
+      await page.waitForTimeout(200);
+    }
+    check(zipStat.indexOf("מעלה קובץ") !== -1 && zipStat.indexOf("listify-backup-200mb.zip") !== -1, "the large upload names the file: " + zipStat);
+    check(zipPcts.length >= 1, "the large upload shows a percentage");
+    check(zipPcts.some(function (p, n) { return n && p > zipPcts[0]; }) || (zipPcts.length && zipPcts[zipPcts.length - 1] > 0), "the large upload percentage rises: " + zipPcts.join(","));
+    check(zipEta.indexOf("נותרו") !== -1, "the large upload shows an ETA: " + (zipEta || zipStat));
+    check(await page.locator(".fprog").count() === 1, "the large upload shows the progress bar");
+    await page.screenshot({ path: path.join(ART, "listify-upload-progress-large-v76.png"), fullPage: true });
+    var laterPct = zipPcts.length ? zipPcts[zipPcts.length - 1] : 0;
+    var tLater = Date.now();
+    while (Date.now() - tLater < 8000) {
+      zipStat = await page.locator(".fstat").innerText().catch(function () { return ""; });
+      var mLater = zipStat.match(/(\d+)%/);
+      if (mLater && Number(mLater[1]) >= laterPct + 10) { laterPct = Number(mLater[1]); break; }
+      if (await page.locator(".fchip", { hasText: "listify-backup-200mb.zip" }).count()) break;
+      await page.waitForTimeout(200);
+    }
+    check(laterPct >= 10, "the large upload percentage keeps rising: " + laterPct + "% · " + zipStat);
+    await page.screenshot({ path: path.join(ART, "listify-upload-progress-large-later-v76.png"), fullPage: true });
     await page.locator(".fchip", { hasText: "listify-backup-200mb.zip" }).waitFor({ timeout: 120000 });
     var zipUploads = uploads.slice(zipStart);
     var expectChunks = Math.ceil(ZIP_SIZE / CHUNK);
@@ -396,6 +432,49 @@ async function main() {
     check(outErrors.length === 0, "the signed-out page raised no script errors");
     await out.screenshot({ path: path.join(ART, "listify-attach-signed-out.png"), fullPage: true });
     await outCtx.close();
+
+    var enHold = [];
+    var enCtx = await browser.newContext(phone);
+    var en = await enCtx.newPage();
+    var enErrors = [];
+    en.on("pageerror", function (err) { enErrors.push(String(err)); });
+    await en.route("https://fra.cloud.appwrite.io/**", async function (route) {
+      var req = route.request();
+      var url = new URL(req.url());
+      if (url.pathname.indexOf("/storage/buckets/attachments/files") !== -1 && req.method() === "POST") {
+        await new Promise(function (resolve) { enHold.push(resolve); });
+        return route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ $id: "att-en-1", name: "notes.txt", mimeType: "text/plain", sizeOriginal: 4 }) });
+      }
+      if (url.pathname === "/v1/account" || url.pathname === "/v1/account/") {
+        return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ $id: UID, email: "qa@example.com", name: "QA", passwordUpdate: "2020-01-01T00:00:00.000+00:00" }) });
+      }
+      if (url.pathname.indexOf("/rows") !== -1 && req.method() === "GET") {
+        return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ message: "missing", type: "document_not_found" }) });
+      }
+      return route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
+    });
+    await en.addInitScript(function (payload) {
+      try {
+        localStorage.setItem("rg-lang", "en");
+        localStorage.setItem("cookieFallback", "fb-test-token");
+        localStorage.setItem("rg-account-user", JSON.stringify(payload.user));
+        localStorage.setItem("rg-myideas-v1:" + payload.user.id, JSON.stringify(payload.doc));
+      } catch (e) {}
+    }, { user: { id: UID, email: "qa@example.com", name: "QA" }, doc: doc });
+    await en.goto("http://127.0.0.1:" + PORT + "/my/ideas/", { waitUntil: "domcontentloaded" });
+    await en.getByText("משימה עם קובץ", { exact: true }).click();
+    await en.locator(".fatt").waitFor();
+    check((await en.locator("html").getAttribute("dir")) === "ltr", "English upload progress uses a left-to-right layout");
+    await en.locator(".finput").setInputFiles([{ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("note") }]);
+    await en.locator(".fstat").waitFor();
+    var enStat = await en.locator(".fstat").innerText();
+    check(enStat.indexOf("Uploading file") !== -1 && /%/.test(enStat), "English mode shows upload percentage: " + enStat);
+    check(enStat.indexOf("Estimating time left") !== -1 || enStat.indexOf("left") !== -1, "English mode shows an ETA: " + enStat);
+    await en.screenshot({ path: path.join(ART, "listify-upload-progress-english-v76.png"), fullPage: true });
+    enHold.forEach(function (fn) { fn(); });
+    await en.locator(".fchip", { hasText: "notes.txt" }).waitFor();
+    check(enErrors.length === 0, "the English upload page raised no script errors: " + enErrors.join(" | "));
+    await enCtx.close();
 
     ensureCert();
     writeZip(ZIP_PATH);
