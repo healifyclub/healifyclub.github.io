@@ -330,6 +330,24 @@
     { id: "aliens", e: "👽", he: "חייזרים מגניבים", en: "Cool aliens", c: "#e879f9" }
   ];
   SOUNDS.forEach(function (s) { s.cat = "nature"; s.kind = "nature"; });
+  [["seagulls", "🐦", "שחפים", "Seagulls"], ["dolphins", "🐬", "דולפינים", "Dolphins"], ["whales", "🐋", "לווייתנים", "Whales"],
+   ["bears", "🐻", "דובים", "Bears"], ["texas-wolves", "🐺", "זאבי טקסס מייללים לירח", "Texas wolves howling"],
+   ["cat-purr-soft", "🐱", "גרגור חתול רך", "Soft cat purr"], ["cat-purr-warm", "🐈", "גרגור חתול חמים", "Warm cat purr"],
+   ["cat-purr-deep", "😻", "גרגור חתול עמוק", "Deep cat purr"], ["night-crickets", "🌙", "צרצרי לילה", "Night crickets"]].forEach(function (x) {
+    SOUNDS.push({ id: x[0], e: x[1], he: x[2], en: x[3], cat: "animals", kind: "nature" });
+  });
+  [["forest-trees", "🌳", "תנועת עצי יער", "Forest tree movements"], ["hospital-bp", "🩺", "מד לחץ דם", "Hospital BP monitor"],
+   ["fan", "💨", "מאוורר", "Fan"], ["star-glow", "✨", "זוהר כוכבים", "Star glow"],
+   ["social-gathering", "👥", "התכנסות חברתית", "Social gathering"], ["basso-priests", "🕯️", "כמרים בס עמוק מתפללים", "Basso profundo priests"]].forEach(function (x) {
+    SOUNDS.push({ id: x[0], e: x[1], he: x[2], en: x[3], cat: "ambience", kind: "nature" });
+  });
+  [["white-noise", "⬜", "רעש לבן", "White noise"], ["pink-noise", "🌸", "רעש ורוד", "Pink noise"], ["brown-noise", "🟤", "רעש חום", "Brown noise"]].forEach(function (x) {
+    SOUNDS.push({ id: x[0], e: x[1], he: x[2], en: x[3], cat: "noise", kind: "nature" });
+  });
+  [["num-euler", "𝑒", "קבוע אוילר (e)", "Euler’s number (e)"], ["num-pi", "π", "פאי (π)", "Pi (π)"],
+   ["num-phi", "φ", "יחס הזהב (φ)", "Phi (φ)"], ["num-fibonacci", "🌀", "פיבונאצ׳י", "Fibonacci"]].forEach(function (x) {
+    SOUNDS.push({ id: x[0], e: x[1], he: x[2], en: x[3], cat: "numbers", kind: "nature" });
+  });
   // Instruments: synthesized the same way (seamless loops), kind "nature" = pre-rendered loop.
   SOUNDS.push({ id: "jawharp", e: "🎶", he: "נבל פה", en: "Jaw Harp", c: "#fbbf24", cat: "instruments", kind: "nature" });
   [["didgeridoo", "🪵", "דיג׳רידו", "Didgeridoo", "#d97706"], ["flute", "🪈", "חליל", "Flute", "#a5f3fc"],
@@ -374,8 +392,10 @@
   var PAL = ["#60a5fa", "#e6c36a", "#93c5fd", "#d4af37", "#3b82f6", "#f3d77a"];
   SOUNDS.forEach(function (s, k) { s.c = PAL[k % PAL.length]; });
   // Real recordings (audio/<id>.mp3, see audio/CREDITS.md); the synth stays as fallback if a file fails.
-  var REAL = { ocean: 1, river: 1, waterfall: 1, rain: 1, thunder: 1, crickets: 1, fireplace: 1, birds: 1, jawharp: 1, didgeridoo: 1, flute: 1, bansuri: 1, clarinet: 1 };
-  var CATS = [{ id: "nature", he: "צלילי טבע", en: "Nature sounds" }, { id: "instruments", he: "כלי נגינה", en: "Instruments" }, { id: "mantras", he: "מנטרות", en: "Mantras" }, { id: "brain", he: "גלי מוח", en: "Brainwaves" }, { id: "special", he: "תדרים מיוחדים", en: "Special frequencies" }];
+  var REAL = { ocean: 1, river: 1, waterfall: 1, rain: 1, thunder: 1, crickets: 1, fireplace: 1, birds: 1, jawharp: 1, didgeridoo: 1, flute: 1, bansuri: 1, clarinet: 1,
+    seagulls: 1, dolphins: 1, whales: 1, bears: 1, "texas-wolves": 1, "cat-purr-soft": 1, "cat-purr-warm": 1, "cat-purr-deep": 1, "night-crickets": 1,
+    "social-gathering": 1, "basso-priests": 1 };
+  var CATS = [{ id: "nature", he: "צלילי טבע", en: "Nature sounds" }, { id: "animals", he: "ממלכת החיות", en: "Animal kingdom" }, { id: "ambience", he: "צלילי סביבה", en: "Ambience" }, { id: "instruments", he: "כלי נגינה", en: "Instruments" }, { id: "mantras", he: "מנטרות", en: "Mantras" }, { id: "noise", he: "רעשים", en: "Noise" }, { id: "numbers", he: "מספרים מיוחדים", en: "Number sounds" }, { id: "brain", he: "גלי מוח", en: "Brainwaves" }, { id: "special", he: "תדרים מיוחדים", en: "Special frequencies" }];
   var T = {
     he: {
       doc: "Soundify", title: "סאונדיפיי", sub: "נוגעים בצליל כדי להפעיל אותו. אפשר לשלב כמה צלילים יחד ולכוון לכל אחד עוצמה.",
@@ -432,7 +452,7 @@
   function byId(id) { for (var i = 0; i < SOUNDS.length; i++) if (SOUNDS[i].id === id) return SOUNDS[i]; }
 
   /* ---------- state ---------- */
-  var st = { on: [], vols: {}, master: 0.5, freqs: {}, mode: "binaural", carrier: 200, gender: "m", cats: { nature: false, instruments: false, mantras: false, brain: false, special: false } };
+  var st = { on: [], vols: {}, master: 0.5, freqs: {}, mode: "binaural", carrier: 200, gender: "m", cats: { nature: false, animals: false, ambience: false, instruments: false, mantras: false, noise: false, numbers: false, brain: false, special: false } };
   try {
     var sv = JSON.parse(localStorage.getItem(KEY));
     if (sv && Array.isArray(sv.on)) {
@@ -1110,7 +1130,7 @@
   // Warm up the saved mix in the background so ▶ starts fast (no sound until the user taps).
   st.on.forEach(function (id) { getSound(id).catch(function () {}); });
   if (window.RGSoundMixes) RGSoundMixes.onChange(function () { renderMixes(); });
-  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js?v=40", { scope: "./" }).catch(function () {});
+  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js?v=41", { scope: "./" }).catch(function () {});
 
   window.__mixer = { toneSpec: toneSpec, q: q, get state() { return st; }, get playing() { return playing; }, get ctx() { return ctx; }, voices: voices, keep: keep, buffers: buffers };
 })();
