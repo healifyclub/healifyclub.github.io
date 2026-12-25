@@ -1,7 +1,9 @@
 /* Offline cache for the Sound Mixer (scope: sounds/ only). */
-var CACHE = "rg-sounds-v40";
+var CACHE = "rg-sounds-v41";
 var FILES = ["./", "index.html", "mix-sync.js", "../shared/rg-account.js?v=1", "../shared/rg-topbar.js?v=6", "../shared/fonts/heebo.css", "../shared/rg-site.css", "../shared/fonts/heebo-hebrew.woff2", "../shared/fonts/heebo-latin.woff2", "../shared/fonts/heebo-latin-ext.woff2", "../shared/rg-bg.js", "synth.js", "manifest.json?v=8", "icon.svg", "save-icon.svg", "icon-192.png", "icon-512.png",
-  "audio/ocean.mp3", "audio/river.mp3", "audio/waterfall.mp3", "audio/rain.mp3", "audio/thunder.mp3", "audio/crickets.mp3", "audio/fireplace.mp3", "audio/birds.mp3", "audio/jawharp.mp3", "audio/didgeridoo.mp3", "audio/flute.mp3", "audio/bansuri.mp3", "audio/clarinet.mp3", "mantras/he-m-1.mp3", "mantras/he-m-2.mp3", "mantras/he-m-3.mp3", "mantras/he-m-4.mp3", "mantras/he-f-1.mp3", "mantras/he-f-2.mp3", "mantras/he-f-3.mp3", "mantras/he-f-4.mp3", "mantras/en-m-1.mp3", "mantras/en-m-2.mp3", "mantras/en-m-3.mp3", "mantras/en-m-4.mp3", "mantras/en-f-1.mp3", "mantras/en-f-2.mp3", "mantras/en-f-3.mp3", "mantras/en-f-4.mp3"];
+  "audio/ocean.mp3", "audio/river.mp3", "audio/waterfall.mp3", "audio/rain.mp3", "audio/thunder.mp3", "audio/crickets.mp3", "audio/fireplace.mp3", "audio/birds.mp3", "audio/jawharp.mp3", "audio/didgeridoo.mp3", "audio/flute.mp3", "audio/bansuri.mp3", "audio/clarinet.mp3",
+  "audio/seagulls.mp3", "audio/dolphins.mp3", "audio/whales.mp3", "audio/bears.mp3", "audio/texas-wolves.mp3", "audio/cat-purr-soft.mp3", "audio/cat-purr-warm.mp3", "audio/cat-purr-deep.mp3", "audio/night-crickets.mp3", "audio/social-gathering.mp3", "audio/basso-priests.mp3",
+  "mantras/he-m-1.mp3", "mantras/he-m-2.mp3", "mantras/he-m-3.mp3", "mantras/he-m-4.mp3", "mantras/he-f-1.mp3", "mantras/he-f-2.mp3", "mantras/he-f-3.mp3", "mantras/he-f-4.mp3", "mantras/en-m-1.mp3", "mantras/en-m-2.mp3", "mantras/en-m-3.mp3", "mantras/en-m-4.mp3", "mantras/en-f-1.mp3", "mantras/en-f-2.mp3", "mantras/en-f-3.mp3", "mantras/en-f-4.mp3"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));

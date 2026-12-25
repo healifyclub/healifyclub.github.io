@@ -659,10 +659,247 @@
     return { L: L, R: R };
   }
 
+  /* ---------- new animal, ambience, noise and number sounds (synth primary or MP3 fallback) ---------- */
+  function stereoNoise(seed, maker) {
+    return { L: maker(rng(seed)), R: maker(rng(seed + 1)) };
+  }
+  function whiteNoise() {
+    var s = stereoNoise(201, function (r) { return white(r); });
+    s.L = bq(s.L, HP, 30, 0.7); s.R = bq(s.R, HP, 30, 0.7);
+    return s;
+  }
+  function pinkNoise() {
+    var s = stereoNoise(211, function (r) { return pink(r); });
+    s.L = bq(s.L, HP, 25, 0.7); s.R = bq(s.R, HP, 25, 0.7);
+    return s;
+  }
+  function brownNoise() {
+    var s = stereoNoise(221, function (r) { return brown(r); });
+    s.L = bq(s.L, HP, 20, 0.7); s.R = bq(s.R, HP, 20, 0.7);
+    return s;
+  }
+  function fan() {
+    var out = [];
+    for (var c = 0; c < 2; c++) {
+      var rr = rng(231 + c), x = bq(pink(rr), LP, 900, 0.6);
+      add(x, bq(brown(rr), LP, 220, 0.7), 0.55);
+      add(x, bq(white(rr), BP, 1800, 0.8), 0.04);
+      var blade = Math.round(28 * LOOP) / LOOP, i;
+      for (i = 0; i < N; i++) {
+        var m = 0.82 + 0.18 * Math.sin(TAU * blade * i / SR + c * 0.7);
+        x[i] *= m;
+      }
+      out.push(x);
+    }
+    return { L: out[0], R: out[1] };
+  }
+  function hospitalBp() {
+    var L = new Float32Array(N), R = new Float32Array(N), period = 1.2, t, f1 = 880, f2 = 659.25;
+    function beep(f, dur) {
+      return tone(dur, function () { return f; }, function (u) {
+        var a = u < 0.08 ? u / 0.08 : Math.pow(1 - (u - 0.08) / 0.92, 1.4);
+        return a;
+      }, 0.08);
+    }
+    var a = beep(f1, 0.07), b = beep(f2, 0.08);
+    for (t = 0.15; t < LOOP; t += period) {
+      put(L, R, S(t), a, -0.05, 0.22);
+      put(L, R, S(t + 0.16), b, 0.05, 0.2);
+    }
+    return { L: L, R: R };
+  }
+  function starGlow() {
+    var r = rng(241), L = new Float32Array(N), R = new Float32Array(N), i, notes = [523.25, 659.25, 783.99, 987.77, 1174.7, 1318.5];
+    notes.forEach(function (nf, ni) {
+      var f = Math.round(nf * LOOP) / LOOP, w = walk(r, 0.07, 0.15, 1), shimmer = Math.round((0.07 + ni * 0.013) * LOOP) / LOOP;
+      for (i = 0; i < N; i++) {
+        var tt = i / SR, g = w[i >> 5] * (0.55 + 0.45 * Math.sin(TAU * shimmer * tt + ni));
+        var v = (Math.sin(TAU * f * tt) + 0.18 * Math.sin(TAU * f * 2.003 * tt)) * g * 0.045;
+        L[i] += v * (ni % 2 ? 0.7 : 1); R[i] += v * (ni % 2 ? 1 : 0.7);
+      }
+    });
+    add(L, bq(pink(rng(242)), HP, 4000, 0.7), 0.012);
+    add(R, bq(pink(rng(243)), HP, 4200, 0.7), 0.012);
+    echo(L, R, 0.19, 0.27, 0.35, 0.28, 4500);
+    return { L: L, R: R };
+  }
+  function forestTrees() {
+    // Wood movement only: creaks, rubs, leaf ticks. No wind bed.
+    var r = rng(251), L = new Float32Array(N), R = new Float32Array(N), t = 0.4;
+    while (t < LOOP) {
+      t += expo(r, 1.6);
+      var kind = r(), pan = (r() * 2 - 1) * 0.7;
+      if (kind < 0.45) {
+        var f0 = 90 + r() * 70, dur = 0.35 + r() * 0.7;
+        var creak = tone(dur, function (u) { return f0 * (1 - 0.18 * u) * (1 + 0.03 * Math.sin(TAU * 7 * u)); },
+          function (u) { return Math.sin(Math.PI * u) * (0.4 + 0.6 * Math.sin(Math.PI * Math.min(1, u * 3))); }, 0.35, 0.12);
+        put(L, R, S(t), creak, pan, 0.16 + 0.1 * r());
+      } else if (kind < 0.75) {
+        var rub = bqLin(noiseBurst(r, 0.18 + r() * 0.25), BP, 700 + r() * 900, 2.2);
+        env(rub, function (u) { return Math.sin(Math.PI * u) * (0.6 + 0.4 * Math.sin(u * 28)); });
+        put(L, R, S(t), rub, pan, 0.07);
+      } else {
+        var leaf = bqLin(noiseBurst(r, 0.05 + r() * 0.06), HP, 2500, 0.7);
+        env(leaf, function (u) { return Math.exp(-u * 6); });
+        put(L, R, S(t), leaf, pan, 0.035);
+      }
+    }
+    echo(L, R, 0.08, 0.12, 0.18, 0.12, 2800);
+    return { L: L, R: R };
+  }
+  function socialGathering() {
+    // Unintelligible murmur from formant-filtered noise. No dishes or glass.
+    var out = [];
+    for (var c = 0; c < 2; c++) {
+      var rr = rng(261 + c), x = bq(pink(rr), BP, walk(rr, 0.35, 280, 720), 1.1);
+      add(x, bq(pink(rr), BP, walk(rr, 0.28, 900, 1600), 1.4), 0.45);
+      mulCtl(x, walk(rr, 0.5, 0.55, 1));
+      out.push(x);
+    }
+    return { L: out[0], R: out[1] };
+  }
+  function bassoPriests() {
+    var r = rng(271), L = new Float32Array(N), R = new Float32Array(N), i;
+    var f0 = Math.round(82.41 * LOOP) / LOOP, f1 = Math.round(98 * LOOP) / LOOP, f2 = Math.round(110 * LOOP) / LOOP;
+    var phrase = [f0, f0, f1, f0, f2, f1, f0], step = LOOP / 14;
+    for (i = 0; i < N; i++) {
+      var tt = i / SR, idx = Math.floor(tt / step) % phrase.length, f = phrase[idx];
+      var local = (tt % step) / step, env = Math.sin(Math.PI * Math.min(1, local * 1.15)) * (local < 0.92 ? 1 : (1 - local) / 0.08);
+      var v = 0, h;
+      for (h = 1; h <= 8; h++) v += Math.sin(TAU * f * h * tt) / Math.pow(h, 1.15);
+      v *= env * 0.09;
+      L[i] += v; R[i] += v * 0.92;
+    }
+    echo(L, R, 0.21, 0.31, 0.42, 0.38, 1800);
+    echo(L, R, 0.47, 0.61, 0.3, 0.22, 1400);
+    return { L: L, R: R };
+  }
+  function nightCrickets() {
+    // High, repetitive, not melodic. Distinct from the existing crickets id.
+    var r = rng(281), L = scale(bq(pink(rng(282)), HP, 5000, 0.7), 0.04), R = scale(bq(pink(rng(283)), HP, 5200, 0.7), 0.04);
+    for (var c = 0; c < 5; c++) {
+      var fc = 7800 + r() * 1800, pd = 0.012, gap = 0.01, pan = r() * 2 - 1, A = 0.07 + 0.05 * r();
+      var pulse = tone(pd, function () { return fc; }, function (u) { var s = Math.sin(Math.PI * u); return s * s; });
+      var t = r() * 0.2, end = t + LOOP;
+      while (t < end) {
+        put(L, R, S(t), pulse, pan, A);
+        t += pd + gap + r() * 0.004;
+      }
+    }
+    return { L: L, R: R };
+  }
+  function seagulls() {
+    var r = rng(291), L = scale(bq(pink(rng(292)), LP, 800, 0.7), 0.08), R = scale(bq(pink(rng(293)), LP, 800, 0.7), 0.08), t = 0.3;
+    while (t < LOOP) {
+      t += expo(r, 0.85);
+      var f0 = 900 + r() * 700, dur = 0.18 + r() * 0.22, pan = (r() * 2 - 1) * 0.8;
+      var call = tone(dur, function (u) { return f0 * (1.15 - 0.45 * u); }, function (u) { return Math.sin(Math.PI * u); }, 0.25, 0.1);
+      put(L, R, S(t), call, pan, 0.12 + 0.08 * r());
+    }
+    echo(L, R, 0.12, 0.18, 0.22, 0.16, 3500);
+    return { L: L, R: R };
+  }
+  function dolphins() {
+    var r = rng(301), L = scale(bq(brown(rng(302)), LP, 400, 0.7), 0.12), R = scale(bq(brown(rng(303)), LP, 400, 0.7), 0.12), t = 0.2;
+    while (t < LOOP) {
+      t += expo(r, 0.35);
+      var pan = (r() * 2 - 1) * 0.7;
+      if (r() < 0.55) {
+        var click = env(bqLin(noiseBurst(r, 0.012), BP, 4000 + r() * 3000, 2), function (u) { return Math.exp(-u * 8); });
+        put(L, R, S(t), click, pan, 0.08);
+      } else {
+        var f0 = 1800 + r() * 2200, dur = 0.18 + r() * 0.25;
+        var wh = tone(dur, function (u) { return f0 * (1 + 0.35 * Math.sin(Math.PI * u)); }, function (u) { return Math.sin(Math.PI * u); }, 0.1);
+        put(L, R, S(t), wh, pan, 0.1);
+      }
+    }
+    return { L: L, R: R };
+  }
+  function whales() {
+    var r = rng(311), L = new Float32Array(N), R = new Float32Array(N), t = 1;
+    while (t < LOOP) {
+      var f0 = 70 + r() * 50, dur = 2.2 + r() * 2.4, pan = (r() * 2 - 1) * 0.4;
+      var moan = tone(dur, function (u) { return f0 * (1 + 0.25 * Math.sin(Math.PI * u)); }, function (u) { return Math.pow(Math.sin(Math.PI * u), 0.7); }, 0.4, 0.15);
+      put(L, R, S(t), moan, pan, 0.28);
+      t += dur + 1.5 + r() * 3;
+    }
+    echo(L, R, 0.4, 0.55, 0.35, 0.25, 600);
+    return { L: L, R: R };
+  }
+  function bears() {
+    var r = rng(321), L = scale(bq(brown(rng(322)), LP, 250, 0.7), 0.1), R = scale(bq(brown(rng(323)), LP, 250, 0.7), 0.1), t = 1.2;
+    while (t < LOOP) {
+      t += expo(r, 3.2);
+      var pan = (r() * 2 - 1) * 0.5, dur = 0.4 + r() * 0.6, f0 = 80 + r() * 40;
+      var huff = tone(dur, function (u) { return f0 * (1 - 0.1 * u); }, function (u) { return Math.sin(Math.PI * u); }, 0.5, 0.2);
+      var nz = env(bqLin(noiseBurst(r, dur), BP, 400, 0.8), function (u) { return Math.sin(Math.PI * u); });
+      for (var j = 0; j < huff.length; j++) huff[j] += nz[j] * 0.4;
+      put(L, R, S(t), huff, pan, 0.2);
+    }
+    return { L: L, R: R };
+  }
+  function texasWolves() {
+    var r = rng(331), L = scale(bq(brown(rng(332)), LP, 200, 0.7), 0.06), R = scale(bq(brown(rng(333)), LP, 200, 0.7), 0.06), t = 1.5;
+    while (t < LOOP) {
+      var pan = (r() * 2 - 1) * 0.6, f0 = 280 + r() * 80, dur = 1.6 + r() * 1.4;
+      var howl = tone(dur, function (u) { return f0 * (0.85 + 0.4 * Math.sin(Math.PI * u)); }, function (u) { return Math.pow(Math.sin(Math.PI * u), 0.6); }, 0.25, 0.08);
+      put(L, R, S(t), howl, pan, 0.16);
+      if (r() < 0.6) put(L, R, S(t + 0.4), howl, -pan, 0.1);
+      t += dur + 3 + r() * 4;
+    }
+    echo(L, R, 0.28, 0.4, 0.3, 0.22, 1800);
+    return { L: L, R: R };
+  }
+  function catPurr(seed, fPurr, bright, breath) {
+    var out = [];
+    for (var c = 0; c < 2; c++) {
+      var rr = rng(seed + c), x = bq(brown(rr), LP, bright, 0.7), i;
+      var fp = Math.round(fPurr * LOOP) / LOOP, br = Math.round(breath * LOOP) / LOOP;
+      for (i = 0; i < N; i++) {
+        var tt = i / SR;
+        var purr = 0.55 + 0.45 * Math.sin(TAU * fp * tt);
+        var inhale = 0.7 + 0.3 * Math.sin(TAU * br * tt + c);
+        x[i] *= purr * inhale;
+      }
+      add(x, bq(pink(rr), BP, bright * 1.6, 0.8), 0.08);
+      out.push(x);
+    }
+    return { L: out[0], R: out[1] };
+  }
+  function catPurrSoft() { return catPurr(341, 24, 280, 0.28); }
+  function catPurrWarm() { return catPurr(351, 26, 420, 0.33); }
+  function catPurrDeep() { return catPurr(361, 20, 180, 0.22); }
+  function numberTone(seed, digits, base, pulseHz, gain) {
+    var L = new Float32Array(N), R = new Float32Array(N), i, n = digits.length;
+    var step = LOOP / (n * 2);
+    for (i = 0; i < N; i++) {
+      var tt = i / SR, idx = Math.floor(tt / step) % n, d = digits[idx];
+      var f = Math.round(base * Math.pow(2, d / 12) * LOOP) / LOOP;
+      var local = (tt % step) / step, env = 0.35 + 0.65 * Math.pow(Math.sin(Math.PI * local), 1.2);
+      var pulse = 0.75 + 0.25 * Math.sin(TAU * pulseHz * tt);
+      var v = (Math.sin(TAU * f * tt) + 0.22 * Math.sin(TAU * f * 2 * tt) + 0.08 * Math.sin(TAU * f * 3 * tt)) * env * pulse * gain;
+      L[i] += v; R[i] += v * 0.9;
+      var drone = Math.sin(TAU * (Math.round(base * 0.5 * LOOP) / LOOP) * tt) * 0.03;
+      L[i] += drone; R[i] += drone;
+    }
+    echo(L, R, 0.16, 0.23, 0.28, 0.2, 2400);
+    return { L: L, R: R };
+  }
+  function numEuler() { return numberTone(371, [2, 7, 1, 8, 2, 8, 1, 8, 2, 8, 4, 5, 9, 0, 4, 5], 196, 0.5, 0.07); }
+  function numPi() { return numberTone(381, [3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9, 3], 220, 0.25, 0.07); }
+  function numPhi() { return numberTone(391, [1, 6, 1, 8, 0, 3, 3, 9, 8, 8, 7, 4, 9, 8, 9, 5], 174.61, 1 / 1.6180339887, 0.07); }
+  function numFibonacci() { return numberTone(401, [1, 1, 2, 3, 5, 8, 3, 1, 4, 5, 9, 4, 3, 7, 1, 8], 164.81, 0.125, 0.07); }
+
   var DEFS = {
     ocean: [ocean, 1], river: [river, 0.9], waterfall: [waterfall, 0.85], rain: [rain, 0.9], thunder: [thunder, 1],
     crickets: [crickets, 0.6], fireplace: [fireplace, 0.95], birds: [birds, 0.7], dinosaurs: [dinosaurs, 0.85], aliens: [aliens, 0.75], jawharp: [jawharp, 0.8],
-    didgeridoo: [didgeridoo, 0.9], flute: [flute, 0.7], bansuri: [bansuri, 0.7], clarinet: [clarinet, 0.7]
+    didgeridoo: [didgeridoo, 0.9], flute: [flute, 0.7], bansuri: [bansuri, 0.7], clarinet: [clarinet, 0.7],
+    seagulls: [seagulls, 0.75], dolphins: [dolphins, 0.7], whales: [whales, 0.85], bears: [bears, 0.8], "texas-wolves": [texasWolves, 0.75],
+    "cat-purr-soft": [catPurrSoft, 0.7], "cat-purr-warm": [catPurrWarm, 0.7], "cat-purr-deep": [catPurrDeep, 0.75], "night-crickets": [nightCrickets, 0.55],
+    "forest-trees": [forestTrees, 0.7], "hospital-bp": [hospitalBp, 0.55], fan: [fan, 0.8], "star-glow": [starGlow, 0.65],
+    "social-gathering": [socialGathering, 0.7], "basso-priests": [bassoPriests, 0.75],
+    "white-noise": [whiteNoise, 0.7], "pink-noise": [pinkNoise, 0.7], "brown-noise": [brownNoise, 0.75],
+    "num-euler": [numEuler, 0.6], "num-pi": [numPi, 0.6], "num-phi": [numPhi, 0.6], "num-fibonacci": [numFibonacci, 0.6]
   };
 
   // Loudness-match: scale so the 90th percentile of 0.5 s RMS hits a common target, then a soft limiter.
