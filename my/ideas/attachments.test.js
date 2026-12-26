@@ -13,9 +13,14 @@ var ver = fs.readFileSync(path.join(dir, "version.js"), "utf8");
 var account = fs.readFileSync(path.join(dir, "../../shared/rg-account.js"), "utf8");
 
 assert.strictEqual(account.indexOf("attachments"), -1, "shared rg-account.js is not part of this feature");
-assert.ok(ver.indexOf('RG_MYIDEAS_CACHE = "rg-myideas-v76"') !== -1, "cache is v76");
-assert.strictEqual(app.indexOf("rg-myideas-v76"), -1, "app.js does not repeat the cache name");
+assert.ok(ver.indexOf('RG_MYIDEAS_CACHE = "rg-myideas-v77"') !== -1, "cache is v77");
+assert.strictEqual(app.indexOf("rg-myideas-v77"), -1, "app.js does not repeat the cache name");
 assert.ok(html.indexOf("אפשר לצרף עד 250 מגה.") !== -1 && html.indexOf("You can attach up to 250 MB.") !== -1, "the page strings name the 250 MB limit");
+assert.ok(html.indexOf("אפשר לצרף עד 50 קבצים לפריט.") !== -1 && html.indexOf("You can attach up to 50 files to an item.") !== -1, "the page strings name the 50-file limit");
+assert.ok(html.indexOf("עד 20 קבצים") === -1 && html.indexOf("up to 20 files") === -1, "the old 20-file limit is gone from the page");
+assert.ok(src.indexOf("var MAX_N = 50;") !== -1 && src.indexOf("var MAX_N = 20;") === -1, "the helper allows 50 files per item");
+assert.ok(html.indexOf('fileRename: "שינוי שם {x}"') !== -1 && html.indexOf('fileRename: "Rename {x}"') !== -1, "rename labels exist in Hebrew and English");
+assert.ok(app.indexOf('data-a="frename"') !== -1 && app.indexOf("function renameAttached") !== -1 && app.indexOf("function filesFolded") !== -1, "the editor can rename a file and the list can hide files with notes");
 assert.ok(src.indexOf("250 * 1024 * 1024") !== -1 && src.indexOf("5 * 1024 * 1024") !== -1, "the helper uses a 250 MB cap and 5 MB chunks");
 assert.strictEqual(src.indexOf("10000000"), -1, "the old 10 MB byte cap is gone");
 ["נחתך", "לחתוך"].forEach(function (w) {
@@ -153,7 +158,15 @@ function last() { return calls[calls.length - 1]; }
   session.onLine = true;
 
   assert.strictEqual(api.MAX, 250 * 1024 * 1024);
-  assert.strictEqual(api.MAX_N, 20);
+  assert.strictEqual(api.MAX_N, 50);
+  assert.ok(api.MSG.tooMany.indexOf("50") !== -1, api.MSG.tooMany);
+  var many = [];
+  for (var i = 0; i < 52; i++) many.push({ id: "f" + i, name: "n" + i + ".txt", size: 1, mime: "text/plain", at: i });
+  assert.strictEqual(api.normalize(many).length, 50, "normalize keeps 50 files and drops the rest");
+  assert.strictEqual(api.renameName("  דוח\u0007 סופי.pdf  "), "דוח סופי.pdf");
+  assert.strictEqual(api.renameName("   "), "");
+  assert.strictEqual(api.renameName("\u0000\u0001"), "");
+  assert.strictEqual(api.renameName("a/b\\c.txt"), "a b c.txt");
   assert.ok(api.MSG.tooBig.indexOf("250") !== -1, api.MSG.tooBig);
   var big = await api.upload({ name: "big.zip", size: api.MAX + 1, type: "application/zip" }).then(function () { return ""; }, function (e) { return e.message; });
   assert.strictEqual(big, api.MSG.tooBig);

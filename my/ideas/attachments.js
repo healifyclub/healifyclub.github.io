@@ -12,14 +12,14 @@
   var BUCKET = "attachments";
   var FB_KEY = "cookieFallback";
   var MAX = 250 * 1024 * 1024; // 250 MB; the live bucket is being raised to this size
-  var MAX_N = 20;
+  var MAX_N = 50;
   var CHUNK = 5 * 1024 * 1024; // Appwrite requires chunks of at most 5 MB
   /* Hebrew stays the fallback. On the page, the same wording lives in RGMY_STRINGS and follows the language. */
   var HE = {
     needAccount: "כדי לצרף קבצים צריך להתחבר לחשבון.",
     needNet: "אין חיבור. כדי לצרף קבצים צריך חיבור לאינטרנט והתחברות לחשבון.",
     tooBig: "הקובץ גדול מדי. אפשר לצרף עד 250 מגה.",
-    tooMany: "אפשר לצרף עד 20 קבצים לפריט.",
+    tooMany: "אפשר לצרף עד 50 קבצים לפריט.",
     uploading: "מעלה קובץ...",
     upFail: "לא הצלחנו לצרף את הקובץ. נסה שוב.",
     openFail: "לא הצלחנו לפתוח את הקובץ.",
@@ -31,7 +31,7 @@
     needAccount: "Sign in to attach files.",
     needNet: "No connection. Attaching files needs an internet connection and a signed-in account.",
     tooBig: "This file is too large. You can attach up to 250 MB.",
-    tooMany: "You can attach up to 20 files to an item.",
+    tooMany: "You can attach up to 50 files to an item.",
     uploading: "Uploading file...",
     upFail: "The file could not be attached. Try again.",
     openFail: "The file could not be opened.",
@@ -75,6 +75,11 @@
   function cleanName(s) {
     var n = String(s || "").replace(/[\u0000-\u001f\u007f]/g, "").replace(/[\\/]/g, " ").replace(/\s+/g, " ").trim();
     return (n || "קובץ").slice(0, 180);
+  }
+  /* Rename keeps the Storage id. Empty or control-only names are refused. */
+  function renameName(s) {
+    var n = String(s || "").replace(/[\u0000-\u001f\u007f]/g, "").replace(/[\\/]/g, " ").replace(/\s+/g, " ").trim();
+    return n ? n.slice(0, 180) : "";
   }
   function blockReason() {
     if (!uid()) return MSG.needAccount;
@@ -371,6 +376,7 @@
     MSG: MSG,
     blockReason: blockReason,
     normalize: normalize,
+    renameName: renameName,
     kindOf: kindOf,
     upload: upload,
     open: open,
