@@ -1120,9 +1120,10 @@
     return F && F.normalize ? F.normalize(x && x.files) : [];
   }
   function fileLabel(key, name) { return t(key).replace("{x}", name); }
-  function fileChips(x) {
+  function fileChips(x, edit) {
     return filesOf(x).map(function (f) {
       return '<div class="frow"><button type="button" class="fchip" data-a="fopen" data-fid="' + esc(f.id) + '" aria-label="' + esc(fileLabel("fileOpen", f.name)) + '"><span class="fn">' + esc(f.name) + '</span></button>' +
+        (edit ? '<button type="button" class="fchipr" data-a="frename" data-fid="' + esc(f.id) + '" aria-label="' + esc(fileLabel("fileRename", f.name)) + '">✏️</button>' : "") +
         '<button type="button" class="fchipx" data-a="fdel" data-fid="' + esc(f.id) + '" aria-label="' + esc(fileLabel("fileRemove", f.name)) + '">✕</button></div>';
     }).join("");
   }
@@ -1162,7 +1163,7 @@
     if (fill) fill.style.width = (busy.pct || 0) + "%";
   }
   function fileBlock(x) {
-    var F = filesApi(), busy = fileBusyOf(x.id), chips = fileChips(x), pct = busy ? (busy.pct || 0) : 0;
+    var F = filesApi(), busy = fileBusyOf(x.id), chips = fileChips(x, true), pct = busy ? (busy.pct || 0) : 0;
     return '<div class="ffiles">' + (chips ? '<div class="fchips">' + chips + "</div>" : "") +
       '<p class="fstat" role="status"' + (busy ? "" : " hidden") + ">" + (busy ? (busy.html || esc(busy.text)) : "") + "</p>" +
       '<div class="fprog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"' +
@@ -1228,6 +1229,13 @@
     if (searchRaw() && hit(x.note, searchRaw())) return false;
     return noteHidden(x.id);
   }
+  /* List view only. The editor still shows every attached file. */
+  function filesFolded(x) {
+    if (!x || !filesOf(x).length) return false;
+    if (x.note) return noteFolded(x);
+    if (searchRaw() && filesOf(x).some(function (f) { return hit(f.name, searchRaw()); })) return false;
+    return noteHidden(x.id);
+  }
   function toggleItemNote(id) {
     var p = notePrefs();
     p.item[id] = noteHidden(id) ? "show" : "hide";
@@ -1268,7 +1276,7 @@
       (x.note ? '<button type="button" class="notetog' + (noteHidden(x.id) ? "" : " on") + '" data-a="note" aria-pressed="' + (noteHidden(x.id) ? "false" : "true") + '" aria-label="' + esc(t("noteToggle")) + '">i</button>' : "") +
       (showP ? '<input class="pin" data-price="' + esc(x.id) + '" type="text" inputmode="decimal" maxlength="10" enterkeyhint="done" autocomplete="off" placeholder="₪" value="' + (typeof x.price === "number" ? esc(String(x.price)) : "") + '" aria-label="' + esc(t("priceLabel") + ": " + n) + '">' : "") +
       (x.note ? '<span class="note' + (noteFolded(x) ? " note-off" : "") + '" data-a="edit">' + hi(x.note) + "</span>" : "") +
-      (chips ? '<div class="fchips">' + chips + "</div>" : "") +
+      (chips ? '<div class="fchips' + (filesFolded(x) ? " fchips-off" : "") + '">' + chips + "</div>" : "") +
       "</li>"; // swipe right deletes, swipe left moves (no row icons, so the text gets the room)
   }
   var searchOpen = false;
@@ -1544,6 +1552,22 @@
       toast((err && err.message) || F.MSG.delFail);
     });
   }
+  function renameAttached(id, fid) {
+    var F = filesApi(), x = items[id]; if (!F || !x || x.deleted) return;
+    var meta = filesOf(x).filter(function (m) { return m.id === fid; })[0];
+    if (!meta) return;
+    fileNameSheet(t("fileRenameTitle"), meta.name, function (raw) {
+      var name = F.renameName ? F.renameName(raw) : "";
+      if (!name || name === meta.name) return;
+      var cur = filesOf(items[id]);
+      var next = cur.map(function (m) {
+        if (m.id !== fid) return m;
+        return { id: m.id, name: name, size: m.size, mime: m.mime, at: m.at };
+      });
+      upd(id, { files: next });
+      changed();
+    });
+  }
 
   /* ---------- sheets (bottom panels) ---------- */
   function sheet(html, onClick, opts) {
@@ -1566,6 +1590,19 @@
       function (a) { if (a === "x") closeSheet(); });
     w.querySelector("form").addEventListener("submit", function (e) {
       e.preventDefault(); var v = clean(w.querySelector(".s-name").value, 40); if (!v) { w.querySelector(".s-name").focus(); return; }
+      closeSheet(); done(v);
+    });
+  }
+  function fileNameSheet(title, value, done) {
+    var ph = t("fileNamePh");
+    var w = sheet('<h3>' + esc(title) + '</h3><form class="sform" autocomplete="off"><input type="text" class="s-name" maxlength="180" enterkeyhint="done" value="' + esc(value || "") + '" placeholder="' + esc(ph) + '" aria-label="' + esc(ph) + '">' +
+      '<div class="row"><button type="submit" class="btn pri">' + esc(t("save")) + '</button><button type="button" class="btn" data-s="x">' + esc(t("cancel")) + "</button></div></form>",
+      function (a) { if (a === "x") closeSheet(); });
+    w.querySelector("form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var F = filesApi();
+      var v = F && F.renameName ? F.renameName(w.querySelector(".s-name").value) : "";
+      if (!v) { w.querySelector(".s-name").focus(); return; }
       closeSheet(); done(v);
     });
   }
@@ -2056,7 +2093,7 @@
     }
     main.addEventListener("pointerdown", function (e) {
       var li = e.target.closest(".list > li[data-id]");       if (!li || li.querySelector(".ed") || editing) return;
-      if (e.target.closest(".notetog, .fchip, .fchipx")) return;
+      if (e.target.closest(".notetog, .fchip, .fchipx, .fchipr")) return;
       if (e.pointerType === "mouse" && e.button !== 0) return;
       var h = e.target.closest(".ihandle");
       if (h) { // ☰: horizontal = swipe, vertical = reorder.
@@ -2526,6 +2563,7 @@
       if (a === "ck") { toggleCk(id); changed(); return; }
       if (a === "note") { toggleItemNote(id); return; }
       if (a === "fopen") { openAttached(id, b.getAttribute("data-fid")); return; }
+      if (a === "frename") { renameAttached(id, b.getAttribute("data-fid")); return; }
       if (a === "fdel") { removeAttached(id, b.getAttribute("data-fid")); return; }
       if (a === "edit") { editing = id; render(); }
       else if (a === "save") saveEdit(id);
