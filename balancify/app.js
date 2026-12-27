@@ -11,35 +11,6 @@
   var THEME_KEY = "rg-balancify-theme", BG_KEY = "rg-balancify-bg";
   var NOTE_MAX = 2500;
   var S = {
-    he: {
-      home: "→ חזרה", bg: "🖼️ רקע", bgTitle: "בחירת רקע",
-      dark: "לילה", light: "יום", toLight: "מעבר למצב יום", toDark: "מעבר למצב לילה", close: "סגירה",
-      addList: "＋ רשימה חדשה", listPh: "שם הרשימה", optMenu: "אפשרויות", optMove: "סידור", optRename: "עריכה", optDelete: "אשפה",
-      moveNote: "סידור: גרירה ב-☰ או ▲▼", moveUp: "למעלה", moveDown: "למטה", editDone: "סיום",
-      save: "שמור", cancel: "ביטול", del: "מחק", add: "הוספה", phTitle: "כותרת פריט", phNote: "הערה",
-      empty: "הרשימה ריקה. הוספת פריט דרך התפריט.", noLists: "אין רשימות עדיין. ＋ רשימה חדשה למטה.",
-      noMatch: "אין פריטים תואמים", searchPh: "חיפוש ברשימה", searchClose: "ניקוי וסגירה", addDlg: "הוספת פריט",
-      confirmDel: "למחוק את הרשימה „{x}” וכל מה שבתוכה?", deleted: "«{x}» נמחק", delOpen: "«", delClose: "» נמחק", undo: "ביטול",
-      dragItem: "גרירה לסידור הפריט", dragHandle: "גרירה לסידור", noteToggle: "הצג/הסתר הערה",
-      notesHide: "הסתר הערות", notesShow: "הצג הערות", noteMax: "הגעת לאורך המרבי של הערה",
-      chosen: "נבחרים", markOk: "סומן ✓", markNo: "סומן ✕", check: "סימון",
-      synced: "מסונכרן", saving: "שומר…", waiting: "ממתין לסנכרן…",
-      lastSync: "סונכרן לאחרונה ב-{t}", cloudAt: "עודכן בענן ב-{t}",
-      localOnly: "נשמר במכשיר הזה בלבד, בלי חשבון",
-      offline: "⚠ אין חיבור – השינויים נשמרו במכשיר ויסונכרנו כשתחזור לרשת",
-      blocked: "השמירה נעצרה: נראית מחיקה גדולה מול העותק בענן. מה שנמצא במכשיר נשאר כאן, והענן לא נדרס.",
-      uploadCut: "ההעלאה לענן נקטעה. הרשימות נשארו במכשיר ומנסים שוב.",
-      syncErrorAuth: "הענן דחה את ההתחברות. הרשימות נשארו במכשיר.",
-      syncErrorDenied: "אין הרשאה לשמור בענן. הרשימות נשארו במכשיר.",
-      syncErrorPaused: "השרת מושהה כרגע. הרשימות נשארו במכשיר.",
-      syncErrorServer: "השמירה לענן נכשלה. הרשימות נשארו במכשיר.",
-      syncErrorTimeout: "השמירה לענן לא הסתיימה בזמן. הרשימות נשארו במכשיר.",
-      history: "היסטוריית גרסאות", backupLink: "גיבוי", backupEmpty: "אין עדיין מה לגבות",
-      historyEmpty: "עדיין אין גרסאות שמורות.", historyCounts: "{l} רשימות · {n} פריטים",
-      historyRestore: "שחזר", historyDownload: "הורד", historyBack: "סגור", historyFail: "לא הצלחנו לשחזר את הגרסה הזו.",
-      renameTitle: "עריכת הרשימה", create: "יצירה", move: "העבר", moveTitle: "להעביר לאיזו רשימה?",
-      movedTo: "הועבר אל {x}", noOther: "אין עוד רשימה."
-    },
     en: {
       home: "← Back", bg: "🖼️ Background", bgTitle: "Choose a background",
       dark: "Night", light: "Day", toLight: "Switch to day", toDark: "Switch to night", close: "Close",
@@ -80,9 +51,11 @@
   function jparse(s, d) { try { var v = JSON.parse(s); return v == null ? d : v; } catch (e) { return d; } }
   function clean(s, n) { return String(s || "").replace(/[ \t\u00a0]+/g, " ").replace(/\n+/g, " ").trim().slice(0, n); }
   function cleanNote(s) { return String(s || "").replace(/[ \t\u00a0]+/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, NOTE_MAX); }
-  function t(k) { return S[lang][k]; }
+  function t(k) { return S.en[k]; }
 
-  var lang = "he";
+  var lang = "en";
+  /* Keep showing the stored item/list text the live app already displayed. */
+  var contentLang = "he";
   var theme = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
   var bg = get(BG_KEY) || D.defaultBg;
   if (!D.backgrounds.some(function (b) { return b.id === bg; })) bg = D.defaultBg;
@@ -197,17 +170,17 @@
     var gl = M.lists(items), html = "";
     if (!gl.length && !moveMode) return '<li class="lempty">' + esc(t("noLists")) + "</li>";
     gl.forEach(function (c, i) {
-      var id = esc(c.cat), name = M.nameOf(c, lang), on = c.cat === current;
+      var id = esc(c.cat), name = M.nameOf(c, contentLang), on = c.cat === current;
       if (moveMode) {
         html += '<li class="lrow mv" data-cat="' + id + '"><span class="handle lhandle" aria-label="' + esc(t("dragHandle") + ": " + name) + '">☰</span>' +
-          '<span class="lname">' + esc(name) + "</span>" +
+          '<span class="lname" dir="auto">' + esc(name) + "</span>" +
           '<button type="button" class="step" data-act="up:' + id + '"' + (i === 0 ? " disabled" : "") + ' aria-label="' + esc(t("moveUp")) + '">▲</button>' +
           '<button type="button" class="step" data-act="down:' + id + '"' + (i === gl.length - 1 ? " disabled" : "") + ' aria-label="' + esc(t("moveDown")) + '">▼</button></li>';
         return;
       }
       var open = openOpt === c.cat;
       html += '<li class="lrow' + (on ? " on" : "") + '" data-cat="' + id + '">' +
-        '<button type="button" class="lname" data-open="' + id + '">' + esc(name) + "</button>" +
+        '<button type="button" class="lname" data-open="' + id + '" dir="auto">' + esc(name) + "</button>" +
         '<button type="button" class="lmore' + (open ? " on" : "") + '" data-opt="' + id + '" aria-expanded="' + (open ? "true" : "false") + '" aria-label="' + esc(t("optMenu") + ": " + name) + '">⋮</button></li>';
       if (open) {
         html += '<li class="lopts" data-opts="' + id + '">' +
@@ -224,16 +197,16 @@
     return (rec.links || []).map(function (l) {
       var href = String(l.href || "");
       if (!/^(https?:|tel:)/.test(href)) return "";
-      var label = lang === "en" ? (l.en || l.he || "") : (l.he || l.en || "");
+      var label = contentLang === "en" ? (l.en || l.he || "") : (l.he || l.en || "");
       var ext = /^https?:/.test(href);
       return '<a class="ilink" href="' + esc(href) + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + ">" + esc(label) + "</a>";
     }).join("");
   }
-  function hasNote(x) { return !!(M.noteOf(x, lang) || (x.links && x.links.length)); }
+  function hasNote(x) { return !!(M.noteOf(x, contentLang) || (x.links && x.links.length)); }
   function editor(x) {
     return '<div class="ed" data-ed="' + esc(x.id) + '">' +
-      '<textarea class="e-text grow" rows="1" maxlength="200" enterkeyhint="done" aria-label="' + esc(t("phTitle")) + '">' + esc(M.textOf(x, lang)) + "</textarea>" +
-      '<textarea class="e-note" maxlength="' + NOTE_MAX + '" aria-label="' + esc(t("phNote")) + '">' + esc(M.noteOf(x, lang)) + "</textarea>" +
+      '<textarea class="e-text grow" rows="1" maxlength="200" enterkeyhint="done" dir="auto" aria-label="' + esc(t("phTitle")) + '">' + esc(M.textOf(x, contentLang)) + "</textarea>" +
+      '<textarea class="e-note" maxlength="' + NOTE_MAX + '" dir="auto" aria-label="' + esc(t("phNote")) + '">' + esc(M.noteOf(x, contentLang)) + "</textarea>" +
       '<p class="notemax" hidden></p>' +
       '<div class="row"><button type="button" class="btn pri" data-a="save">' + esc(t("save")) + '</button>' +
       '<button type="button" class="btn" data-a="cancel">' + esc(t("cancel")) + '</button>' +
@@ -242,7 +215,7 @@
   }
   function row(x) {
     if (editing === x.id) return '<li class="irow editing" data-id="' + esc(x.id) + '">' + editor(x) + "</li>";
-    var name = M.textOf(x, lang), note = M.noteOf(x, lang), links = linksHtml(x);
+    var name = M.textOf(x, contentLang), note = M.noteOf(x, contentLang), links = linksHtml(x);
     /* A stored "no" mark is an old skipped state. It renders as an empty box. */
     var on = x.mark === "ok";
     var cls = "irow" + (hasNote(x) ? " has-note" : "") + (on ? " mk-ok" : "");
@@ -251,9 +224,9 @@
     var grip = '<svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" focusable="false"><path d="M5 8.5h18M5 14h18M5 19.5h18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
     return '<li class="' + cls + '" data-id="' + esc(x.id) + '">' +
       '<span class="handle ihandle" aria-label="' + esc(t("dragItem") + ": " + name) + '">' + grip + "</span>" + box +
-      '<div class="body" role="button" tabindex="0" data-a="edit"><span class="txt">' + esc(name) + "</span></div>" +
+      '<div class="body" role="button" tabindex="0" data-a="edit"><span class="txt" dir="auto">' + esc(name) + "</span></div>" +
       (hasNote(x) ? '<button type="button" class="notetog' + (hidden ? "" : " on") + '" data-a="note" aria-pressed="' + (hidden ? "false" : "true") + '" aria-label="' + esc(t("noteToggle")) + '">i</button>' : "") +
-      (hasNote(x) ? '<div class="note' + (hidden ? " note-off" : "") + '" data-a="edit">' + esc(note) + (links ? '<div class="ilinks">' + links + "</div>" : "") + "</div>" : "") +
+      (hasNote(x) ? '<div class="note' + (hidden ? " note-off" : "") + '" data-a="edit" dir="auto">' + esc(note) + (links ? '<div class="ilinks">' + links + "</div>" : "") + "</div>" : "") +
       "</li>";
   }
   /* Group labels stay on the records. They are not drawn, so a list is one plain sequence. */
@@ -265,7 +238,7 @@
   function matchesQuery(x) {
     var q = queryText();
     if (!q) return true;
-    return (M.textOf(x, lang) + "\n" + M.noteOf(x, lang)).toLowerCase().indexOf(q) !== -1;
+    return (M.textOf(x, contentLang) + "\n" + M.noteOf(x, contentLang)).toLowerCase().indexOf(q) !== -1;
   }
   function panel(sec) {
     var allItems = M.itemsInList(items, sec);
@@ -318,7 +291,7 @@
     document.querySelectorAll(".onlylist").forEach(function (el) { el.hidden = !current; });
     if ($("print-title")) {
       var cat = current ? catRec(current) : null;
-      $("print-title").textContent = cat ? M.nameOf(cat, lang) : "";
+      $("print-title").textContent = cat ? M.nameOf(cat, contentLang) : "";
     }
     paintSearch();
     if (current && $("panels")) {
@@ -349,8 +322,8 @@
     var text = clean(ed.querySelector(".e-text").value, 200);
     if (!text) { render(); return; }
     var note = cleanNote(ed.querySelector(".e-note").value);
-    var names = nextPair(x.he, x.en, M.textOf(x, lang), text, lang);
-    var notes = nextPair(x.noteHe, x.noteEn, M.noteOf(x, lang), note, lang);
+    var names = nextPair(x.he, x.en, M.textOf(x, contentLang), text, contentLang);
+    var notes = nextPair(x.noteHe, x.noteEn, M.noteOf(x, contentLang), note, contentLang);
     var patch = {};
     if (names.he !== (x.he || "") || names.en !== (x.en || "")) { patch.he = names.he; patch.en = names.en; }
     if (notes.he !== (x.noteHe || "") || notes.en !== (x.noteEn || "")) { patch.noteHe = notes.he; patch.noteEn = notes.en; if (x.note) patch.note = null; }
@@ -372,7 +345,7 @@
     toast("", function () {
       items[id] = M.editRec(keep, { deleted: null }, now());
       changed();
-    }, M.textOf(keep, lang));
+    }, M.textOf(keep, contentLang));
   }
   function applySubsetOrder(sec, ids) {
     var all = M.itemsInList(items, sec).map(function (x) { return x.id; });
@@ -423,14 +396,14 @@
   function renameList(cid, name) {
     var c = catRec(cid); if (!c) return;
     name = clean(name, 80);
-    if (!name || name === M.nameOf(c, lang)) return;
-    var pair = nextPair(c.nameHe || c.name, c.nameEn, M.nameOf(c, lang), name, lang);
+    if (!name || name === M.nameOf(c, contentLang)) return;
+    var pair = nextPair(c.nameHe || c.name, c.nameEn, M.nameOf(c, contentLang), name, contentLang);
     items[c.id] = M.editRec(c, { name: name, nameHe: pair.he, nameEn: pair.en }, now());
     changed();
   }
   function deleteList(cid) {
     var c = catRec(cid); if (!c) return;
-    var name = M.nameOf(c, lang);
+    var name = M.nameOf(c, contentLang);
     ask(t("optDelete"), t("confirmDel").replace("{x}", name), t("optDelete"), function () {
       var at = now();
       M.itemsInList(items, cid).forEach(function (x) { items[x.id] = M.editRec(x, { deleted: true }, at); });
@@ -445,7 +418,7 @@
   /* Swipe-delete, same as Listify: the list is removed at once and the toast can put it back for 5 seconds. */
   function delListWithUndo(cid) {
     var c = catRec(cid); if (!c || c.gone) return;
-    var name = M.nameOf(c, lang);
+    var name = M.nameOf(c, contentLang);
     var keepC = M.clone(c);
     var keepItems = M.itemsInList(items, cid).map(function (x) { return M.clone(x); });
     var at = now();
@@ -473,14 +446,14 @@
     var order = rows.reduce(function (m, r) { return Math.max(m, r.order || 0); }, -1) + 1;
     items[id] = M.editRec(x, { sec: cid, order: order, groupHe: null, groupEn: null }, now());
     changed();
-    toast(t("movedTo").replace("{x}", M.nameOf(c, lang)));
+    toast(t("movedTo").replace("{x}", M.nameOf(c, contentLang)));
   }
   function moveMenu(id) {
     var x = items[id]; if (!x) return;
     var others = M.lists(items).filter(function (c) { return c.cat !== x.sec; });
     var html = "<h3>" + esc(t("moveTitle")) + "</h3>";
     if (!others.length) html += '<p class="cf-body">' + esc(t("noOther")) + "</p>";
-    else html += '<div class="mlist">' + others.map(function (c) { return '<button type="button" class="mi" data-s="to:' + esc(c.cat) + '">' + esc(M.nameOf(c, lang)) + "</button>"; }).join("") + "</div>";
+    else html += '<div class="mlist">' + others.map(function (c) { return '<button type="button" class="mi" data-s="to:' + esc(c.cat) + '" dir="auto">' + esc(M.nameOf(c, contentLang)) + "</button>"; }).join("") + "</div>";
     html += '<button type="button" class="btn" data-s="x">' + esc(t("cancel")) + "</button>";
     sheet(html, function (a) {
       if (a.indexOf("to:") === 0) { var dest = a.slice(3); closeSheet(); moveItem(id, dest); return; }
@@ -512,7 +485,7 @@
     });
   }
   function nameSheet(title, value, isNew, done) {
-    var w = sheet("<h3>" + esc(title) + '</h3><form class="sform" autocomplete="off"><input type="text" class="s-name" maxlength="80" enterkeyhint="done" value="' + esc(value || "") + '" placeholder="' + esc(t("listPh")) + '" aria-label="' + esc(t("listPh")) + '"><div class="row"><button type="submit" class="btn pri">' + esc(t(isNew ? "create" : "save")) + '</button><button type="button" class="btn" data-s="x">' + esc(t("cancel")) + "</button></div></form>", function (a) { if (a === "x") closeSheet(); });
+    var w = sheet("<h3>" + esc(title) + '</h3><form class="sform" autocomplete="off"><input type="text" class="s-name" maxlength="80" enterkeyhint="done" dir="auto" value="' + esc(value || "") + '" placeholder="' + esc(t("listPh")) + '" aria-label="' + esc(t("listPh")) + '"><div class="row"><button type="submit" class="btn pri">' + esc(t(isNew ? "create" : "save")) + '</button><button type="button" class="btn" data-s="x">' + esc(t("cancel")) + "</button></div></form>", function (a) { if (a === "x") closeSheet(); });
     w.querySelector("form").addEventListener("submit", function (e) {
       e.preventDefault();
       var v = clean(w.querySelector(".s-name").value, 80);
@@ -572,7 +545,7 @@
     el.style.transform = "";
     el.style.opacity = "";
     if (clip) {
-      el.innerHTML = '<span class="tmsg clip"><span class="tq">' + esc(t("delOpen")) + '</span><span class="tname">' + esc(clip) + '</span><span class="tsuf">' + esc(t("delClose")) + "</span></span>";
+      el.innerHTML = '<span class="tmsg clip"><span class="tq">' + esc(t("delOpen")) + '</span><span class="tname" dir="auto">' + esc(clip) + '</span><span class="tsuf">' + esc(t("delClose")) + "</span></span>";
     } else {
       el.innerHTML = '<span class="tmsg">' + esc(msg || "") + "</span>";
     }
@@ -630,7 +603,7 @@
   }
   /* ---------- rows: Listify's swipe (my/ideas app.js).
      Physical right = delete, with the 5-second undo. Physical left = move
-     (an item asks which list; a list enters סידור). Same numbers as Listify:
+     (an item asks which list; a list enters reorder). Same numbers as Listify:
      12px before the axis locks, the clearer axis must lead by 1.5×, and the
      swipe commits at 35% of the row width. Directions are physical clientX,
      so RTL does not flip them. A vertical drag stays vertical (page scroll),
@@ -1158,22 +1131,22 @@
     D.backgrounds.forEach(function (b) {
       var o = document.createElement("button");
       o.type = "button"; o.className = "bgopt"; o.setAttribute("aria-pressed", b.id === bg ? "true" : "false");
-      o.innerHTML = '<img src="bg/' + esc(b.id) + '-t.webp" alt="" loading="lazy"><span>' + esc(b[lang] || b.he) + "</span>";
+      o.innerHTML = '<img src="bg/' + esc(b.id) + '-t.webp" alt="" loading="lazy"><span>' + esc(b.en || b.he) + "</span>";
       o.onclick = function () { bg = b.id; set(BG_KEY, bg); applyBg(); renderBg(); };
       grid.appendChild(o);
     });
   }
-  function lockHebrew() {
-    lang = "he";
+  function lockEnglish() {
+    lang = "en";
     var d = document.documentElement;
-    if (d.lang !== "he") d.lang = "he";
-    if (d.dir !== "rtl") d.dir = "rtl";
+    if (d.lang !== "en") d.lang = "en";
+    if (d.dir !== "ltr") d.dir = "ltr";
     if (document.title !== "Balancify") document.title = "Balancify";
   }
   function paintChrome() {
-    lockHebrew();
-    if ($("title")) $("title").textContent = (D.APP_NAME && (D.APP_NAME[lang] || D.APP_NAME.he)) || "";
-    if ($("tagline")) $("tagline").textContent = (D.subtitle && (D.subtitle[lang] || D.subtitle.he)) || "";
+    lockEnglish();
+    if ($("title")) $("title").textContent = (D.APP_NAME && (D.APP_NAME.en || D.APP_NAME.he)) || "";
+    if ($("tagline")) $("tagline").textContent = (D.subtitle && (D.subtitle.en || D.subtitle.he)) || "";
     if ($("bg-btn")) $("bg-btn").textContent = t("bg");
     if ($("bg-title")) $("bg-title").textContent = t("bgTitle");
     if ($("bg-close")) $("bg-close").setAttribute("aria-label", t("close"));
@@ -1286,8 +1259,8 @@
     paintChrome();
     route();
     bootGestures();
-    try { new MutationObserver(lockHebrew).observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "dir"] }); } catch (e) {}
-    window.addEventListener("pageshow", lockHebrew);
+    try { new MutationObserver(lockEnglish).observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "dir"] }); } catch (e) {}
+    window.addEventListener("pageshow", lockEnglish);
     if ($("theme-btn")) $("theme-btn").onclick = function () { theme = theme === "light" ? "dark" : "light"; set(THEME_KEY, theme); applyTheme(); };
     if ($("bg-btn")) $("bg-btn").onclick = function () { $("bg-sheet").hidden = false; };
     if ($("bg-close")) $("bg-close").onclick = function () { $("bg-sheet").hidden = true; };
@@ -1341,7 +1314,7 @@
       if (act) {
         var p = act.getAttribute("data-act"), id = p.slice(p.indexOf(":") + 1);
         if (p.indexOf("move:") === 0) { openOpt = null; moveMode = true; render(); return; }
-        if (p.indexOf("ren:") === 0) { openOpt = null; var c = catRec(id); nameSheet(t("renameTitle"), c ? M.nameOf(c, lang) : "", false, function (v) { renameList(id, v); }); return; }
+        if (p.indexOf("ren:") === 0) { openOpt = null; var c = catRec(id); nameSheet(t("renameTitle"), c ? M.nameOf(c, contentLang) : "", false, function (v) { renameList(id, v); }); return; }
         if (p.indexOf("del:") === 0) { deleteList(id); return; }
         if (p.indexOf("up:") === 0 || p.indexOf("down:") === 0) {
           var ids = M.lists(items).map(function (c) { return c.cat; }), i = ids.indexOf(id), j = p.indexOf("up:") === 0 ? i - 1 : i + 1;

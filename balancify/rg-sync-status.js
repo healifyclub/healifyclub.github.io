@@ -109,8 +109,8 @@
     if (isNaN(d.getTime())) return "";
     return pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
   }
-  function lastSyncLabel(ms) { return "סונכרן לאחרונה ב-" + formatSyncTime(ms); }
-  function cloudSyncLabel(ms) { return "עודכן בענן ב-" + formatSyncTime(ms); }
+  function lastSyncLabel(ms) { return "Last synced at " + formatSyncTime(ms); }
+  function cloudSyncLabel(ms) { return "Cloud copy updated at " + formatSyncTime(ms); }
 
   function liveCount(m) {
     var n = 0, k, x;
@@ -714,7 +714,7 @@
       lists: sum.lists,
       items: sum.items,
       clash: 1,
-      label: "התנגשות: " + String(loser == null ? "" : loser).slice(0, 80),
+      label: "Conflict: " + String(loser == null ? "" : loser).slice(0, 80),
       data: data
     };
   }
@@ -781,7 +781,7 @@
     return { v: 1, snaps: all };
   }
 
-  /* Explicit «טען מהענן»: the device adopts the cloud document. writeCloud stays false. */
+  /* Explicit "Load from the cloud": the device adopts the cloud document. writeCloud stays false. */
   function planCloudLoad(local, cloud) {
     var cl = (cloud && cloud.items && typeof cloud.items === "object") ? cloud.items : {};
     var next = {};
@@ -809,12 +809,12 @@
     });
   }
 
-  var ASK_Q = "העותק במכשיר הזה ישן או מוחק רשימות מול הענן. להשאיר את הענן כמו שהוא?";
-  var ASK_YES = "השאר את הענן";
-  var ASK_NO = "העלה בכל זאת";
-  var LOAD_Q = "להחליף את הרשימות שבמכשיר הזה בעותק מהענן? העותק הנוכחי יישמר כגיבוי במכשיר, והענן לא ייכתב.";
-  var LOAD_YES = "טען מהענן";
-  var LOAD_NO = "ביטול";
+  var ASK_Q = "The copy on this device is old or deletes lists compared with the cloud. Leave the cloud as it is?";
+  var ASK_YES = "Keep the cloud";
+  var ASK_NO = "Upload anyway";
+  var LOAD_Q = "Replace the lists on this device with the cloud copy? The current copy stays on this device as a backup, and the cloud is not written.";
+  var LOAD_YES = "Load from the cloud";
+  var LOAD_NO = "Cancel";
   var delOpts = null, loadOpts = null;
 
   function ensureAskCss(doc) {
@@ -855,7 +855,7 @@
     box.className = "rg-delask";
     box.setAttribute("role", "dialog");
     box.setAttribute("aria-modal", "true");
-    box.setAttribute("dir", "rtl");
+    box.setAttribute("dir", "ltr");
     box.setAttribute("aria-labelledby", id + "-q");
     var p = doc.createElement("p");
     p.id = id + "-q";
