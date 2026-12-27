@@ -1214,14 +1214,20 @@
   function noteKey() { return "rg-myideas-notefold:" + (uid || "local"); }
   function notePrefs() {
     var p = jparse(lsGet(noteKey()), null);
-    if (!p || typeof p !== "object") p = { all: 0, item: {} };
+    if (!p || typeof p !== "object") p = { all: 0, item: {}, files: {} };
     if (!p.item || typeof p.item !== "object") p.item = {};
+    if (!p.files || typeof p.files !== "object") p.files = {};
     return p;
   }
-  function saveNotePrefs(p) { lsSet(noteKey(), JSON.stringify({ all: p.all ? 1 : 0, item: p.item || {} })); }
+  function saveNotePrefs(p) { lsSet(noteKey(), JSON.stringify({ all: p.all ? 1 : 0, item: p.item || {}, files: p.files || {} })); }
   function noteHidden(id) {
     var p = notePrefs();
     if (p.item && Object.prototype.hasOwnProperty.call(p.item, id)) return p.item[id] === "hide";
+    return !!p.all;
+  }
+  function fileHidden(id) {
+    var p = notePrefs();
+    if (p.files && Object.prototype.hasOwnProperty.call(p.files, id)) return p.files[id] === "hide";
     return !!p.all;
   }
   function noteFolded(x) {
@@ -1232,9 +1238,8 @@
   /* List view only. The editor still shows every attached file. */
   function filesFolded(x) {
     if (!x || !filesOf(x).length) return false;
-    if (x.note) return noteFolded(x);
     if (searchRaw() && filesOf(x).some(function (f) { return hit(f.name, searchRaw()); })) return false;
-    return noteHidden(x.id);
+    return fileHidden(x.id);
   }
   function toggleItemNote(id) {
     var p = notePrefs();
@@ -1242,13 +1247,21 @@
     saveNotePrefs(p);
     render();
   }
+  function toggleItemFiles(id) {
+    var p = notePrefs();
+    p.files[id] = fileHidden(id) ? "show" : "hide";
+    saveNotePrefs(p);
+    render();
+  }
   function toggleAllNotes() {
     var p = notePrefs();
     p.all = p.all ? 0 : 1;
     p.item = {};
+    p.files = {};
     saveNotePrefs(p);
     render();
   }
+  var FILESVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.4 11.6l-8.5 8.5a5 5 0 0 1-7.1-7.1l8.5-8.5a3.2 3.2 0 0 1 4.5 4.5l-8.5 8.5a1.4 1.4 0 1 1-2-2l7.8-7.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function paintNoteMax(el) {
     if (!el) return;
     var p = el.nextElementSibling && el.nextElementSibling.classList.contains("notemax") ? el.nextElementSibling : null;
@@ -1273,9 +1286,12 @@
       '<span class="handle ihandle" title="' + esc(t("dragItem")) + '" aria-label="' + esc(t("dragItem") + ": " + n) + '">☰</span>' +
       box +
       '<div class="body" role="button" tabindex="0" data-a="edit" title="' + esc(t("edit")) + '"><span class="txt">' + hi(n) + "</span></div>" +
-      (x.note ? '<button type="button" class="notetog' + (noteHidden(x.id) ? "" : " on") + '" data-a="note" aria-pressed="' + (noteHidden(x.id) ? "false" : "true") + '" aria-label="' + esc(t("noteToggle")) + '">i</button>' : "") +
+      ((x.note || chips) ? '<span class="rowtogs">' +
+        (x.note ? '<button type="button" class="notetog' + (noteHidden(x.id) ? "" : " on") + '" data-a="note" aria-pressed="' + (noteHidden(x.id) ? "false" : "true") + '" aria-label="' + esc(t("noteToggle")) + '">i</button>' : "") +
+        (chips ? '<button type="button" class="filetog' + (filesFolded(x) ? "" : " on") + '" data-a="files" aria-pressed="' + (filesFolded(x) ? "false" : "true") + '" aria-label="' + esc(t("fileToggle")) + '">' + FILESVG + "</button>" : "") +
+      "</span>" : "") +
       (showP ? '<input class="pin" data-price="' + esc(x.id) + '" type="text" inputmode="decimal" maxlength="10" enterkeyhint="done" autocomplete="off" placeholder="₪" value="' + (typeof x.price === "number" ? esc(String(x.price)) : "") + '" aria-label="' + esc(t("priceLabel") + ": " + n) + '">' : "") +
-      (x.note ? '<span class="note' + (noteFolded(x) ? " note-off" : "") + '" data-a="edit">' + hi(x.note) + "</span>" : "") +
+      (x.note ? '<span class="note' + (noteFolded(x) ? " note-off" : "") + '">' + hi(x.note) + "</span>" : "") +
       (chips ? '<div class="fchips' + (filesFolded(x) ? " fchips-off" : "") + '">' + chips + "</div>" : "") +
       "</li>"; // swipe right deletes, swipe left moves (no row icons, so the text gets the room)
   }
@@ -2009,10 +2025,11 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("sheet") && (menuOpen() || boxMenuOpen())) { closeMenu(); closeBoxMenu(); var focus = menuG ? pickerEl(menuG) : $("box-picker"); if (focus) focus.focus(); } });
   }
 
-  /* ---------- items: swipe right = delete, swipe left = move. The gesture starts on any part of the row
-     (title, note, checkbox, padding, ☰, price). Direction locks on the first clear axis: horizontal slides the
-     row, vertical is native page scroll (touch-action: pan-y) and never marks the item.
-     A vertical drag on ☰ reorders. A mouse drag on the title can still select text until it is clearly sideways. ---------- */
+  /* ---------- items: swipe right = delete, swipe left = move. The gesture starts on the title, checkbox,
+     padding, ☰, or price. A press that starts in .note is left to native text selection.
+     Direction locks on the first clear axis: horizontal slides the row, vertical is native page scroll
+     (touch-action: pan-y) and never marks the item. A vertical drag on ☰ reorders.
+     A mouse drag on the title can still select text until it is clearly sideways. ---------- */
   function bootItemDrag() {
     var main = document.querySelector("main"), AXIS = 12, SWIPE = 0.35;
     function reset() {
@@ -2036,14 +2053,53 @@
       }
       return document.scrollingElement || document.documentElement;
     }
+    function selInNote() {
+      var sl = window.getSelection && window.getSelection(), n, el;
+      if (!sl || sl.isCollapsed) return false;
+      n = sl.anchorNode || sl.focusNode;
+      el = n && (n.nodeType === 1 ? n : n.parentNode);
+      return !!(el && el.closest && el.closest(".note"));
+    }
+    function fromNote(e) { return !!(e && e.target && e.target.closest && e.target.closest(".note")); }
     function clearSel() { var sl = window.getSelection && window.getSelection(); if (sl && !sl.isCollapsed) sl.removeAllRanges(); }
+    function freeNoteTouch(li) {
+      if (!li) return;
+      li.style.touchAction = "auto";
+    }
+    function restoreNoteTouch(li) {
+      if (!li) return;
+      li.style.removeProperty("touch-action");
+    }
+    var noteTouchLi = null, noteSelKeep = null;
+    function endNoteTouch() {
+      if (!noteTouchLi) return;
+      restoreNoteTouch(noteTouchLi);
+      noteTouchLi = null;
+    }
+    function keepNoteSel(e) {
+      var sl = window.getSelection && window.getSelection(), i, ranges = [];
+      if (!sl || sl.isCollapsed) return;
+      for (i = 0; i < sl.rangeCount; i++) ranges.push(sl.getRangeAt(i).cloneRange());
+      noteSelKeep = { x: e.clientX, y: e.clientY, ranges: ranges };
+    }
+    function restoreNoteSel(e) {
+      var sl, i, dx, dy;
+      if (!noteSelKeep) return;
+      dx = Math.abs((e && e.clientX || 0) - noteSelKeep.x);
+      dy = Math.abs((e && e.clientY || 0) - noteSelKeep.y);
+      sl = window.getSelection && window.getSelection();
+      if (sl && sl.isCollapsed && dx + dy < 12) {
+        sl.removeAllRanges();
+        for (i = 0; i < noteSelKeep.ranges.length; i++) sl.addRange(noteSelKeep.ranges[i]);
+      }
+    }
     function capturePtr() {
       var el = idrag.cap && idrag.cap.setPointerCapture ? idrag.cap : idrag.li;
       try { el.setPointerCapture(idrag.pid); } catch (e2) { try { idrag.li.setPointerCapture(idrag.pid); } catch (e3) {} }
     }
     function armH() {
       if (!idrag || idrag.swipe || idrag.lifted) return;
-      if (idrag.fromText) clearSel();
+      if (idrag.fromText && !idrag.fromNote) clearSel();
       idrag.swipe = true; idrag.axis = "h";
       idrag.li.classList.add("swiping");
       capturePtr();
@@ -2089,11 +2145,18 @@
       reset();
       var li = e.target.closest(".list > li[data-id]");
       var sc = scrollOf(li);
-      idrag = { li: li, id: li.getAttribute("data-id"), x: e.clientX, y: e.clientY, pid: e.pointerId, type: e.pointerType, lifted: false, t: Date.now(), axis: "", fromHandle: !!fromHandle, fromText: e.pointerType === "mouse" && !!e.target.closest(".txt,.note,input,textarea"), cap: e.target && e.target.setPointerCapture ? e.target : li, scroller: sc, scrollTop: sc.scrollTop, winY: window.scrollY, _dx: 0, _dy: 0 };
+      idrag = { li: li, id: li.getAttribute("data-id"), x: e.clientX, y: e.clientY, pid: e.pointerId, type: e.pointerType, lifted: false, t: Date.now(), axis: "", fromHandle: !!fromHandle, fromNote: fromNote(e), fromText: e.pointerType === "mouse" && !!e.target.closest(".txt,.note,input,textarea"), cap: e.target && e.target.setPointerCapture ? e.target : li, scroller: sc, scrollTop: sc.scrollTop, winY: window.scrollY, _dx: 0, _dy: 0 };
     }
     main.addEventListener("pointerdown", function (e) {
+      if (fromNote(e)) keepNoteSel(e);
+    }, true);
+    main.addEventListener("pointerdown", function (e) {
       var li = e.target.closest(".list > li[data-id]");       if (!li || li.querySelector(".ed") || editing) return;
-      if (e.target.closest(".notetog, .fchip, .fchipx, .fchipr")) return;
+      if (e.target.closest(".notetog, .filetog, .fchip, .fchipx, .fchipr")) return;
+      if (fromNote(e) || selInNote()) {
+        if (fromNote(e)) { noteTouchLi = li; freeNoteTouch(li); keepNoteSel(e); }
+        return;
+      }
       if (e.pointerType === "mouse" && e.button !== 0) return;
       var h = e.target.closest(".ihandle");
       if (h) { // ☰: horizontal = swipe, vertical = reorder.
@@ -2104,6 +2167,7 @@
     });
     document.addEventListener("pointermove", function (e) {
       if (!idrag || e.pointerId !== idrag.pid) return;
+      if (idrag.fromNote || fromNote(e) || selInNote()) return;
       if (idrag.sawCancel && !idrag.swipe && !idrag.lifted) return;
       if (idrag.lifted) { e.preventDefault(); if (idrag.sorter) idrag.sorter.move(e.clientY); return; }
       var act = follow(e.clientX - idrag.x, e.clientY - idrag.y);
@@ -2133,6 +2197,8 @@
       if (r.moved) { setItemOrder(r.order.map(function (li) { return li.getAttribute("data-id"); }), f); changed(); }
     }
     function up(e) {
+      endNoteTouch();
+      restoreNoteSel(e);
       if (!idrag || e.pointerId !== idrag.pid || idrag.handled) return;
       var d = idrag;
       // A vertical pan cancels the pointer; touchend still has the distance. Once cancelled, stay vertical so the page scroll is not also a swipe.
@@ -2155,6 +2221,7 @@
     document.addEventListener("pointerup", up);
     document.addEventListener("pointercancel", up);
     document.addEventListener("touchend", function (e) {
+      endNoteTouch();
       if (!idrag || idrag.handled) return;
       var tch = e.changedTouches && e.changedTouches[0]; if (!tch) return;
       var dx = tch.clientX - idrag.x, dy = tch.clientY - idrag.y, d = idrag;
@@ -2168,20 +2235,29 @@
     }, { passive: true });
     document.addEventListener("touchmove", function (e) {
       if (!idrag || idrag.handled || idrag.sawCancel) return;
+      if (idrag.fromNote || selInNote()) return;
       var tch = e.touches && e.touches[0]; if (!tch) return;
       if (idrag.lifted && idrag.sorter) { idrag.sorter.move(tch.clientY); return; }
       follow(tch.clientX - idrag.x, tch.clientY - idrag.y);
       if (idrag && idrag.lifted && idrag.sorter) idrag.sorter.move(tch.clientY);
     }, { passive: true });
     document.addEventListener("selectstart", function (e) {
+      if (fromNote(e) || selInNote()) return;
       if (!idrag || idrag.handled) return;
       if (idrag.swipe || idrag.axis === "h" || idrag.lifted || idrag.fromHandle) e.preventDefault();
     }, true);
     main.addEventListener("dragstart", function (e) {
+      if (fromNote(e)) return;
       if (idrag && e.target.closest && e.target.closest(".list > li")) e.preventDefault();
     });
     main.addEventListener("contextmenu", function (e) {
+      if (fromNote(e) || selInNote()) return;
       if (idrag && (idrag.swipe || idrag.lifted) && e.target.closest(".list > li")) e.preventDefault();
+    });
+    main.addEventListener("click", function (e) {
+      if (!fromNote(e)) return;
+      restoreNoteSel(e);
+      noteSelKeep = null;
     });
   }
 
@@ -2551,6 +2627,7 @@
       var micBtn = e.target.closest && e.target.closest("[data-mic]");
       if (micBtn) { e.preventDefault(); toggleMic(micBtn); return; }
       if (noClick && e.target.closest(".list")) { noClick = false; e.preventDefault(); return; }
+      if (e.target.closest && e.target.closest(".note")) return;
       if (e.target.closest && e.target.closest(".fatt")) {
         var why = filesApi() && filesApi().blockReason && filesApi().blockReason();
         if (why) { e.preventDefault(); toast(why); return; }
@@ -2562,10 +2639,11 @@
       if (a === "trash") { delWithUndo(id); return; }
       if (a === "ck") { toggleCk(id); changed(); return; }
       if (a === "note") { toggleItemNote(id); return; }
+      if (a === "files") { toggleItemFiles(id); return; }
       if (a === "fopen") { openAttached(id, b.getAttribute("data-fid")); return; }
       if (a === "frename") { renameAttached(id, b.getAttribute("data-fid")); return; }
       if (a === "fdel") { removeAttached(id, b.getAttribute("data-fid")); return; }
-      if (a === "edit") { editing = id; render(); }
+      if (a === "edit") { if (e.target.closest && e.target.closest(".note")) return; editing = id; render(); }
       else if (a === "save") saveEdit(id);
       else if (a === "cancel") { editing = null; render(); }
       else if (a === "del") askDel(id);

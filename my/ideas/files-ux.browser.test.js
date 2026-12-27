@@ -137,7 +137,7 @@ async function main() {
       } catch (e) {}
     }, { user: { id: UID, email: "qa@example.com", name: "QA" }, doc: doc });
     await page.goto("http://127.0.0.1:" + PORT + "/my/ideas/", { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(function () { return document.getElementById("build") && document.getElementById("build").textContent === "myideas-v77"; });
+    await page.waitForFunction(function () { return document.getElementById("build") && document.getElementById("build").textContent === "myideas-v78"; });
     await page.getByText("משימה עם קובץ", { exact: true }).waitFor();
     check(await page.locator('[data-id="a"] .fchip').count() === 1, "the list shows the attached file while notes are shown");
     check(await page.locator('[data-id="a"] .note').count() === 1 && !(await page.locator('[data-id="a"] .note').evaluate(function (n) { return n.classList.contains("note-off"); })), "the note is visible before hiding");
@@ -204,14 +204,28 @@ async function main() {
 
     await page.locator('[data-id="a"] .notetog').click();
     await page.waitForFunction(function () {
+      var note = document.querySelector('[data-id="a"] .note');
       var chips = document.querySelector('[data-id="a"] .fchips');
-      return chips && chips.classList.contains("fchips-off");
+      return note && note.classList.contains("note-off") && chips && !chips.classList.contains("fchips-off");
     });
-    check(true, "hiding one item note also hides that item's attached files");
-    await page.locator('[data-id="a"] .notetog').click();
+    check(true, "hiding one item note leaves that item's attached files visible");
+    await page.locator('[data-id="a"] .filetog').click();
     await page.waitForFunction(function () {
       var chips = document.querySelector('[data-id="a"] .fchips');
-      return chips && !chips.classList.contains("fchips-off");
+      var tog = document.querySelector('[data-id="a"] .filetog');
+      return chips && chips.classList.contains("fchips-off") && tog && !tog.classList.contains("on");
+    });
+    check(await page.locator('[data-id="a"] .filetog').count() === 1, "the file icon stays visible while that item's files are hidden");
+    await page.locator('[data-id="a"] .filetog').click();
+    await page.waitForFunction(function () {
+      var chips = document.querySelector('[data-id="a"] .fchips');
+      var tog = document.querySelector('[data-id="a"] .filetog');
+      return chips && !chips.classList.contains("fchips-off") && tog && tog.classList.contains("on");
+    });
+    await page.locator('[data-id="a"] .notetog').click();
+    await page.waitForFunction(function () {
+      var note = document.querySelector('[data-id="a"] .note');
+      return note && !note.classList.contains("note-off");
     });
 
     check(errors.length === 0, "the Hebrew rename and hide page raised no script errors: " + errors.join(" | "));
