@@ -34,6 +34,24 @@
   var BUILD = (typeof RG_MYIDEAS_CACHE === "string" && RG_MYIDEAS_CACHE.indexOf("rg-myideas-") === 0) ? RG_MYIDEAS_CACHE : "";
   function paintBuild() { var el = document.getElementById("build"); if (el && BUILD) el.textContent = BUILD.indexOf("rg-") === 0 ? BUILD.slice(3) : BUILD; }
   paintBuild();
+  function paintLegal() {
+    var pack = window.RGMY_STRINGS || {}, lang = "he";
+    try { if (window.RGMy && typeof RGMy.lang === "function") lang = RGMy.lang() === "en" ? "en" : "he"; else if (document.documentElement.lang === "en") lang = "en"; } catch (e) {}
+    var dict = pack[lang] || pack.he || {};
+    var note = document.querySelector(".privnote");
+    if (note) {
+      var lock = note.querySelector("svg.rg-lock");
+      var txt = note.querySelector(".privtxt");
+      if (!txt) { txt = document.createElement("span"); txt.className = "privtxt"; txt.setAttribute("data-i18n", "privNote"); if (lock && lock.nextSibling) note.insertBefore(txt, lock.nextSibling); else note.appendChild(txt); }
+      txt.textContent = dict.privNote || "";
+      if (lock && note.firstChild !== lock) note.insertBefore(lock, note.firstChild);
+    }
+    var foot = document.querySelector("footer");
+    if (foot) foot.textContent = dict.footerCopy || "";
+    var home = document.getElementById("app-home"); if (home && dict.homeBtn) { home.title = dict.homeBtn; home.setAttribute("aria-label", dict.homeBtn); }
+    var menuBtn = document.getElementById("menu-btn"); if (menuBtn && dict.menuBtn) { menuBtn.title = dict.menuBtn; menuBtn.setAttribute("aria-label", dict.menuBtn); }
+  }
+  paintLegal();
   var SECTIONS = [
     { id: "ideas", tab: "tabIdeas", kind: "idea", pos: 0 },
     { id: "tasks", tab: "tabTasks", kind: "task", pos: 1 },
@@ -1389,6 +1407,7 @@
     return html;
   }
   function render() {
+    paintLegal();
     var panels = $("panels"), pn = $("picker-name"); if (!panels || !pn) return;
     if (drag || idrag) { needRender = true; return; } // never rebuild under a finger that is dragging (a category or an item)
     if (!uid) { pn.textContent = ""; closeMenu(); closeBoxMenu(); stopMic(); panels.innerHTML = ""; var slot0 = $("addslot"); if (slot0) slot0.innerHTML = ""; var nb0 = $("notesbar"); if (nb0) nb0.hidden = true; setStatus(); return; } // signed out: nothing private on the page
@@ -2648,7 +2667,7 @@
       else if (a === "cancel") { editing = null; render(); }
       else if (a === "del") askDel(id);
     });
-    M.onLang(render);
+    M.onLang(function () { paintLegal(); render(); });
     var hb = $("hist-btn"); if (hb) hb.addEventListener("click", function () { openHistory(); });
     var bl = $("backup-link"); if (bl) bl.addEventListener("click", function () { downloadBackup(); });
     var na = $("notes-all"); if (na) na.addEventListener("click", function () { toggleAllNotes(); });

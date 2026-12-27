@@ -101,7 +101,7 @@ async function main() {
       } catch (e) {}
     }, { user: { id: UID, email: "qa@example.com", name: "QA" }, doc: doc });
     await page.goto("http://127.0.0.1:" + PORT + "/my/ideas/", { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(function () { return document.getElementById("build") && document.getElementById("build").textContent === "myideas-v78"; });
+    await page.waitForFunction(function () { return document.getElementById("build") && document.getElementById("build").textContent === "myideas-v79"; });
     await page.locator('[data-id="n1"] .note').waitFor();
     return { page: page, errors: errors };
   }
@@ -151,7 +151,7 @@ async function main() {
       return { ok: true, text: String(sel), editor: !!document.querySelector(".ed") };
     }, SNIP);
     check(selected.ok && selected.text === SNIP && !selected.editor, "selecting a short snippet inside the long note keeps the selection and stays in list view (" + selected.text + ")");
-    await page.screenshot({ path: path.join(ART, "listify-note-snippet-selected-v78.png"), fullPage: true });
+    await page.screenshot({ path: path.join(ART, "listify-note-snippet-selected-v79.png"), fullPage: true });
 
     await page.locator('[data-id="n1"] .note').tap();
     var still = await page.evaluate(function () { return { text: String(window.getSelection()), editor: !!document.querySelector(".ed") }; });
@@ -189,7 +189,7 @@ async function main() {
     check(fileLook.w >= 32 && fileLook.w <= 40 && fileLook.h >= 32 && fileLook.h <= 40, "the file icon tap target matches the 36px note toggle");
     check(fileLook.color === "rgb(245, 197, 66)" && fileLook.noteColor === "rgb(245, 197, 66)", "a shown file icon is gold like a shown note i");
     check(fileLook.togRight <= fileLook.rowRight + 1, "the file icon stays inside the row on a phone");
-    await page.screenshot({ path: path.join(ART, "listify-file-icon-shown-v78.png"), fullPage: true });
+    await page.screenshot({ path: path.join(ART, "listify-file-icon-shown-v79.png"), fullPage: true });
 
     await page.click("#menu-btn");
     await page.click("#menu-notes");
@@ -203,7 +203,7 @@ async function main() {
     var dim = await page.evaluate(function () { return getComputedStyle(document.querySelector('[data-id="files"] .filetog')).color; });
     check(dim === "rgb(90, 116, 168)", "a hidden file icon is muted blue in dark mode (" + dim + ")");
     check(await page.locator('[data-id="files"] .fchips').evaluate(function (n) { return getComputedStyle(n).display === "none"; }), "the files-only item hides its chips");
-    await page.screenshot({ path: path.join(ART, "listify-file-icon-hidden-v78.png"), fullPage: true });
+    await page.screenshot({ path: path.join(ART, "listify-file-icon-hidden-v79.png"), fullPage: true });
 
     await page.locator('[data-id="files"] .filetog').tap();
     await page.waitForFunction(function () {
@@ -224,7 +224,7 @@ async function main() {
     await page.evaluate(function () { document.documentElement.setAttribute("data-theme", "light"); });
     var lightDim = await page.evaluate(function () { return getComputedStyle(document.querySelector('[data-id="both"] .filetog')).color; });
     check(lightDim === "rgb(11, 31, 77)", "a hidden file icon is navy in light mode");
-    await page.screenshot({ path: path.join(ART, "listify-file-icon-light-v78.png"), fullPage: true });
+    await page.screenshot({ path: path.join(ART, "listify-file-icon-light-v79.png"), fullPage: true });
 
     check(opened.errors.length === 0, "the phone note and file page raised no script errors: " + opened.errors.join(" | "));
     await mobile.close();
