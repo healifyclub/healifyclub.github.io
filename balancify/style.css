@@ -108,7 +108,8 @@ html[data-theme=light] .ihandle{color:#0b1f4d}
 .ckbox.on-ok .ckface{color:#e6c15a;border-color:#e6c15a;background:color-mix(in srgb,#e6c15a 22%,transparent)}
 html[data-theme=light] .ckbox.on-ok .ckface{color:#8a6a10;border-color:#c4a046}
 .body{flex:1;min-width:0;padding-block:8px;padding-inline-end:4px;padding-inline-start:10px;cursor:pointer}
-.txt,.note,.sec,.histwhen,.cf-body,.ed,.ilink{overflow-wrap:anywhere;word-break:break-word;min-width:0;max-width:100%}
+.txt,.note,.sec,.histwhen,.cf-body,.ed,.ilink,.lname,.print-title,.tname,.mi,.s-name,#add-text,#add-note,#search-q,.e-text,.e-note{overflow-wrap:anywhere;word-break:break-word;min-width:0;max-width:100%}
+.lname,.txt,.note,.print-title,.tname,.mi,.s-name,#add-text,#add-note,#search-q,.e-text,.e-note{unicode-bidi:plaintext}
 .txt{display:block;font-size:18px;font-weight:400;line-height:1.35}
 .note{display:block;margin:0 0 6px;padding:0 5px;color:#f6edd4;font-size:14px;line-height:1.45;white-space:pre-wrap}
 html[data-theme=light] .note{color:#0b1f4d}
