@@ -137,7 +137,7 @@ async function main() {
       } catch (e) {}
     }, { user: { id: UID, email: "qa@example.com", name: "QA" }, doc: doc });
     await page.goto("http://127.0.0.1:" + PORT + "/my/ideas/", { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(function () { return document.getElementById("build") && document.getElementById("build").textContent === "myideas-v78"; });
+    await page.waitForFunction(function () { return document.getElementById("build") && document.getElementById("build").textContent === "myideas-v79"; });
     await page.getByText("משימה עם קובץ", { exact: true }).waitFor();
     check(await page.locator('[data-id="a"] .fchip').count() === 1, "the list shows the attached file while notes are shown");
     check(await page.locator('[data-id="a"] .note').count() === 1 && !(await page.locator('[data-id="a"] .note').evaluate(function (n) { return n.classList.contains("note-off"); })), "the note is visible before hiding");

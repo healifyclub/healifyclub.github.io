@@ -13,8 +13,8 @@ var ver = fs.readFileSync(path.join(dir, "version.js"), "utf8");
 var account = fs.readFileSync(path.join(dir, "../../shared/rg-account.js"), "utf8");
 
 assert.strictEqual(account.indexOf("attachments"), -1, "shared rg-account.js is not part of this feature");
-assert.ok(ver.indexOf('RG_MYIDEAS_CACHE = "rg-myideas-v78"') !== -1, "cache is v78");
-assert.strictEqual(app.indexOf("rg-myideas-v78"), -1, "app.js does not repeat the cache name");
+assert.ok(ver.indexOf('RG_MYIDEAS_CACHE = "rg-myideas-v79"') !== -1, "cache is v79");
+assert.strictEqual(app.indexOf("rg-myideas-v79"), -1, "app.js does not repeat the cache name");
 assert.ok(html.indexOf("אפשר לצרף עד 250 מגה.") !== -1 && html.indexOf("You can attach up to 250 MB.") !== -1, "the page strings name the 250 MB limit");
 assert.ok(html.indexOf("אפשר לצרף עד 50 קבצים לפריט.") !== -1 && html.indexOf("You can attach up to 50 files to an item.") !== -1, "the page strings name the 50-file limit");
 assert.ok(html.indexOf("עד 20 קבצים") === -1 && html.indexOf("up to 20 files") === -1, "the old 20-file limit is gone from the page");
