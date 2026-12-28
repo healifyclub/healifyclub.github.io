@@ -1617,7 +1617,29 @@
     var f = w.querySelector("input") || w.querySelector("button"); if (f) setTimeout(function () { f.focus(); if (f.select) f.select(); }, 30);
     return w;
   }
-  function closeSheet() { var w = $("sheet"); if (!w) return; var f = w.onClose; w.onClose = null; w.parentNode.removeChild(w); if (f) f(); }
+  function closeSheet() { var w = $("sheet"); if (!w) return; var f = w.onClose; w.onClose = null; helpKind = ""; w.parentNode.removeChild(w); if (f) f(); }
+  var helpKind = "";
+  function openHelpSheet(kind) {
+    var title = t(kind === "about" ? "menuAbout" : kind === "support" ? "menuSupport" : kind === "feature" ? "menuFeature" : kind === "bug" ? "menuBug" : "menuFeedback");
+    var html = '<h3 id="help-title">' + esc(title) + "</h3>";
+    if (kind === "about") {
+      html += '<p class="helpnote">' + esc(t("helpAboutInfo")) + "</p>" +
+        '<p class="helpkicker">' + esc(t("helpPrinciples")) + "</p>" +
+        '<ul class="helplist"><li>' + esc(t("helpPrincipleAds")) + "</li><li>" + esc(t("helpPrincipleFree")) + "</li></ul>" +
+        '<p class="helpnote"><a class="helplink" href="../../about/index.html">' + esc(t("helpAboutFull")) + "</a></p>";
+    } else {
+      var note = kind === "support" ? "helpSupportNote" : kind === "feature" ? "helpFeatureNote" : kind === "bug" ? "helpBugNote" : "helpFeedbackNote";
+      html += '<p class="helpnote">' + esc(t(note)) + "</p>" +
+        '<p class="helpnote"><a class="helplink" href="mailto:detoxify.ai@proton.me">' + esc(t("helpMail")) + " · detoxify.ai@proton.me</a></p>";
+    }
+    html += '<div class="row"><button type="button" class="btn pri" data-s="x">' + esc(t("helpClose")) + "</button></div>";
+    var w = sheet(html, function (a) { if (a === "x") closeSheet(); }, { immediate: true });
+    helpKind = kind;
+    w.classList.add("helpsheet-wrap");
+    var dlg = w.querySelector(".sheet");
+    if (dlg) { dlg.classList.add("helpsheet"); dlg.setAttribute("aria-labelledby", "help-title"); }
+    w.onClose = function () { helpKind = ""; };
+  }
   function nameSheet(title, value, isNew, done, ph) {
     ph = ph || t("catPh");
     var w = sheet('<h3>' + esc(title) + '</h3><form class="sform" autocomplete="off"><input type="text" class="s-name" maxlength="40" enterkeyhint="done" value="' + esc(value || "") + '" placeholder="' + esc(ph) + '" aria-label="' + esc(ph) + '">' +
@@ -2551,6 +2573,7 @@
     if (act === "add") { focusAdd(); return; }
     if (act === "install") { if (window.__rgInstall && __rgInstall.click) __rgInstall.click(); return; }
     if (act === "acct") { setTimeout(function () { if (!clickBar(".rgtb .rgacc-btn")) clickBar(".rgacc-btn"); }, 30); return; }
+    if (act === "about" || act === "support" || act === "feature" || act === "bug" || act === "feedback") { openHelpSheet(act); return; }
   }
   function installedDisplay() {
     try {
@@ -2667,7 +2690,7 @@
       else if (a === "cancel") { editing = null; render(); }
       else if (a === "del") askDel(id);
     });
-    M.onLang(function () { paintLegal(); render(); });
+    M.onLang(function () { paintLegal(); render(); if (helpKind) openHelpSheet(helpKind); });
     var hb = $("hist-btn"); if (hb) hb.addEventListener("click", function () { openHistory(); });
     var bl = $("backup-link"); if (bl) bl.addEventListener("click", function () { downloadBackup(); });
     var na = $("notes-all"); if (na) na.addEventListener("click", function () { toggleAllNotes(); });
