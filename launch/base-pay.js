@@ -1,6 +1,6 @@
 /* Shared Base Pay + Premium helper for the public Healify launch pages. */
 window.HEALIFY_BASE_PAY = {
-  recipientAddress: "", // Paste your Base 0x USDC wallet address here
+  recipientAddress: "0x663cd7bba702458b1d7829a95a96a39c5b54c6db", // Paste your Base 0x USDC wallet address here
   network: "base",
   currency: "USDC",
   plans: [
