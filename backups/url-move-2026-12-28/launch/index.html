@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-healify-app="healify">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2a6b">
+<meta name="description" content="Healify public apps: 0 ads forever, unpaid tier accessible forever, optimized for the most positive user experience.">
+<title>Healify — Ad-Free Web &amp; Mobile Apps</title>
+<link rel="icon" href="../about/avatar.jpg">
+<link rel="preload" href="../shared/fonts/heebo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../shared/fonts/heebo.css">
+<style>
+  :root {
+    --navy: #0b2a6b;
+    --navy-deep: #0a1a3f;
+    --gold: #f5c542;
+    --gold-2: #d4af37;
+    --yellow: #ffe58a;
+    --cream: #fff8dc;
+    --ink: #0b2a6b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: Heebo, system-ui, sans-serif;
+    color: var(--cream);
+    background: linear-gradient(180deg, var(--navy-deep) 0%, var(--navy) 100%);
+  }
+  a { color: var(--gold); }
+  button, .btn { font: inherit; cursor: pointer; }
+  .wrap { width: min(980px, 100%); margin: 0 auto; padding: 16px 16px 48px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--cream); }
+  .brand img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); }
+  .brand strong { font-size: 1.35rem; letter-spacing: .02em; color: var(--gold); }
+  .about { color: var(--yellow); text-decoration: none; font-weight: 700; }
+  .hero { margin: 28px 0 20px; }
+  h1 { margin: 0 0 10px; font-size: clamp(1.8rem, 6vw, 2.6rem); color: var(--gold); line-height: 1.15; }
+  .promise { margin: 0; color: var(--yellow); font-size: 1.05rem; line-height: 1.55; font-weight: 700; }
+  .grid { display: grid; gap: 14px; }
+  @media (min-width: 760px) { .grid { grid-template-columns: 1fr 1fr; } }
+  .card { background: rgba(10, 26, 63, .72); border: 1.5px solid rgba(245, 197, 66, .55); border-radius: 20px; padding: 16px; }
+  .card h2 { margin: 0 0 6px; color: var(--gold); font-size: 1.3rem; }
+  .card p { margin: 0 0 10px; line-height: 1.45; }
+  .hl { margin: 0 0 12px; padding: 0; list-style: none; }
+  .hl li { margin: 0 0 6px; font-size: .92rem; }
+  .hl b { color: var(--gold); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border-radius: 999px; text-decoration: none; font-weight: 800; }
+  .btn.free { background: var(--gold); color: var(--ink); border: 0; }
+  .btn.up { background: transparent; color: var(--gold); border: 1.5px solid var(--gold); }
+  section { margin-top: 28px; }
+  h2.sec { margin: 0 0 12px; color: var(--gold); }
+  .prices { display: grid; gap: 10px; }
+  @media (min-width: 700px) { .prices { grid-template-columns: repeat(3, 1fr); } }
+  .price { background: var(--navy-deep); border: 1.5px solid var(--gold); border-radius: 18px; padding: 16px; text-align: center; }
+  .price b { display: block; color: var(--gold); font-size: 1.5rem; }
+  .price span { color: var(--yellow); }
+  .note { color: var(--yellow); line-height: 1.5; }
+  form.wait { display: grid; gap: 8px; background: var(--navy-deep); border: 1.5px solid var(--gold); border-radius: 18px; padding: 16px; }
+  form.wait input { min-height: 46px; border-radius: 12px; border: 1.5px solid var(--gold); background: var(--navy); color: var(--cream); padding: 0 12px; font: inherit; }
+  form.wait button { min-height: 46px; border: 0; border-radius: 12px; background: var(--gold); color: var(--ink); font-weight: 800; }
+  .ok { margin: 0; color: var(--yellow); font-weight: 700; }
+  footer { margin-top: 32px; color: var(--yellow); text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="./">
+      <img src="../about/avatar.jpg" alt="Healify eagle" width="48" height="48">
+      <strong>Healify</strong>
+    </a>
+    <a class="about" href="../about/index.html">About</a>
+  </header>
+
+  <section class="hero">
+    <h1>Ad-free apps for a calmer day</h1>
+    <p class="promise">0 Ads Forever · Unpaid Tier Accessible Forever · Optimized for the most positive user experience, not for profits or vanity metrics.</p>
+  </section>
+
+  <section class="grid" aria-label="Apps">
+    <article class="card">
+      <h2>Listify</h2>
+      <p>Clean, fast lists, notes, voice input, and themes.</p>
+      <ul class="hl">
+        <li><b>Free:</b> lists, notes, voice, core themes.</li>
+        <li><b>Premium:</b> large file attachments, full theme packs, export backups.</li>
+      </ul>
+      <div class="row">
+        <a class="btn free" href="../public/listify/">Try Free</a>
+        <button type="button" class="btn up" data-upgrade="Listify">Upgrade (Base USDC)</button>
+      </div>
+    </article>
+    <article class="card">
+      <h2>Healify</h2>
+      <p>Accessible coping, healing, and daily balance tools.</p>
+      <ul class="hl">
+        <li><b>Free:</b> full core coping &amp; balance library.</li>
+        <li><b>Premium:</b> progress history, custom routines, extra calming themes &amp; Supporter access.</li>
+      </ul>
+      <div class="row">
+        <a class="btn free" href="../public/balancify/">Try Free</a>
+        <button type="button" class="btn up" data-upgrade="Balancify">Upgrade (Base USDC)</button>
+      </div>
+    </article>
+    <article class="card">
+      <h2>Flyify</h2>
+      <p>Smooth, ad-free flight game right in your browser.</p>
+      <ul class="hl">
+        <li><b>Free:</b> full playable game with zero ads.</li>
+        <li><b>Premium:</b> extra skies, unlockable styles/trails, challenge &amp; zen modes.</li>
+      </ul>
+      <div class="row">
+        <a class="btn free" href="../public/flyify/">Try Free</a>
+        <button type="button" class="btn up" data-upgrade="Flyify">Upgrade (Base USDC)</button>
+      </div>
+    </article>
+    <article class="card">
+      <h2>Soundify</h2>
+      <p>Calming soundscapes and waterfall audio for focus &amp; relief.</p>
+      <ul class="hl">
+        <li><b>Free:</b> core calming sounds &amp; player.</li>
+        <li><b>Premium:</b> full soundscape library, custom mixes, sleep timers &amp; offline packs.</li>
+      </ul>
+      <div class="row">
+        <a class="btn free" href="../public/soundify/">Try Free</a>
+        <button type="button" class="btn up" data-upgrade="Soundify">Upgrade (Base USDC)</button>
+      </div>
+    </article>
+  </section>
+
+  <section>
+    <h2 class="sec">Premium in USDC on Base</h2>
+    <div class="prices">
+      <div class="price"><b>$10 / month</b><span>Monthly access</span></div>
+      <div class="price"><b>$100 / year</b><span>Save $20</span></div>
+      <div class="price"><b>$500 lifetime access</b><span>One-time</span></div>
+    </div>
+    <p class="note">Paid in USDC on Base via Base Pay — 0% card fees, no ads ever.</p>
+    <button type="button" class="btn up" data-upgrade="Healify">Upgrade (Base USDC)</button>
+  </section>
+
+  <section>
+    <h2 class="sec">Waitlist / Launch Updates</h2>
+    <form class="wait" id="wait-form">
+      <label for="wait-email">Email</label>
+      <input id="wait-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+      <button type="submit">Notify me</button>
+      <p class="ok" id="wait-ok" hidden></p>
+    </form>
+  </section>
+
+  <footer>© 2026 Healify Ltd. All rights reserved.</footer>
+</div>
+<script src="base-pay.js"></script>
+<script>
+(function () {
+  document.querySelectorAll("[data-upgrade]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (window.HealifyPremium) HealifyPremium.open(btn.getAttribute("data-upgrade"));
+    });
+  });
+  var form = document.getElementById("wait-form");
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = (document.getElementById("wait-email").value || "").trim();
+    var ok = document.getElementById("wait-ok");
+    if (!email || email.indexOf("@") < 1) {
+      ok.hidden = false;
+      ok.textContent = "Please enter a valid email.";
+      return;
+    }
+    var save = window.HealifyWaitlist && HealifyWaitlist.save
+      ? HealifyWaitlist.save({ type: "waitlist", email: email, app: "Healify", at: Date.now() })
+      : Promise.resolve(true);
+    Promise.resolve(save).then(function () {
+      ok.hidden = false;
+      ok.textContent = "You are on the list. Launch updates will go to " + email + ".";
+      form.reset();
+    }).catch(function () {
+      ok.hidden = false;
+      ok.textContent = "You are on the list. Launch updates will go to " + email + ".";
+    });
+  });
+})();
+</script>
+</body>
+</html>
