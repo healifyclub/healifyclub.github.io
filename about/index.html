@@ -293,13 +293,7 @@
   .principles li::before { content: counter(principle) "."; position: absolute; top: 0; font-weight: 700; direction: ltr; unicode-bidi: isolate; }
   html[dir="rtl"] .principles li::before { right: 0; left: auto; }
   html[dir="ltr"] .principles li::before { left: 0; right: auto; }
-  .crisis-box { max-width: 36rem; margin: 1.25rem auto 0; padding: 0.9rem 1.1rem; text-align: start; border-radius: 0.875rem; border: 1px solid rgba(245, 197, 66, 0.35); background: rgba(11, 42, 107, 0.55); color: #e8eefc; font-size: 0.9rem; line-height: 1.65; }
-  .crisis-box b { display: block; margin-bottom: 0.2rem; color: #f5c542; font-size: 0.95rem; }
-  .crisis-box a { color: #ffd98a; font-weight: 700; }
-  html[data-theme="light"] .crisis-box { background: #eef3fd; border-color: rgba(26, 71, 160, 0.25); color: #22396b; }
-  html[data-theme="light"] .crisis-box b { color: #0b2a6b; }
-  html[data-theme="light"] .crisis-box a { color: #1a47a0; }
-  html[data-theme="dark"]:not([data-bg="0"]) article.story, html[data-theme="dark"]:not([data-bg="0"]) .crisis-box { -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); }
+  html[data-theme="dark"]:not([data-bg="0"]) article.story { -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); }
   html[data-theme="dark"]:not([data-bg="0"]) .back, html[data-theme="dark"]:not([data-bg="0"]) .about-head .who { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55); }
   @media (max-width: 420px) { article.story { padding: 1.2rem 1rem 1.1rem; } article.story p { font-size: 1.03rem; } .principles li { font-size: 1rem; line-height: 1.65; } }
   /* ---- light-mode backgrounds (picker in light mode; 0 = original cream) — soft blue/gold/cream/sky/lavender/peach, no green ---- */
@@ -348,7 +342,6 @@
     <span class="dated" id="dated"></span>
   </header>
   <article class="story" id="story" aria-labelledby="h1"></article>
-  <aside class="crisis-box" id="crisis" aria-label="ער״ן"></aside>
   <footer id="foot"></footer>
 </main>
 <div class="sheet-back" id="bg-sheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="bg-title"><div class="grab"></div><div class="hd"><h2 id="bg-title"></h2><button type="button" class="x" id="bg-close">×</button></div><div class="swatches" id="swatches"></div></div></div>
@@ -372,8 +365,6 @@ var COPY = {
    "אופטימיזציה לחוויית לקוח החיובית ביותר, ולא לרווחים ולמדדי שווא למיניהם"
   ],
   "footer": "© כל הזכויות שמורות לחברת היליפיי בע\"מ 2026",
-  "crisis": "אם יש מצוקה עכשיו, לא צריך לחכות למדריך. ער״ן זמינים כל השעה: חייגו 1201, או וואטסאפ 052-8451201.",
-  "crisisLink": "eran.org.il",
   "bgTitle": "בחירת רקע",
   "close": "סגירה",
   "langLabel": "שפה",
@@ -398,7 +389,6 @@ var COPY = {
   "title": "אודות · Sky",
   "h1": "אודות",
   "back": "→ חזרה לדף הראשי",
-  "crisisTitle": "צריך עזרה עכשיו?",
   "name": "דברי המייסד: Sky Fjord Solus"
  },
  "en": {
@@ -418,8 +408,6 @@ var COPY = {
    "If the apps I have built can be a good milestone in improving and bettering the overall condition of those coping with intense suffering and great, prolonged hardship... then I have done something important and meaningful in the world, from my heart, my mind, my body, and my consciousness."
   ],
   "footer": "© 2026 Healify Ltd. All rights reserved.",
-  "crisis": "If there is distress right now, don't wait for a guide. In Israel, ERAN is there around the clock: call 1201, or WhatsApp 052-8451201. Elsewhere, contact local emergency services.",
-  "crisisLink": "eran.org.il",
   "bgTitle": "Choose background",
   "close": "Close",
   "langLabel": "Language",
@@ -444,7 +432,6 @@ var COPY = {
   "title": "About · Sky",
   "h1": "About",
   "back": "← Back to the main page",
-  "crisisTitle": "Need help right now?",
   "name": "Words from the founder: Sky Fjord Solus"
  }
 };
@@ -506,7 +493,6 @@ var COPY = {
       + '<section class="principles"><h2>' + esc(t.principlesTitle) + "</h2><ol>"
       + (t.principles || []).map(function (item) { return "<li>" + esc(item) + "</li>"; }).join("")
       + "</ol></section>";
-    $("crisis").innerHTML = "<b>" + esc(t.crisisTitle) + "</b>" + esc(t.crisis) + ' <a href="https://www.eran.org.il/" target="_blank" rel="noopener">' + esc(t.crisisLink) + "</a>";
     $("foot").textContent = t.footer;
     $("bg-btn").setAttribute("aria-label", t.bgTitle); $("bg-btn").title = t.bgTitle;
     $("bg-title").textContent = t.bgTitle; $("bg-close").setAttribute("aria-label", t.close);
