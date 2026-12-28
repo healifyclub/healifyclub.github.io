@@ -69,11 +69,14 @@ assert.ok(app.indexOf("nbtn") === -1 && app.indexOf("M16.5 3.5") === -1, "the pe
 assert.ok(html.indexOf('id="status"') !== -1 && html.indexOf('id="hist-btn"') !== -1 && html.indexOf('id="backup-link"') !== -1, "sync, history, and backup are on the page");
 assert.ok(html.indexOf('class="histrow"') === -1, "history and backup left the footer");
 assert.ok(app.indexOf("balancify") !== -1 && read("rg-sync-status.js").indexOf('appName !== "balancify"') !== -1, "cloud app id is balancify");
-assert.ok(ver.indexOf("rg-balancify-v39") !== -1 && sw.indexOf("RG_BALANCIFY_CACHE") !== -1, "cache version is v39");
-assert.ok(ver.indexOf("rg-balancify-v38") === -1 && ver.indexOf("rg-balancify-v37") === -1, "the old cache name is not the current one");
-assert.ok(html.indexOf("app.js?v=22") !== -1 && sw.indexOf("app.js?v=22") !== -1, "app cache param is bumped");
+assert.ok(ver.indexOf("rg-balancify-v40") !== -1 && sw.indexOf("RG_BALANCIFY_CACHE") !== -1, "cache version is v40");
+assert.ok(ver.indexOf("rg-balancify-v39") === -1 && ver.indexOf("rg-balancify-v38") === -1, "the old cache name is not the current one");
+assert.ok(html.indexOf("app.js?v=23") !== -1 && sw.indexOf("app.js?v=23") !== -1, "app cache param is bumped");
 assert.ok(html.indexOf("style.css?v=21") !== -1 && sw.indexOf("style.css?v=21") !== -1, "style cache param is bumped");
-assert.ok(html.indexOf("version.js?v=13") !== -1 && sw.indexOf("version.js?v=13") !== -1, "version.js cache param is bumped");
+assert.ok(html.indexOf("version.js?v=14") !== -1 && sw.indexOf("version.js?v=14") !== -1, "version.js cache param is bumped");
+assert.ok(app.indexOf("var NOTE_MAX = 10000;") !== -1, "each note may be 10000 characters");
+assert.ok(html.indexOf('maxlength="10000"') !== -1 && html.indexOf('maxlength="2500"') === -1, "the add-note field allows 10000 characters");
+assert.ok(app.indexOf("NOTE_MAX = 2500") === -1, "the old 2500 note limit is gone");
 assert.ok(html.indexOf("rg-sync-status.js?v=6") !== -1 && sw.indexOf("rg-sync-status.js?v=6") !== -1, "sync helper cache param is bumped");
 assert.ok(app.indexOf('x.mark === "ok" ? null : "ok"') !== -1, "a check toggles between chosen and empty");
 assert.ok(app.indexOf('=== "ok" ? "no"') === -1 && app.indexOf("on-no") === -1 && app.indexOf('? "✕"') === -1, "the skipped X state is not rendered");
@@ -209,7 +212,7 @@ assert.ok(read("model.js").indexOf("removeItem") === -1, "adopting the old keys 
   assert.ok(s.toLowerCase().indexOf("sandbox") === -1, name + " is not labeled as a sandbox");
 });
 
-var bakData = fs.readFileSync(path.join(dir, "..", "backups", "balancify-live-2026-12-27-v38", "data.js"));
+var bakData = fs.readFileSync(path.join(dir, "..", "backups", "balancify-live-2026-12-28-v39", "data.js"));
 var liveData = fs.readFileSync(path.join(dir, "data.js"));
 assert.ok(Buffer.compare(bakData, liveData) === 0, "balancify/data.js is byte-for-byte unchanged");
 assert.strictEqual(M.APP, "balancify");

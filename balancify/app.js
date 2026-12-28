@@ -9,7 +9,7 @@
   "use strict";
   var M = window.BALModel, D = window.BAL_DATA;
   var THEME_KEY = "rg-balancify-theme", BG_KEY = "rg-balancify-bg";
-  var NOTE_MAX = 2500;
+  var NOTE_MAX = 10000;
   var S = {
     en: {
       home: "← Back", bg: "🖼️ Background", bgTitle: "Choose a background",
