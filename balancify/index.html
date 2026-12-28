@@ -98,7 +98,7 @@
     </div>
     <form id="add-form" autocomplete="off">
       <input type="text" id="add-text" maxlength="200" enterkeyhint="done" placeholder="Item title" aria-label="Item title" dir="auto">
-      <textarea id="add-note" class="notein" rows="3" maxlength="2500" placeholder="Note" aria-label="Note" dir="auto"></textarea>
+      <textarea id="add-note" class="notein" rows="3" maxlength="10000" placeholder="Note" aria-label="Note" dir="auto"></textarea>
       <p class="notemax" id="add-max" hidden></p>
       <button type="submit" class="btn pri" id="add-btn">Add</button>
     </form>
@@ -106,10 +106,10 @@
 </div>
 
 <script src="data.js?v=11"></script>
-<script src="version.js?v=13"></script>
+<script src="version.js?v=14"></script>
 <script src="model.js?v=5"></script>
 <script src="rg-sync-status.js?v=6"></script>
-<script src="app.js?v=22"></script>
+<script src="app.js?v=23"></script>
 <script src="../shared/rg-account.js?v=1"></script>
 <script>if (window.RGAccount) RGAccount.syncPrefs(["rg-lang", "rg-balancify-theme", "rg-balancify-bg"], function (c) { if (c) delete c["rg-lang"]; });</script>
 <script src="../shared/rg-topbar.js?v=10" data-nohome="1" data-slot="header.top"></script>
