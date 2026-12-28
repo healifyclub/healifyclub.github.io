@@ -14,7 +14,7 @@
   var APP = "pubbalancify";
   var KEY = "items";
   var HIST_CLOUD = "history2";
-  var SOON_HE = "ההסבר יצורף בקרוב";
+  var SOON_HE = "Explanation coming soon";
 
   function cacheKey(uid) { return "rg-balancify-v1:" + uid; }
   function histKey(id) { return "rg-balancify-hist2:" + (id || "local"); }
@@ -279,9 +279,9 @@
     (data.lists || []).forEach(function (list, li) {
       var cat = touch({
         id: "c:" + list.id, type: "cat", cat: list.id,
-        name: (list.title && list.title.he) || list.id,
-        nameHe: (list.title && list.title.he) || "",
-        nameEn: (list.title && list.title.en) || "",
+        name: (list.title && (list.title.en || list.title.he)) || list.id,
+        nameHe: (list.title && (list.title.en || list.title.he)) || "",
+        nameEn: (list.title && (list.title.en || list.title.he)) || "",
         icon: list.icon || "",
         pos: li, created: at
       }, at);

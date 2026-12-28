@@ -1,10 +1,10 @@
 /* Offline cache for private Listify (my/ideas/). Scope: my/ideas/ only.
    Does not delete caches used by other apps. Personal data is not stored here.
    The cache name lives in version.js. */
-importScripts("version.js?v=22");
+importScripts("version.js?v=23");
 var CACHE = RG_MYIDEAS_CACHE;
-var FILES = ["./", "index.html", "common.css", "common.js", "version.js?v=22", "rg-sync-status.js?v=9", "restore.js?v=2", "attachments.js?v=4", "app.js?v=72", "rg-bg.js?v=1", "manifest.json?v=60", "icon.svg", "icon-192.png", "icon-512.png", "icon-maskable-192.png?v=56", "icon-maskable-512.png?v=56", "common.css", "common.js",
-  "../../shared/rg-account.js?v=1", "../../shared/rg-install.js?v=2", "../../shared/rg-topbar.js?v=6", "../../shared/fonts/heebo.css", "../../shared/rg-site.css", "../../shared/fonts/heebo-hebrew.woff2", "../../shared/fonts/heebo-latin.woff2", "../../shared/fonts/heebo-latin-ext.woff2"];
+var FILES = ["./", "index.html", "common.css", "common.js?v=3", "version.js?v=23", "rg-sync-status.js?v=10", "restore.js?v=2", "attachments.js?v=5", "app.js?v=73", "rg-bg.js?v=1", "manifest.json?v=60", "icon.svg", "icon-192.png", "icon-512.png", "icon-maskable-192.png?v=56", "icon-maskable-512.png?v=56",
+  "../../shared/rg-install.js?v=2", "../../shared/rg-topbar.js?v=6", "../../shared/fonts/heebo.css", "../../shared/rg-site.css", "../../shared/fonts/heebo-hebrew.woff2", "../../shared/fonts/heebo-latin.woff2", "../../shared/fonts/heebo-latin-ext.woff2", "../pub-isolate.js", "../pub-boot.js", "../../launch/base-pay.js"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
 });

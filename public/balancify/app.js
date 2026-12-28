@@ -25,7 +25,7 @@
       chosen: "Chosen", markOk: "Marked ✓", markNo: "Marked ✕", check: "Mark",
       synced: "Synced", saving: "Saving…", waiting: "Waiting to sync…",
       lastSync: "Last synced at {t}", cloudAt: "Cloud copy updated at {t}",
-      localOnly: "Saved on this device only, until you sign in",
+      localOnly: "Saved on this device only",
       offline: "⚠ Offline – changes are saved on this device and will sync when you're back online",
       blocked: "Saving stopped: this looks like a large deletion compared with the cloud copy. What is on this device stays here.",
       uploadCut: "The upload to the cloud was cut off. The lists stayed on this device and another try is coming.",
@@ -55,7 +55,7 @@
 
   var lang = "en";
   /* Keep showing the stored item/list text the live app already displayed. */
-  var contentLang = "he";
+  var contentLang = "en";
   var theme = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
   var bg = get(BG_KEY) || D.defaultBg;
   if (!D.backgrounds.some(function (b) { return b.id === bg; })) bg = D.defaultBg;
@@ -100,6 +100,11 @@
     if (uid && get(M.CLAIM_KEY) === uid) { try { localStorage.setItem(M.DOC_KEY, body); } catch (e2) {} }
   }
   function loadDoc() {
+    var seedKey = "rg-balancify-pubseed", seed = "healify-en-1";
+    if (get(seedKey) !== seed) {
+      try { localStorage.removeItem(M.DOC_KEY); } catch (e) {}
+      set(seedKey, seed);
+    }
     var adopted = M.adopt(D, get);
     items = adopted.doc.items || {};
     pending = false;
@@ -1379,7 +1384,6 @@
       onUser(A.user());
     }
     if (window.RGAccount) armAccount();
-    else window.addEventListener("rg-account-ready", armAccount);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();

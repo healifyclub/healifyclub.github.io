@@ -28,7 +28,7 @@
     }
   };
   var PAGE = window.RGMY_STRINGS || { he: {}, en: {} };
-  var lang = lsGet("rg-lang") === "he" ? "he" : "en";
+  var lang = "en";
   var theme = lsGet("rg-home-theme") === "light" ? "light" : "dark";
   var subs = [];
   function t(k) { var p = PAGE[lang] || {}; return k in p ? p[k] : COMMON[lang][k]; }
@@ -56,7 +56,7 @@
     applyTheme();
     subs.forEach(function (cb) { try { cb(lang); } catch (e) { setTimeout(function () { throw e; }); } });
   }
-  function setLang(v) { lang = v === "en" ? "en" : "he"; lsSet("rg-lang", lang); render(); }
+  function setLang(v) { lang = "en"; lsSet("rg-lang", lang); render(); }
   function setTheme(v) { theme = v === "light" ? "light" : "dark"; lsSet("rg-home-theme", theme); applyTheme(); }
 
   /* install */
@@ -70,8 +70,8 @@
   /* sign-in gate: [data-when="in"] shows only when signed in, [data-when="out"] only when signed out */
   function gate(u) {
     var ins = document.querySelectorAll('[data-when="in"]'), outs = document.querySelectorAll('[data-when="out"]');
-    for (var i = 0; i < ins.length; i++) ins[i].hidden = !u;
-    for (var j = 0; j < outs.length; j++) outs[j].hidden = !!u;
+    for (var i = 0; i < ins.length; i++) ins[i].hidden = true;
+    for (var j = 0; j < outs.length; j++) outs[j].hidden = true;
   }
 
   function boot() {

@@ -82,9 +82,7 @@
     return n ? n.slice(0, 180) : "";
   }
   function blockReason() {
-    if (!uid()) return MSG.needAccount;
-    if (typeof navigator !== "undefined" && navigator.onLine === false) return MSG.needNet;
-    return "";
+    return MSG.needAccount;
   }
   function blocked() {
     var why = blockReason();
@@ -110,50 +108,12 @@
     if (nf) lsSet(FB_KEY, nf);
   }
   function send(method, path, body, asBlob, fallback, extra) {
-    return fetch(ENDPOINT + path, { method: method, headers: headers(asBlob, extra), credentials: "include", cache: "no-store", body: body }).then(function (r) {
-      rememberFallback(r);
-      if (asBlob) {
-        if (!r.ok) return r.text().then(function () { throw httpErr(r.status, fallback); });
-        return r.blob();
-      }
-      return r.text().then(function (txt) {
-        var j = txt ? parse(txt) : null;
-        if (!r.ok) throw httpErr(r.status, fallback);
-        return j;
-      });
-    }, function () { throw fail("offline", MSG.needNet); });
+    return Promise.reject(fail("signed_out", MSG.needAccount));
   }
   /* Uploads use XMLHttpRequest when the browser has it, so each chunk can report bytes sent.
      Node protocol tests have no XHR, so they keep the fetch path and still get chunk-level progress. */
   function sendUpload(path, body, fallback, extra, onUpload) {
-    if (typeof XMLHttpRequest !== "function") return send("POST", path, body, false, fallback, extra);
-    return new Promise(function (resolve, reject) {
-      var xhr = new XMLHttpRequest();
-      xhr.open("POST", ENDPOINT + path);
-      xhr.withCredentials = true;
-      var h = headers(false, extra), k;
-      for (k in h) if (Object.prototype.hasOwnProperty.call(h, k) && h[k]) xhr.setRequestHeader(k, h[k]);
-      if (typeof onUpload === "function" && xhr.upload) {
-        xhr.upload.addEventListener("progress", function (ev) {
-          onUpload(ev.loaded || 0, ev.lengthComputable ? ev.total : 0);
-        });
-      }
-      xhr.onload = function () {
-        /* Read only exposed headers. getResponseHeader on a hidden CORS header logs a console error. */
-        var nf = "", all = "";
-        try { all = xhr.getAllResponseHeaders() || ""; } catch (e) {}
-        var m = /(?:^|\r?\n)x-fallback-cookies:\s*([^\r\n]+)/i.exec(all);
-        if (m && m[1]) nf = m[1].replace(/^\s+|\s+$/g, "");
-        if (nf) lsSet(FB_KEY, nf);
-        var txt = xhr.responseText || "";
-        var j = txt ? parse(txt) : null;
-        if (xhr.status < 200 || xhr.status >= 300) { reject(httpErr(xhr.status, fallback)); return; }
-        resolve(j);
-      };
-      xhr.onerror = function () { reject(fail("offline", MSG.needNet)); };
-      xhr.onabort = function () { reject(fail("offline", MSG.needNet)); };
-      xhr.send(body);
-    });
+    return Promise.reject(fail("signed_out", MSG.needAccount));
   }
   function reportProgress(onProgress, loaded, total) {
     if (typeof onProgress !== "function") return;

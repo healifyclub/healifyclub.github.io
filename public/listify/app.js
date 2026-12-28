@@ -467,7 +467,7 @@
      לא, שחזרי מחיקות puts cloud items back, keeps newer local edits and additions, then syncs.
      Nothing in this path deletes on its own. A sync that is still held does not count as synced. */
   function statusFlags() {
-    return { maySync: !!uid, uid: uid, blocked: holdBlocked, bulkUntil: bulkOk, err: syncErr, onLine: typeof navigator === "undefined" || navigator.onLine !== false, failN: failN, pending: pending, busy: busy, offline: offline, uploadCut: uploadCut };
+    return { maySync: !!(uid && uid !== "guest" && A), uid: uid, blocked: holdBlocked, bulkUntil: bulkOk, err: syncErr, onLine: typeof navigator === "undefined" || navigator.onLine !== false, failN: failN, pending: pending, busy: busy, offline: offline, uploadCut: uploadCut };
   }
   function confirmBlocked() {
     if (window.RGSyncStatus) RGSyncStatus.closeDeletion();
@@ -536,7 +536,7 @@
   }
   function paintLastSync() {
     var el = $("lastsync"), cl = $("cloudat"), SS = window.RGSyncStatus;
-    if (!uid) {
+    if (!uid || uid === "guest" || !A) {
       if (el) el.textContent = "";
       if (cl) cl.textContent = "";
       paintConflict();
@@ -660,7 +660,7 @@
     var s = $("status"), SS = window.RGSyncStatus, flags, k, show;
     if (!s) { maybeUpdateReload(); return; }
     flags = statusFlags();
-    k = SS ? SS.kind(flags) : (!uid ? "localOnly" : offline ? "offline" : busy ? "saving" : pending ? "waiting" : "synced");
+    k = SS ? SS.kind(flags) : ((!uid || uid === "guest" || !A) ? "localOnly" : offline ? "offline" : busy ? "saving" : pending ? "waiting" : "synced");
     show = (k === "saving" && pending && !busy) ? "waiting" : k;
     if (show === "synced") { s.className = "status ok"; paintSyncedStatus(s); }
     else if (show === "saving") { s.className = "status save"; paintStatusWord(s, t("saving")); }
@@ -2745,9 +2745,13 @@
         sync();
       } else setStatus();
     }
-    onUser(A.user());
-    A.onChange(onUser);
-    A.ready.then(function () { onUser(A.user()); if (!uid) setStatus(); });
+    if (A && A.user) {
+      onUser(A.user());
+      if (A.onChange) A.onChange(onUser);
+      if (A.ready && A.ready.then) A.ready.then(function () { onUser(A.user()); if (!uid) setStatus(); });
+    } else {
+      onUser(null);
+    }
     if (!uid) setStatus();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();

@@ -143,8 +143,8 @@
   }
   function put(doc, item) { var items = {}, ids = Object.keys(doc.items), i; for (i = 0; i < ids.length; i++) items[ids[i]] = doc.items[ids[i]]; items[item.id] = item; return pack({ v: 2, items: items }); }
 
-  function account() { return root.RGAccount || null; }
-  function signedIn() { var A = account(), u = A && A.user && A.user(); return !!(A && u && u.id && A.get && A.set); }
+  function account() { return null; }
+  function signedIn() { return false; }
   function sync() {
     if (!signedIn()) return Promise.resolve(false);
     if (busy) { again = true; return Promise.resolve(false); }

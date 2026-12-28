@@ -66,7 +66,7 @@ const CHAR_EMOJI = ['🧑', '👩', '👦', '👧', '🐱', '🤖', '🧑‍🚀
 const ENV_IDS = ['snow', 'solar', 'galaxy', 'dimension', 'atlantis', 'clouds', 'alien'];
 const CAM_IDS = ['third', 'first', 'side'];
 
-let lang = store.get('rg-lang', 'en') === 'he' ? 'he' : 'en';
+let lang = 'en';
 let theme = store.get('rg-fly-theme', 'dark') === 'light' ? 'light' : 'dark';
 // v3 characters are saved under a new key; an old saved choice is carried over (removed characters fall back to the first one)
 let charIdx = parseInt(store.get('rg-fly-char3', ''), 10);
@@ -1472,7 +1472,7 @@ function applyTheme() {
   $('themeBtn').textContent = theme === 'dark' ? T[lang].themeDark : T[lang].themeLight;
   document.querySelector('meta[name="theme-color"]').setAttribute('content', theme === 'light' ? '#f3efe6' : '#0a1238');
 }
-$('langBtn').addEventListener('click', () => { lang = lang === 'he' ? 'en' : 'he'; store.set('rg-lang', lang); applyLang(); });
+$('langBtn').addEventListener('click', () => { lang = 'en'; store.set('rg-lang', 'en'); applyLang(); });
 $('themeBtn').addEventListener('click', () => { theme = theme === 'dark' ? 'light' : 'dark'; store.set('rg-fly-theme', theme); applyTheme(); });
 const onEnv = (e) => { setEnv(parseInt(e.target.value, 10)); e.target.blur(); };
 const onCam = (e) => { camIdx = parseInt(e.target.value, 10); store.set('rg-fly-cam', String(camIdx)); snapCam = true; syncSelects(); e.target.blur(); };
@@ -1689,36 +1689,23 @@ function resetWhite() { wh.visible = false; whWait = WH_EVERY; holeWait = 45; }
 /* ================= points: saved per user, accumulated across games, +400 bonus every 369 points ================= */
 const BONUS_EVERY = 369, BONUS = 400;
 const stats = (() => {
-  const A = window.RGAccount;
+  const A = null;
   const blank = () => ({ v: 1, total: 0, earned: 0, best: 0, games: 0, bonuses: 0, streak: 0, lastDay: '' });
   const dayStr = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  const uid = () => (A && A.user && A.user() ? A.user().id : '');
-  const lkey = () => 'rg-fly-stats:' + (uid() || 'guest');
+  const uid = () => '';
+  const lkey = () => 'rg-fly-stats:guest';
   const load = () => { try { return Object.assign(blank(), JSON.parse(store.get(lkey(), '') || '{}')); } catch (e) { return blank(); } };
   let s = load(), dirty = false, timer = 0, lbSent = '';
   const legacyBest = best; if (legacyBest > s.best) s.best = legacyBest;
   const save = () => { store.set(lkey(), JSON.stringify(s)); };
   const merge = (a, b) => { const r = blank(); for (const k of ['total', 'earned', 'best', 'games', 'bonuses']) r[k] = Math.max(a[k] || 0, b[k] || 0); const sb = (b.lastDay || '') > (a.lastDay || '') ? b : a; r.streak = sb.streak || 0; r.lastDay = sb.lastDay || ''; return r; };
   function push() {
-    timer = 0; if (!dirty || !uid()) return; dirty = false;
-    A.set('fly', 'stats', s).catch(() => { dirty = true; });
-    lbPost();
+    timer = 0; dirty = false; save();
   }
   function later() { dirty = true; save(); if (uid() && !timer) timer = setTimeout(push, 6000); }
-  function lbPost() {
-    const u = A.user(); if (!u) return;
-    const val = JSON.stringify({ n: (u.name || '').trim().slice(0, 30), t: s.total, b: s.best, g: s.games });
-    if (val === lbSent) return; lbSent = val;
-    lb.post(u.id, val).catch(() => { lbSent = ''; });
-  }
-  function pull() {
-    if (!uid()) { s = load(); hudTotal(); return; }
-    A.get('fly', 'stats').then((cloud) => {
-      s = merge(load(), cloud || blank());
-      dirty = true; save(); push(); lbPost(); hudTotal();
-    }).catch(() => {});
-  }
-  if (A) { (A.ready && A.ready.then ? A.ready : Promise.resolve()).then(pull, pull); if (A.onChange) A.onChange(pull); }
+  function lbPost() {}
+  function pull() { s = load(); hudTotal(); }
+  pull();
   function hudTotal() { const el = document.getElementById('score'); if (el) el.textContent = String(s.total); }
   addEventListener('pagehide', () => { save(); push(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); push(); } });
@@ -1757,35 +1744,13 @@ function showCel(title, sub) {
 }
 
 /* ================= leaderboard: one public row per player (app "fly", key "lb"), readable by anyone, writable only by its owner ================= */
-const lb = (() => {
-  const EP = 'https://fra.cloud.appwrite.io/v1', PROJ = '6adef4a40004c12a1e9c', PATH = '/tablesdb/ron/tables/userdata/rows';
-  function req(method, path, body) {
-    const h = { 'X-Appwrite-Project': PROJ, accept: 'application/json' };
-    if (body) h['content-type'] = 'application/json';
-    try { const fb = localStorage.getItem('cookieFallback'); if (fb) h['X-Fallback-Cookies'] = fb; } catch (e) {}
-    return fetch(EP + path, { method, headers: h, credentials: 'include', cache: 'no-store', body: body ? JSON.stringify(body) : undefined })
-      .then((r) => r.text().then((t) => { const j = t ? JSON.parse(t) : null; if (!r.ok) { const e = new Error((j && j.message) || r.status); e.status = r.status; throw e; } return j; }));
-  }
-  const rid = (uid) => ('pubflylb' + uid).slice(0, 36);
-  return {
-    post(uid, val) {
-      const perms = ['read("any")', `update("user:${uid}")`, `delete("user:${uid}")`];
-      return req('PATCH', PATH + '/' + rid(uid), { data: { value: val } }).catch((e) => {
-        if (e.status !== 404) throw e;
-        return req('POST', PATH, { rowId: rid(uid), data: { app: 'pubfly', key: 'lb', value: val }, permissions: perms });
-      });
-    },
-    top() {
-      const q = (o) => 'queries[]=' + encodeURIComponent(JSON.stringify(o));
-      const qs = [q({ method: 'equal', attribute: 'app', values: ['pubfly'] }), q({ method: 'equal', attribute: 'key', values: ['lb'] }), q({ method: 'limit', values: [200] })].join('&');
-      return req('GET', PATH + '?' + qs).then((j) => (j.rows || []).map((r) => { let v = {}; try { v = JSON.parse(r.value); } catch (e) {} return { id: r.$id, n: v.n || '', t: v.t || 0, b: v.b || 0 }; })
-        .sort((a, b) => b.t - a.t).slice(0, 20));
-    }
-  };
-})();
+const lb = {
+  post() { return Promise.resolve(); },
+  top() { return Promise.resolve([]); }
+};
 function esc(x) { return String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
 function openLb() {
-  const L = T[lang], s = stats.get(), A = window.RGAccount, me = A && A.user && A.user();
+  const L = T[lang], s = stats.get(), me = null;
   const box = $('lbBox'); $('lbPanel').classList.remove('hidden');
   const mine = `<div class="lbm"><b>${L.lbMine}</b> · ${L.lbTotal}: <b>${s.total}</b> · ${L.lbBest}: <b>${s.best}</b> · ${L.lbGames}: ${s.games} · ${L.streak}: <b>${stats.streakNow()}</b> · ${stats.toNext()} ${L.lbNext}</div>` + (me ? '' : `<p class="lbs">${L.lbSignIn}</p>`);
   box.innerHTML = `<h2>${L.lbTitle}</h2>${mine}<p>${L.lbLoad}</p>`;
