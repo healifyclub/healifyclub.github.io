@@ -48,8 +48,32 @@
     document.body.appendChild(btn);
   }
 
+  function lockEnglish() {
+    var d = document.documentElement;
+    d.lang = "en";
+    d.dir = "ltr";
+    try { localStorage.setItem("rg-lang", "en"); } catch (e) {}
+    var heBtn = document.getElementById("lang-he");
+    if (heBtn) heBtn.hidden = true;
+    var langSel = document.getElementById("lang-sel");
+    if (langSel) {
+      langSel.value = "en";
+      var wrap = langSel.closest(".langsel");
+      if (wrap) wrap.hidden = true;
+    }
+    var langBtn = document.getElementById("langBtn");
+    if (langBtn) langBtn.hidden = true;
+    document.querySelectorAll(".rgtb-lang").forEach(function (el) { el.hidden = true; });
+    document.querySelectorAll("[data-rg-account]").forEach(function (el) { el.hidden = true; });
+    document.querySelectorAll(".rgtb-menu button[lang='he']").forEach(function (el) { el.hidden = true; el.textContent = ""; });
+  }
+
   function boot() {
+    lockEnglish();
     addUpgrade();
+    setTimeout(lockEnglish, 0);
+    setTimeout(lockEnglish, 250);
+    addEventListener("load", lockEnglish);
     try {
       if (window.HealifyMetrics) {
         addEventListener("appinstalled", function () {
