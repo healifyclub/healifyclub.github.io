@@ -1,4 +1,4 @@
-/* Healify (היליפיי) v1 · all data stays in localStorage on this device. Content lives in content.js. */
+/* HealMe (הילמי) v1 · all data stays in localStorage on this device. Content lives in content.js. */
 (function () {
   "use strict";
   var C = window.HEALIFY_CONTENT || {};
@@ -17,18 +17,18 @@
 
   var T = {
     he: {
-      doc: "Healify", back: "← חזרה לאתר",
-      eyebrow: "", title: "היליפיי", tagline: "אפליקציה להבנה כוללת של מצבך והצעת פתרונות בהתאם, אל עבר בריאות מלאה, כושר ושגשוג.",
+      doc: "HealMe", back: "← חזרה לאתר",
+      eyebrow: "", title: "הילמי", tagline: "אפליקציה להבנה כוללת של מצבך והצעת פתרונות בהתאם, אל עבר בריאות מלאה, כושר ושגשוג.",
       sub: "מתחילים בתיאור המצב הנוכחי, ממשיכים לאבחנה מלאה ולהמלצות, ומסיימים בסיכום.",
       start: "בוא נתחיל", resume: "המשך מאיפה שעצרת",
       meta: "הכול נשמר אוטומטית ורק במכשיר שלך",
       install: "📲 התקנה למסך הבית",
       ios: "באייפון או באייפד: לוחצים על כפתור השיתוף <b>(□↑)</b> בתחתית Safari, ואז בוחרים <b>„הוסף למסך הבית”</b>.",
       other: "בתפריט הדפדפן (⋮) בוחרים <b>„התקנת אפליקציה”</b> או <b>„הוספה למסך הבית”</b>.",
-      disc: "<b>חשוב:</b> היליפיי אינה ייעוץ רפואי. היא אינה מחליפה רופא, אבחון או טיפול רפואי. לפני כל שינוי בטיפול יש להתייעץ עם רופא.<span class=em><b>במצב חירום או סכנה:</b> מד״א <a href=\"tel:101\">101</a> · ער״ן, עזרה ראשונה נפשית <a href=\"tel:1201\">1201</a></span>",
+      disc: "<b>חשוב:</b> הילמי אינה ייעוץ רפואי. היא אינה מחליפה רופא, אבחון או טיפול רפואי. לפני כל שינוי בטיפול יש להתייעץ עם רופא.<span class=em><b>במצב חירום או סכנה:</b> מד״א <a href=\"tel:101\">101</a> · ער״ן, עזרה ראשונה נפשית <a href=\"tel:1201\">1201</a></span>",
       steps: ["א · המצב הנוכחי", "ב · אבחנה מלאה", "ג · המלצות", "ד · סיכום"],
       stepnum: function (i) { return "שלב " + i + " מתוך 4"; },
-      prev: "→ הקודם", next: "הבא ←", toSum: "לסיכום ←", edit: "→ חזרה לעריכה", home: "→ למסך הפתיחה", homeBack: "→ חזרה", homeBackLabel: "חזרה למסך הראשי של היליפיי",
+      prev: "→ הקודם", next: "הבא ←", toSum: "לסיכום ←", edit: "→ חזרה לעריכה", home: "→ למסך הפתיחה", homeBack: "→ חזרה", homeBackLabel: "חזרה למסך הראשי של הילמי",
       saved: "✓ נשמר במכשיר", saving: "שומר…",
       aTitle: "א · המצב הנוכחי",
       aLead: "כתוב בפירוט, במילים שלך. כל השדות אופציונליים, ואפשר לחזור ולהשלים בכל זמן.",
@@ -63,7 +63,7 @@
       sumScores: "מדדי סבל", sumCases: "סוג המקרה", sumDesc: "התיאור שלך", sumData: "הנתונים שלך",
       noCases: "לא נבחר", empty: "לא מולא",
       expTxt: "⬇ הורדה כקובץ טקסט", expJson: "⬇ הורדה כ-JSON", clear: "🗑 מחיקת הנתונים שלי",
-      confirm: "למחוק את כל מה שמילאת בהיליפיי מהמכשיר הזה? אי אפשר לבטל את זה.",
+      confirm: "למחוק את כל מה שמילאת בהילמי מהמכשיר הזה? אי אפשר לבטל את זה.",
       cleared: "הנתונים נמחקו", downloaded: "הקובץ ירד",
       privacy: "הנתונים נשמרים רק בדפדפן במכשיר הזה ולא נשלחים לשום מקום. מומלץ להוריד עותק מדי פעם.",
       recsTitle: "המלצות", recsLead: "לפי המצב שבחרת בשלב א.",
@@ -71,22 +71,22 @@
       recsNoMatch: "עוד אין המלצות למצב שבחרת. אפשר לבחור מצב נוסף בשלב א.",
       sumRecs: "ההמלצות שהוצגו לך (שלב ג)", sumRecsNone: "לא הוצגו המלצות",
       recsDisc: "אין לראות במידע המוצג כאן ייעוץ רפואי. מומלץ להיוועץ ברופא פונקציונלי לפני תחילת תהליך משנה חיים. כל הטיפולים המומלצים כאן ניתנים במכונים וקליניקות עם השגחה רפואית.",
-      foot: "היליפיי · Healify · גרסה 1",
-      fileTitle: "היליפיי · הסיכום שלי", fileDate: "תאריך"
+      foot: "הילמי · HealMe · גרסה 1",
+      fileTitle: "הילמי · הסיכום שלי", fileDate: "תאריך"
     },
     en: {
-      doc: "Healify", back: "← Back to site",
-      eyebrow: "", title: "Healify", tagline: "An app for a complete understanding of your condition and matching solutions, toward full health, fitness and flourishing.",
+      doc: "HealMe", back: "← Back to site",
+      eyebrow: "", title: "HealMe", tagline: "An app for a complete understanding of your condition and matching solutions, toward full health, fitness and flourishing.",
       sub: "Start with your current situation, continue to a full diagnosis and recommendations, and finish with a summary.",
       start: "Let's begin", resume: "Continue where you left off",
       meta: "Everything saves automatically, only on your device",
       install: "📲 Add to home screen",
       ios: "On iPhone or iPad: tap the Share button <b>(□↑)</b> at the bottom of Safari, then choose <b>“Add to Home Screen”</b>.",
       other: "Open your browser menu (⋮) and choose <b>“Install app”</b> or <b>“Add to Home screen”</b>.",
-      disc: "<b>Important:</b> Healify is not medical advice. It does not replace a doctor, diagnosis, or medical treatment. Consult a doctor before any change in treatment.<span class=em><b>In an emergency or danger:</b> Israel: MDA <a href=\"tel:101\">101</a> · ERAN emotional first aid <a href=\"tel:1201\">1201</a> · elsewhere, your local emergency number</span>",
+      disc: "<b>Important:</b> HealMe is not medical advice. It does not replace a doctor, diagnosis, or medical treatment. Consult a doctor before any change in treatment.<span class=em><b>In an emergency or danger:</b> Israel: MDA <a href=\"tel:101\">101</a> · ERAN emotional first aid <a href=\"tel:1201\">1201</a> · elsewhere, your local emergency number</span>",
       steps: ["A · Current situation", "B · Full diagnosis", "C · Recommendations", "D · Summary"],
       stepnum: function (i) { return "Step " + i + " of 4"; },
-      prev: "← Back", next: "Next →", toSum: "To summary →", edit: "← Back to editing", home: "← Home", homeBack: "← Back", homeBackLabel: "Back to the Healify main screen",
+      prev: "← Back", next: "Next →", toSum: "To summary →", edit: "← Back to editing", home: "← Home", homeBack: "← Back", homeBackLabel: "Back to the HealMe main screen",
       saved: "✓ Saved on this device", saving: "Saving…",
       aTitle: "A · Current situation",
       aLead: "Write in detail, in your own words. Every field is optional, and you can come back to it any time.",
@@ -121,7 +121,7 @@
       sumScores: "Suffering scales", sumCases: "Type of case", sumDesc: "Your description", sumData: "Your data",
       noCases: "None chosen", empty: "Not filled in",
       expTxt: "⬇ Download as text", expJson: "⬇ Download as JSON", clear: "🗑 Clear my data",
-      confirm: "Delete everything you filled in Healify from this device? This can't be undone.",
+      confirm: "Delete everything you filled in HealMe from this device? This can't be undone.",
       cleared: "Your data was cleared", downloaded: "File downloaded",
       privacy: "Your data is stored only in this browser on this device and is never sent anywhere. It's a good idea to download a copy now and then.",
       recsTitle: "Recommendations", recsLead: "Based on the situation you chose in step A.",
@@ -129,8 +129,8 @@
       recsNoMatch: "There are no recommendations for the situation you chose yet. You can choose another situation in step A.",
       sumRecs: "Recommendations shown to you (step C)", sumRecsNone: "No recommendations were shown",
       recsDisc: "The information shown here is not medical advice. It's recommended to consult a functional medicine doctor before starting a life-changing process. All the treatments recommended here are provided at institutes and clinics with medical supervision.",
-      foot: "Healify · היליפיי · version 1",
-      fileTitle: "Healify · My summary", fileDate: "Date"
+      foot: "HealMe · הילמי · version 1",
+      fileTitle: "HealMe · My summary", fileDate: "Date"
     }
   };
   function t() { return T[lang]; }
@@ -375,7 +375,7 @@
 
   /* ----- navigation ----- */
   /* in-app history: the welcome screen is the base entry, the whole flow (stages A-D + summary) is ONE entry above it,
-     so the browser / phone back button and the Android back gesture return to Healify's main screen instead of leaving */
+     so the browser / phone back button and the Android back gesture return to HealMe's main screen instead of leaving */
   var HIST = !!(window.history && history.pushState);
   function syncHistory(v) {
     if (!HIST) return;

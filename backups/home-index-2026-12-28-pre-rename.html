@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<script>addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__rgBip=e;});</script>
+<script>/* display size (rg-zoom, set from the top bar) before first paint */(function(){try{var z=+localStorage.getItem("rg-zoom");if([75,90,110,125,150].indexOf(z)>-1)document.documentElement.style.zoom=z/100;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="רון גרשינסקי. טכנולוג, תלמיד של וולנס אינטגרלי.">
+<title>היליפיי בע"מ</title>
+<script>/* directory URL and index.html are the same page; keep one address so the installed app opens on start_url */if(/\/$/.test(location.pathname))location.replace(location.pathname+"index.html"+location.search+location.hash);</script>
+<script>/* theme + background before first paint: dark (default, original look) / light; night bg 0 = original (default), 1-10 = the Updatify backgrounds */(function(){var d=document.documentElement,t="dark",b="0",lb="0";try{t=localStorage.getItem("rg-home-theme")==="light"?"light":"dark";var v=localStorage.getItem("rg-home-bg");if(/^(0|2|3|5|6|8|9|10)$/.test(v||""))b=v;var w=localStorage.getItem("rg-home-bg-light");if(/^(0|6|9)$/.test(w||""))lb=w;}catch(e){}d.setAttribute("data-theme",t);d.setAttribute("data-bg",b);d.setAttribute("data-lbg",lb);var C={"0":"#0f172a","1":"#07090f","2":"#e9506a","3":"#1a0c26","4":"#0b4d43","5":"#0a0610","6":"#3a1a0a","7":"#355e3b","8":"#6d1a7e","9":"#1a1416","10":"#14110a"};window.RG_BG_TC=C;var LC={"0":"#f3efe6","1":"#e3eeff","2":"#fbf3e2","3":"#ece6ff","4":"#ffe9dc","5":"#f6f4fb","6":"#fff1d8","7":"#e5f4ff","8":"#feebf1","9":"#fdf2dd","10":"#e7eef8"};window.RG_LBG_TC=LC;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="light"?LC[lb]:C[b]);try{if(localStorage.getItem("rg-lang")==="en"){d.lang="en";d.dir="ltr";}}catch(e){}})();</script>
+<script>/* site owner (Ron) signed in on this device: hide the brand block (icon, name, bio) and waitlist / contact / about / recommended game before first paint; the install button stays visible; re-checked after the session check below */(function(){try{var u=JSON.parse(localStorage.getItem("rg-account-user")||"null");if(u&&(u.id||u.$id)==="6adefcf6c9d7f919e779")document.documentElement.classList.add("rg-owner");}catch(e){}})();</script>
+<link rel="manifest" href="manifest.json?v=39">
+<script src="shared/rg-install.js?v=2"></script>
+<link rel="icon" href="favicon-32.png?v=33" type="image/png" sizes="32x32">
+<link rel="icon" href="favicon.ico?v=33" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=33">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="היליפיי">
+<link rel="preload" href="shared/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="shared/fonts/heebo.css">
+<link rel="stylesheet" href="shared/rg-site.css">
+<style>
+  :root {
+    --bg: #0f172a;
+    --bg-end: #1e293b;
+    --surface: #1e293b;
+    --surface-2: #334155;
+    --fg: #f8fafc;
+    --muted: #cbd5e1;
+    --faint: #64748b;
+    --line: #334155;
+    --field: #475569;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --ink: #ffffff;
+    --violet: #8b5cf6;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-font-smoothing: antialiased; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--fg);
+    font-family: var(--sans);
+    background: linear-gradient(180deg, var(--bg) 0%, var(--bg-end) 100%) fixed;
+  }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:disabled { cursor: default; opacity: 0.6; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap {
+    width: 100%;
+    max-width: 28rem;
+    margin: 0 auto;
+    padding: 1rem 1rem 4rem;
+    text-align: center;
+  }
+  .langsel { position: relative; display: inline-flex; align-items: center; }
+  .langsel select {
+    -webkit-appearance: none; appearance: none;
+    min-height: 2.75rem; border: 1px solid rgba(245, 197, 66, 0.6); border-radius: 999px;
+    padding-block: 0; padding-inline: 2.1rem 2rem;
+    background: #0b2a6b; color: #f5c542; font: inherit; font-size: 0.875rem; font-weight: 700; cursor: pointer;
+    box-shadow: 0 2px 8px rgba(6, 17, 43, 0.25);
+  }
+  .langsel select:hover { border-color: #f5c542; }
+  .langsel select option { background: #0b2a6b; color: #fff; }
+  .langsel .globe, .langsel .chev { position: absolute; pointer-events: none; color: #f5c542; display: inline-flex; }
+  .langsel .globe { inset-inline-start: 0.75rem; }
+  .langsel .chev { inset-inline-end: 0.75rem; }
+  .langsel svg { width: 0.95rem; height: 0.95rem; }
+  .themebtn { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 2.75rem; padding: 0 0.85rem; border: 0; border-radius: 999px; background: var(--surface-2); color: var(--fg); font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
+  .themebtn svg { width: 1.05rem; height: 1.05rem; flex: none; }
+  @media (max-width: 400px) { .themebtn .tl { display: none; } .themebtn { padding: 0 0.8rem; } }
+  /* ---- light mode: bright blue/gold (no green), like Updatify's light mode ---- */
+  html[data-theme="light"] {
+    --bg: #f6f2ea; --bg-end: #ebe5d8; --surface: #fffdf8; --surface-2: #f1eadb; --fg: #0b1f4d; --muted: #3f5079; --faint: #66779b;
+    --line: rgba(11, 42, 107, 0.14); --field: #b7c2da; --accent: #1a47a0; --accent-hover: #0b2a6b; --ink: #ffffff; --violet: #c9a227;
+    color-scheme: light;
+  }
+  html[data-theme="light"] .app, html[data-theme="light"] .box, html[data-theme="light"] .card, html[data-theme="light"] .topic, html[data-theme="light"] .panel { box-shadow: 0 1px 2px rgba(11, 31, 77, 0.05), 0 8px 22px rgba(11, 42, 107, 0.07); }
+  html[data-theme="light"] .app:hover { border-color: #c9a227; background: #fff8e6; }
+  html[data-theme="light"] .app img { box-shadow: 0 2px 8px rgba(11, 31, 77, 0.18); }
+  html[data-theme="light"] .themebtn, html[data-theme="light"] .iconbtn { background: #fffdf8; border: 1px solid rgba(11, 42, 107, 0.16); }
+  .mark {
+    display: block;
+    width: 7.5rem;
+    height: 7.5rem;
+    margin: 2.5rem auto 0;
+    border-radius: 22%;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  }
+  html[data-theme="light"] .mark { box-shadow: 0 4px 16px rgba(11, 31, 77, 0.2); }
+  h1 { margin: 1rem 0 0; font-size: 1.875rem; font-weight: 700; text-wrap: balance; }
+  .bio { margin: 0.25rem 0 0; color: var(--muted); font-size: 1rem; line-height: 1.5; text-wrap: pretty; }
+  ul { list-style: none; margin: 1.5rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+  .card, .topic {
+    display: block;
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: var(--surface);
+    color: var(--fg);
+    text-decoration: none;
+    font-size: 1rem;
+    font-weight: 500;
+    padding: 1rem 1.25rem;
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+  .card:hover, .topic:hover { background: var(--surface-2); transform: translateY(-2px); }
+  .price { display: block; margin-top: 0.25rem; color: var(--accent); font-size: 0.875rem; }
+  .panel {
+    margin-top: 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: var(--surface);
+    padding: 0.75rem 1rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    text-align: start;
+  }
+  .panel a { color: var(--accent); }
+  .box {
+    margin-top: 2rem;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: var(--surface);
+    padding: 1.25rem;
+  }
+  .box + .box { margin-top: 1rem; }
+  html.rg-owner .owner-hide { display: none !important; }
+  html.rg-owner .apps { margin-top: 0.25rem; } /* owner: brand block hidden, the apps start right under the top bar */
+  /* Install stays on screen for visitors, signed-in users, and the owner. Only the standalone display mode sets [hidden]. */
+  #install-wrap.rg-install-wrap:not([hidden]) { display: block !important; }
+  h2 { margin: 0; font-size: 1rem; font-weight: 500; }
+  .desc { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.875rem; line-height: 1.5; }
+  label.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  input {
+    width: 100%;
+    margin-top: 0.75rem;
+    border: 1px solid var(--field);
+    border-radius: 0.5rem;
+    background: var(--bg);
+    color: var(--fg);
+    font: inherit;
+    font-size: 1rem;
+    padding: 0.75rem 1rem;
+  }
+  input::placeholder { color: var(--faint); }
+  .go, .mail {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 3rem;
+    margin-top: 0.75rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: var(--accent);
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .go:hover, .mail:hover { background: var(--accent-hover); }
+  .note, .err { margin: 0.75rem 0 0; font-size: 0.875rem; line-height: 1.6; }
+  .note { color: var(--muted); }
+  .err { color: var(--accent); }
+  footer { margin-top: 2rem; color: var(--faint); font-size: 0.875rem; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+  .game-frame { display:block; width:100%; height:26rem; margin-top:0.75rem; border:1px solid var(--line); border-radius:0.75rem; background:var(--bg); }
+  .apps { margin-top: 1.5rem; text-align: start; }
+  .apps h2 { text-align: center; font-size: 1.125rem; font-weight: 600; }
+  .app-grid { list-style: none; margin: 0.75rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+  .app {
+    display: flex; flex-direction: column; align-items: center; gap: 0.375rem;
+    height: 100%; padding: 0.75rem 0.35rem; text-align: center;
+    border: 1px solid var(--line); border-radius: 0.75rem; background: var(--surface);
+    color: var(--fg); text-decoration: none;
+    transition: background 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+  }
+  .app:hover { background: var(--surface-2); border-color: var(--accent); transform: translateY(-2px); }
+  .app img { width: 3rem; height: 3rem; border-radius: 0.875rem; box-shadow: 0 2px 8px rgba(0,0,0,0.35); }
+  .app-name { font-size: 0.875rem; font-weight: 600; line-height: 1.3; }
+  .app-sep { display: none; }
+  #app-grid .app { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  .hidden-apps { margin-top: 1rem; text-align: center; }
+  .hidden-toggle { background: none; border: 0; color: var(--muted); font: inherit; font-size: 0.8125rem; text-decoration: none; cursor: pointer; padding: 0.4rem; }
+  .hidden-list[hidden] { display: none !important; }
+  .hidden-list { list-style: none; margin: 0.5rem auto 0; padding: 0; max-width: 360px; display: grid; gap: 0.4rem; }
+  .hidden-list li { display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0.6rem; border: 1px solid var(--line); border-radius: 0.75rem; background: var(--surface); }
+  .hidden-list img { border-radius: 0.5rem; }
+  .hid-name { flex: 1; text-align: start; font-size: 0.875rem; }
+  .hid-restore { border: 1.5px solid #d4af37; background: #0b2a6b; color: #f5d27a; border-radius: 999px; padding: 0.3rem 0.75rem; font: inherit; font-size: 0.8125rem; cursor: pointer; }
+  /* reorder mode (להזיז): tiles wiggle; drag to a new spot; סיום leaves the mode */
+  html.dnd-on #app-grid li[data-href] .app { animation: tile-wiggle 0.32s ease-in-out infinite; }
+  html.dnd-on #app-grid li:nth-child(even) .app { animation-delay: 0.12s; }
+  html.dnd-on .app:hover { transform: none; }
+  @keyframes tile-wiggle { 0%, 100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.4deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    html.dnd-on #app-grid li[data-href] .app { animation: none; }
+  }
+  /* Only a touch that starts on a tile is a drag. The rest of the page keeps native scrolling. */
+  html.dnd-on #app-grid li[data-href], html.dnd-on #app-grid li[data-href] .app { touch-action: none; }
+  .dnd-done { position: fixed; z-index: 80; left: 50%; bottom: calc(0.9rem + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    min-height: 2.75rem; padding: 0 1.4rem; border-radius: 999px; cursor: pointer; touch-action: manipulation; font: 700 1rem/1 "Heebo", system-ui, sans-serif;
+    color: #fff6dc; background: linear-gradient(180deg, #1d4fb8, #143a8c); border: 1px solid #e3bd5b; box-shadow: 0 6px 18px rgba(8, 22, 60, 0.35); }
+  .dnd-done[hidden] { display: none !important; }
+  .tile-menu { position: fixed; z-index: 10000; min-width: 13.5rem; max-width: calc(100vw - 16px); padding: 2.15rem 0.4rem 0.4rem; margin: 0;
+    direction: rtl; text-align: start; color: #fff6dc; background: linear-gradient(180deg, #163a86, #0b1a3f);
+    border: 1px solid #e3bd5b; border-radius: 14px; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45); }
+  .tile-menu[hidden] { display: none !important; }
+  .tile-menu button { display: block; width: 100%; margin: 0; padding: 0.7rem 0.85rem; border: 0; border-radius: 10px; background: transparent;
+    color: #f5d27a; font: 700 0.98rem/1.3 "Heebo", system-ui, sans-serif; text-align: start; cursor: pointer; touch-action: manipulation; }
+  .tile-menu button[hidden] { display: none !important; }
+  .tile-menu button:hover, .tile-menu button:focus-visible { background: rgba(227, 189, 91, 0.18); outline: none; }
+  .tile-menu-x { position: absolute !important; top: 6px; inset-inline-end: 6px; width: 2rem !important; height: 2rem; padding: 0 !important;
+    border-radius: 50% !important; border: 1px solid #e3bd5b !important; background: #0b2a6b !important; color: #f5d27a !important;
+    font-size: 1.15rem !important; line-height: 1 !important; text-align: center !important; }
+  html[data-theme="light"] .tile-menu { background: #fff8e6; color: #0b1f4d; border-color: #c9a227; }
+  html[data-theme="light"] .tile-menu button { color: #0b2a6b; }
+  html[data-theme="light"] .tile-menu button:hover, html[data-theme="light"] .tile-menu button:focus-visible { background: rgba(201, 162, 39, 0.2); }
+  html[data-theme="light"] .tile-menu-x { background: #0b2a6b !important; color: #f5d27a !important; }
+  .dnd-place { opacity: 1; border-radius: 14px; outline: 2px dashed #f5c542; outline-offset: 2px; background: rgba(245, 197, 66, 0.10); }
+  .dnd-place > * { opacity: 0.25; }
+  .dnd-ghost { position: fixed; left: 0; top: 0; z-index: 9999; list-style: none; pointer-events: none; margin: 0; border-radius: 14px;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45), 0 0 0 2px #f5c542; background: rgba(30, 58, 138, 0.92); opacity: 0.95; transition: none; }
+  .dnd-ghost .app { height: 100%; box-sizing: border-box; }
+  html.dnd-active, html.dnd-active * { cursor: grabbing !important; -webkit-user-select: none; user-select: none; }
+  html.dnd-active body { overscroll-behavior: none; }
+  html[data-theme="light"] .dnd-ghost { background: rgba(219, 234, 254, 0.95); }
+  .app-line { color: var(--muted); font-size: 0.71875rem; line-height: 1.4; text-wrap: pretty; }
+  .more-apps { margin-top: 0.75rem; border: 1px solid var(--line); border-radius: 0.75rem; background: var(--surface); }
+  .more-apps > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3rem; padding: 0 1rem; font-weight: 600; color: var(--fg); border-radius: 0.75rem; }
+  .more-apps > summary::-webkit-details-marker { display: none; }
+  .more-apps > summary .chev { display: inline-block; width: 0.55rem; height: 0.55rem; border-inline-end: 2px solid #f5c542; border-bottom: 2px solid #f5c542; transform: rotate(45deg); margin-top: -0.25rem; transition: transform 0.15s ease; }
+  .more-apps[open] > summary .chev { transform: rotate(-135deg); margin-top: 0.2rem; }
+  .more-metrics { margin: 0 0.5rem 0.5rem; border-top: 1px solid var(--line); }
+  .more-metrics > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 0.75rem; min-height: 3rem; padding: 0.4rem 0.5rem; border-radius: 0.5rem; color: var(--fg); font-size: 0.9375rem; }
+  .more-metrics > summary::-webkit-details-marker { display: none; }
+  .more-metrics > summary:hover, .more-metrics > summary:focus-visible { background: var(--surface-2); }
+  .more-metrics .mm-ico { width: 2.25rem; height: 2.25rem; display: inline-flex; align-items: center; justify-content: center; font-size: 1.4rem; flex: none; }
+  .more-metrics > summary .chev { margin-inline-start: auto; display: inline-block; width: 0.5rem; height: 0.5rem; border-inline-end: 2px solid #f5c542; border-bottom: 2px solid #f5c542; transform: rotate(45deg); transition: transform 0.15s ease; }
+  .more-metrics[open] > summary .chev { transform: rotate(-135deg); }
+  .more-metrics .mgrid { padding: 0.25rem 0 0.5rem; }
+  .metrics-box .mgrid { padding: 0.5rem; border-top: 1px solid var(--line); }
+  .priv-apps[hidden] { display: none; }
+  #metrics[hidden] { display: none !important; } /* hidden until the session check confirms the site owner */
+  .app-lock { display: inline-flex; vertical-align: 0.05em; margin-inline-start: 0.25rem; color: #f5c542; opacity: 0.85; }
+  html[data-theme="light"] .app-lock { color: #b8901c; }
+  .priv-apps h2 .lock { font-size: 0.95em; margin-inline-end: 0.3rem; }
+  .priv-apps .app { border-color: rgba(245, 197, 66, 0.38); }
+  .priv-apps .app:hover { border-color: #f5c542; }
+  html[data-theme="light"] .priv-apps .app { border-color: rgba(201, 162, 39, 0.5); }
+  /* ---- background picker (same 10 backgrounds as Updatify; 0 = original look) ---- */
+  :root{--bgi-1:radial-gradient(60% 45% at 15% 10%,rgba(0,214,170,.55),transparent 70%),radial-gradient(55% 40% at 85% 25%,rgba(126,87,255,.55),transparent 70%),radial-gradient(70% 50% at 50% 95%,rgba(0,170,120,.45),transparent 70%);--bgc-1:#07090f;--bgi-2:linear-gradient(165deg,#ff5f6d 0%,#c2185b 30%,#6a1b9a 62%,#2a0a2e 100%);--bgc-2:#2a0a2e;--bgi-3:radial-gradient(45% 35% at 10% 15%,#ff2e93 0,transparent 70%),radial-gradient(45% 35% at 90% 40%,#00e5ff 0,transparent 70%),radial-gradient(50% 40% at 30% 85%,#8a2be2 0,transparent 70%);--bgc-3:#120a1f;--bgi-4:radial-gradient(55% 40% at 80% 10%,rgba(170,255,120,.45),transparent 70%),radial-gradient(60% 50% at 10% 60%,rgba(0,200,190,.55),transparent 70%),linear-gradient(180deg,#0b4d43 0%,#063a33 50%,#03201c 100%);--bgc-4:#03201c;--bgi-5:radial-gradient(40% 30% at 70% 12%,rgba(255,120,200,.6),transparent 70%),radial-gradient(55% 40% at 20% 45%,rgba(140,60,255,.55),transparent 70%),radial-gradient(35% 25% at 80% 80%,rgba(255,190,90,.45),transparent 70%);--bgc-5:#050308;--bgi-6:radial-gradient(60% 40% at 50% 0%,rgba(255,140,40,.65),transparent 70%),radial-gradient(45% 35% at 0% 60%,rgba(220,40,40,.5),transparent 70%),radial-gradient(45% 35% at 100% 85%,rgba(255,200,60,.4),transparent 70%);--bgc-6:#140b08;--bgi-7:radial-gradient(60% 45% at 90% 5%,rgba(255,180,70,.5),transparent 70%),linear-gradient(170deg,#355e3b 0%,#1f3d2a 45%,#0c1a10 100%);--bgc-7:#0c1a10;--bgi-8:radial-gradient(circle at 50% 40%,transparent 0,rgba(27,8,32,.55) 75%),conic-gradient(from 210deg at 60% 35%,#7b1fa2,#d81b60,#ff7043,#8e24aa,#4a148c,#7b1fa2);--bgc-8:#1b0820;--bgi-9:radial-gradient(30% 22% at 12% 8%,rgba(255,80,80,.5),transparent 70%),radial-gradient(30% 22% at 88% 22%,rgba(255,200,0,.45),transparent 70%),radial-gradient(32% 24% at 15% 50%,rgba(0,220,130,.4),transparent 70%),radial-gradient(32% 24% at 85% 68%,rgba(0,170,255,.42),transparent 70%),radial-gradient(32% 24% at 30% 92%,rgba(190,80,255,.45),transparent 70%);--bgc-9:#121214;--bgi-10:radial-gradient(50% 35% at 85% 8%,rgba(212,175,55,.55),transparent 70%),radial-gradient(45% 35% at 5% 55%,rgba(184,92,56,.45),transparent 70%),radial-gradient(45% 35% at 80% 95%,rgba(0,150,140,.4),transparent 70%);--bgc-10:#0a0a0a;}
+  html[data-theme="dark"][data-bg="1"] body { background: var(--bgi-1), var(--bgc-1); background-attachment: fixed; }
+  html[data-theme="dark"][data-bg="2"] body { background: var(--bgi-2), var(--bgc-2); background-attachment: fixed; }
+  html[data-theme="dark"][data-bg="3"] body { background: var(--bgi-3), var(--bgc-3); background-attachment: fixed; }
+  html[data-theme="dark"][data-bg="4"] body { background: var(--bgi-4), var(--bgc-4); background-attachment: fixed; }
+  html[data-theme="dark"][data-bg="5"] body { background: var(--bgi-5), var(--bgc-5); background-attachment: fixed; }
+  html[data-theme="dark"][data-bg="6"] body { background: var(--bgi-6), var(--bgc-6); background-attachment: fixed; }
+  html[data-theme="dark"][data-bg="7"] body { background: var(--bgi-7), var(--bgc-7); background-attachment: fixed; }
+  html[data-theme="dark"][data-bg="8"] body { background: var(--bgi-8), var(--bgc-8); background-attachment: fixed; }
+  html[data-theme="dark"][data-bg="9"] body { background: var(--bgi-9), var(--bgc-9); background-attachment: fixed; }
+  html[data-theme="dark"][data-bg="10"] body { background: var(--bgi-10), var(--bgc-10); background-attachment: fixed; }
+  /* on a picked background: glass surfaces + soft shadow on page-level text, so everything stays readable */
+  html[data-theme="dark"]:not([data-bg="0"]) { --surface: rgba(12, 10, 24, 0.62); --surface-2: rgba(30, 26, 50, 0.72); --line: rgba(255, 255, 255, 0.16); --muted: #e6e1f0; --faint: #c9c2d9; }
+  html[data-theme="dark"]:not([data-bg="0"]) .app, html[data-theme="dark"]:not([data-bg="0"]) .box, html[data-theme="dark"]:not([data-bg="0"]) .panel, html[data-theme="dark"]:not([data-bg="0"]) .card, html[data-theme="dark"]:not([data-bg="0"]) .topic { -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); }
+  html[data-theme="dark"]:not([data-bg="0"]) h1, html[data-theme="dark"]:not([data-bg="0"]) .bio, html[data-theme="dark"]:not([data-bg="0"]) .apps > h2, html[data-theme="dark"]:not([data-bg="0"]) footer { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 0 14px rgba(0, 0, 0, 0.35); }
+  html[data-theme="dark"]:not([data-bg="0"]) .themebtn { background: rgba(12, 10, 24, 0.55); }
+  html[data-theme="dark"]:not([data-bg="0"]) .app-name { color: #fff; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+  .tools { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .iconbtn { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 999px; background: var(--surface-2); color: var(--fg); }
+  html[data-theme="dark"]:not([data-bg="0"]) .iconbtn { background: rgba(12, 10, 24, 0.55); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .iconbtn svg { width: 1.2rem; height: 1.2rem; }
+  .sheet-back { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
+  .sheet-back[hidden] { display: none; }
+  .sheet { width: 100%; max-width: 520px; background: rgba(20,14,30,.9); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); color: #fff; border: 1px solid rgba(255,255,255,.14); border-bottom: 0; border-radius: 20px 20px 0 0; padding: 14px 16px calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 40px rgba(0,0,0,.4); animation: up .25s ease-out; text-align: start; }
+  @keyframes up { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .sheet .grab { width: 42px; height: 5px; border-radius: 9px; background: rgba(255,255,255,.3); margin: 0 auto 10px; }
+  .sheet .hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .sheet h2 { margin: 0; font-size: 18px; font-weight: 800; }
+  .sheet .x { background: none; border: 0; color: #ddd; font-size: 26px; line-height: 1; padding: 2px 8px; }
+  .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (min-width: 440px) { .swatches { grid-template-columns: repeat(6, 1fr); } }
+  .sw { border: 0; background: none; padding: 0; color: #e9e4f3; font-size: 12px; font-weight: 600; text-align: center; }
+  .sw .pv { position: relative; display: block; aspect-ratio: 3/4; border-radius: 12px; border: 2px solid rgba(255,255,255,.18); overflow: hidden; }
+  .sw .num { position: absolute; top: 5px; inset-inline-start: 5px; min-width: 22px; height: 22px; border-radius: 11px; background: rgba(0,0,0,.55); color: #fff; font-size: 12.5px; font-weight: 800; line-height: 22px; padding: 0 5px; }
+  .sw[aria-pressed="true"] .pv { border-color: #fff; outline: 3px solid rgba(255,214,160,.75); outline-offset: 1px; }
+  .sw[aria-pressed="true"] .pv::after { content: "✓"; position: absolute; bottom: 5px; inset-inline-end: 6px; width: 22px; height: 22px; border-radius: 50%; background: #fff; color: #2a0a2e; font-size: 13px; font-weight: 800; line-height: 22px; }
+  .sw:focus-visible { outline: none; } .sw:focus-visible .pv { outline: 3px solid rgba(255,214,160,.8); outline-offset: 2px; }
+  .sw .nm { display: block; margin-top: 5px; line-height: 1.25; }
+  @media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+  /* ---- top bar: ONE row in every theme/language/width (no wrap, no overflow); labels shrink to icons on narrow screens ---- */
+  .topbar { display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 0.375rem; min-height: 2.5rem; }
+  .topbar .tools { display: flex; flex-wrap: nowrap; align-items: center; gap: 0.375rem; margin-inline-start: auto; min-width: 0; }
+  .topbar .tools > * { flex: none; }
+  .topbar .tools > [data-rg-account] { flex: 0 1 auto; min-width: 0; display: inline-flex; }
+  .topbar .langsel { flex: none; }
+  .topbar .langsel select { height: 2.5rem; min-height: 0; padding-block: 0; padding-inline: 1.95rem 1.7rem; font-size: 0.8125rem; line-height: 1; }
+  .topbar .langsel .globe { inset-inline-start: 0.7rem; }
+  .topbar .langsel .chev { inset-inline-end: 0.6rem; }
+  .topbar .themebtn, .topbar .iconbtn { height: 2.5rem; min-height: 0; border: 1px solid transparent; }
+  .topbar .iconbtn { width: 2.5rem; }
+  .topbar .themebtn { padding: 0 0.8rem; font-size: 0.8125rem; }
+  html[data-theme="light"] .topbar .themebtn, html[data-theme="light"] .topbar .iconbtn { border-color: rgba(11, 42, 107, 0.16); }
+  .topbar .rgacc-btn { height: 2.5rem; padding-block: 0; max-width: 100%; }
+  /* the landing column is only 28rem wide: in English use the short "Sign in" label so it never gets cut */
+  html[lang="en"] .topbar .rgacc-btn .rgacc-full { display: none; }
+  html[lang="en"] .topbar .rgacc-btn .rgacc-short { display: inline; }
+  @media (max-width: 559px) {
+    .topbar .themebtn { width: 2.5rem; padding: 0; justify-content: center; }
+    .topbar .themebtn .tl { display: none; }
+  }
+  @media (max-width: 420px) {
+    .topbar .rgacc-btn { max-width: 7.25rem; padding-inline: 0.7rem; }
+  }
+  @media (max-width: 350px) {
+    .topbar .langsel .globe { display: none; }
+    .topbar .langsel select { padding-inline: 0.8rem 1.6rem; }
+  }
+  /* About link under the bio: small and tidy */
+  .about-row { margin: 0.6rem 0 0; }
+  .about-link { display: inline-flex; align-items: center; min-height: 2rem; padding: 0.2rem 0.95rem; border-radius: 999px; font-size: 0.875rem; font-weight: 700; text-decoration: none; color: #f5c542; background: rgba(11, 42, 107, 0.85); border: 1px solid rgba(245, 197, 66, 0.5); }
+  .about-link:hover { border-color: #f5c542; }
+  html[data-theme="light"] .about-link { color: #0b2a6b; background: #fff8e6; border-color: rgba(201, 162, 39, 0.6); }
+  /* ---- light-mode backgrounds (picker in light mode; 0 = original cream) — soft blue/gold/cream/sky/lavender/peach, no green ---- */
+  :root {--lbgi-1: linear-gradient(180deg,#eef5ff 0%,#d6e6ff 55%,#c2d8fb 100%); --lbgc-1: #c2d8fb; --lbgi-2: radial-gradient(70% 50% at 85% 0%,rgba(245,197,66,.42),transparent 70%),linear-gradient(180deg,#fffaee 0%,#f6ecd6 100%); --lbgc-2: #f6ecd6; --lbgi-3: linear-gradient(165deg,#f4f0ff 0%,#e6defd 55%,#d9cff7 100%); --lbgc-3: #d9cff7; --lbgi-4: linear-gradient(170deg,#fff4ec 0%,#ffe1cf 60%,#fdd2bc 100%); --lbgc-4: #fdd2bc; --lbgi-5: radial-gradient(60% 45% at 15% 10%,rgba(255,214,231,.85),transparent 70%),radial-gradient(55% 40% at 85% 35%,rgba(204,226,255,.9),transparent 70%),radial-gradient(50% 40% at 40% 90%,rgba(232,220,255,.85),transparent 70%),linear-gradient(180deg,#fbfaff 0%,#f1f0f8 100%); --lbgc-5: #f1f0f8; --lbgi-6: linear-gradient(180deg,#fff5d9 0%,#ffe3c6 45%,#f9d6e2 100%); --lbgc-6: #f9d6e2; --lbgi-7: linear-gradient(160deg,#eef8ff 0%,#d3ecfc 50%,#c1dbf7 100%); --lbgc-7: #c1dbf7; --lbgi-8: linear-gradient(170deg,#fff2f6 0%,#fbdfe9 55%,#f0d3e8 100%); --lbgc-8: #f0d3e8; --lbgi-9: radial-gradient(60% 45% at 80% 5%,rgba(255,200,90,.5),transparent 70%),radial-gradient(55% 40% at 10% 70%,rgba(176,198,255,.45),transparent 70%),linear-gradient(180deg,#fff9ec 0%,#f3ead8 100%); --lbgc-9: #f3ead8; --lbgi-10: radial-gradient(50% 32% at 20% 14%,#ffffff 0%,transparent 70%),radial-gradient(55% 34% at 82% 46%,rgba(255,255,255,.95) 0%,transparent 70%),radial-gradient(45% 30% at 30% 82%,rgba(255,255,255,.85) 0%,transparent 70%),linear-gradient(180deg,#e7eef8 0%,#d5dfee 100%); --lbgc-10: #d5dfee; }
+  html[data-theme="light"][data-lbg="1"] body { background: var(--lbgi-1), var(--lbgc-1); background-attachment: fixed; }
+  html[data-theme="light"][data-lbg="2"] body { background: var(--lbgi-2), var(--lbgc-2); background-attachment: fixed; }
+  html[data-theme="light"][data-lbg="3"] body { background: var(--lbgi-3), var(--lbgc-3); background-attachment: fixed; }
+  html[data-theme="light"][data-lbg="4"] body { background: var(--lbgi-4), var(--lbgc-4); background-attachment: fixed; }
+  html[data-theme="light"][data-lbg="5"] body { background: var(--lbgi-5), var(--lbgc-5); background-attachment: fixed; }
+  html[data-theme="light"][data-lbg="6"] body { background: var(--lbgi-6), var(--lbgc-6); background-attachment: fixed; }
+  html[data-theme="light"][data-lbg="7"] body { background: var(--lbgi-7), var(--lbgc-7); background-attachment: fixed; }
+  html[data-theme="light"][data-lbg="8"] body { background: var(--lbgi-8), var(--lbgc-8); background-attachment: fixed; }
+  html[data-theme="light"][data-lbg="9"] body { background: var(--lbgi-9), var(--lbgc-9); background-attachment: fixed; }
+  html[data-theme="light"][data-lbg="10"] body { background: var(--lbgi-10), var(--lbgc-10); background-attachment: fixed; }
+  /* on a picked light background: frosted white cards, navy text */
+  html[data-theme="light"]:not([data-lbg="0"]) { --surface: rgba(255, 255, 255, 0.8); --surface-2: rgba(255, 255, 255, 0.92); --line: rgba(11, 42, 107, 0.16); --muted: #34446b; --faint: #55658a; }
+  html[data-theme="light"]:not([data-lbg="0"]) .app, html[data-theme="light"]:not([data-lbg="0"]) .box, html[data-theme="light"]:not([data-lbg="0"]) .panel, html[data-theme="light"]:not([data-lbg="0"]) .card, html[data-theme="light"]:not([data-lbg="0"]) .topic, html[data-theme="light"]:not([data-lbg="0"]) article.story { -webkit-backdrop-filter: blur(14px) saturate(130%); backdrop-filter: blur(14px) saturate(130%); }
+  html[data-theme="light"]:not([data-lbg="0"]) .topbar .themebtn, html[data-theme="light"]:not([data-lbg="0"]) .topbar .iconbtn { background: rgba(255, 255, 255, 0.82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  html[data-theme="light"] footer { color: var(--muted); } /* footer readable (>= 4.5:1) on every light background */
+  /* the picker sheet itself goes light in light mode */
+  html[data-theme="light"] .sheet { background: rgba(255, 253, 248, 0.94); color: #0b1f4d; border-color: rgba(11, 42, 107, 0.14); box-shadow: 0 -10px 40px rgba(11, 31, 77, 0.18); }
+  html[data-theme="light"] .sheet .grab { background: rgba(11, 42, 107, 0.25); }
+  html[data-theme="light"] .sheet .x { color: #22396b; }
+  html[data-theme="light"] .sw { color: #22396b; }
+  html[data-theme="light"] .sw .pv { border-color: rgba(11, 42, 107, 0.18); }
+  html[data-theme="light"] .sw[aria-pressed="true"] .pv { border-color: #0b2a6b; outline-color: rgba(201, 162, 39, 0.85); }
+  html[data-theme="light"] .sw[aria-pressed="true"] .pv::after { background: #0b2a6b; color: #fff; }
+  html[data-theme="light"] .sw .num { background: rgba(11, 42, 107, 0.7); }
+  .metrics { margin-top: 1.5rem; text-align: center; }
+  .metrics h2 { margin: 0 0 .75rem; font-size: 1.05rem; color: #d4af37; }
+  .mgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)); gap: .6rem; }
+  .mcard { text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(30,41,59,.72); border: 1px solid rgba(212,175,55,.45); border-radius: 14px; padding: .75rem .5rem; min-width: 0; }
+  .mcard .mv { display: block; font-size: 1.35rem; font-weight: 700; color: #60a5fa; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .mcard .ml { display: block; margin-top: .25rem; font-size: .8rem; color: var(--muted); overflow-wrap: anywhere; }
+  html[data-theme="light"] .mcard { background: rgba(255,255,255,.82); border-color: rgba(176,137,24,.55); }
+  html[data-theme="light"] .mcard .mv { color: #1d4ed8; }
+  html[data-theme="light"] .mcard .ml { color: #1e293b; }
+  html[data-theme="light"] .metrics h2 { color: #8a6a10; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="topbar">
+    <label class="langsel"><span class="globe" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg></span><select id="lang-sel" aria-label="שפה / Language"><option value="he" lang="he">עברית</option><option value="en" lang="en">English</option></select><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></label>
+    <div class="tools">
+      <span data-rg-account></span>
+      <button type="button" class="themebtn" id="theme-btn"><span class="ti" aria-hidden="true"></span><span class="tl"></span></button>
+      <button type="button" class="iconbtn" id="bg-btn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.8-1.9 0-.5-.2-.9-.5-1.3-.3-.3-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/><circle cx="14.5" cy="7" r="1.2" fill="currentColor"/><circle cx="17.2" cy="10.6" r="1.2" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+  <div class="rg-install-wrap" id="install-wrap">
+    <button type="button" class="rg-install" id="install-btn">📲 התקנה למסך הבית</button>
+    <div class="rg-install-hint" id="install-hint" hidden></div>
+  </div>
+  <img class="mark owner-hide" id="mark" src="app-icon.svg?v=33" alt="היליפיי בע&quot;מ" width="120" height="120">
+  <h1 class="owner-hide"><span id="name">היליפיי בע"מ</span></h1>
+  <p class="bio owner-hide" id="bio"></p>
+  <section class="apps" aria-labelledby="apps-title">
+    <h2 id="apps-title" class="owner-hide"></h2>
+    <ul class="app-grid" id="app-grid"></ul>
+    <div class="hidden-apps" id="hidden-apps" hidden><button type="button" class="hidden-toggle" id="hidden-toggle"></button><ul class="hidden-list" id="hidden-list" hidden></ul></div>
+    <button type="button" id="dnd-done" class="dnd-done" hidden>סיום</button>
+    <div id="tile-menu" class="tile-menu" hidden dir="rtl" role="menu" aria-label="פעולות על האפליקציה">
+      <button type="button" class="tile-menu-x" id="tile-menu-x" aria-label="סגירה">×</button>
+      <button type="button" data-act="move">להזיז</button>
+      <button type="button" data-act="hide">להסתיר</button>
+      <button type="button" data-act="pin">להצמיד למעלה</button>
+      <button type="button" data-act="newtab">פתיחה בחלון חדש</button>
+      <button type="button" data-act="show" id="tile-menu-show" hidden>הצג מוסתרות</button>
+    </div>
+    <details class="more-apps metrics-box" id="metrics" hidden><summary><span aria-hidden="true">📊</span><span id="metrics-title"></span><span class="chev" aria-hidden="true"></span></summary><div class="mgrid" id="mgrid"></div></details>
+  </section>
+  <section class="apps priv-apps" id="priv-apps" aria-labelledby="priv-title" hidden>
+    <h2 id="priv-title"></h2>
+    <ul class="app-grid" id="priv-grid"></ul>
+  </section>
+  <ul id="list"></ul>
+  <section class="box owner-hide" aria-labelledby="wait-title">
+    <h2 id="wait-title"></h2>
+    <p class="desc" id="wait-desc"></p>
+    <form id="form" novalidate>
+      <label class="sr" id="email-label" for="email"></label>
+      <input id="email" name="email" type="text" inputmode="email" autocomplete="email" required>
+      <p class="err" id="invalid" hidden></p>
+      <button class="go" id="join" type="submit"></button>
+    </form>
+    <p class="note" id="thanks" hidden></p>
+  </section>
+  <section class="box owner-hide" aria-labelledby="contact-title">
+    <h2 id="contact-title"></h2>
+    <a class="mail" id="contact" href="mailto:detoxify.ai@proton.me"></a>
+  </section>
+  <section class="box about-box owner-hide">
+    <p class="about-row" style="margin:0"><a class="about-link" id="about-link" href="about/index.html"></a></p>
+  </section>
+  <section class="box owner-hide" aria-labelledby="game-title">
+    <h2 id="game-title"></h2>
+    <p class="desc" id="game-desc"></p>
+    <iframe class="game-frame" id="game-frame" src="relax/still-pond.html" title="Still Pond" loading="lazy"></iframe>
+    <a class="mail" id="game-open" href="relax/still-pond.html"></a>
+  </section>
+  
+  <footer id="foot"></footer>
+</main>
+<div class="sheet-back" id="bg-sheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="bg-title"><div class="grab"></div><div class="hd"><h2 id="bg-title"></h2><button type="button" class="x" id="bg-close">×</button></div><div class="swatches" id="swatches"></div></div></div>
+<script src="shared/rg-account.js?v=1"></script>
+<script src="twins.js?v=1"></script>
+<script src="home-dnd.js?v=36"></script>
+<script>
+var CONTACT = "detoxify.ai@proton.me";
+// Site owner (Ron) by Appwrite user ID: only this account sees "My private apps" on this page.
+var OWNER_IDS = ["6adefcf6c9d7f919e779"];
+var PRIV_CACHE = "rg-my-home-apps"; // owner's device only: last list, so the section also shows offline
+var privData = null, privLoading = false;
+// Paste a checkout link here (Lemon Squeezy or similar). Empty keeps the button honest.
+var CHECKOUT_URL = "";
+// Waitlist signups go to a private Appwrite table (database "ron", table "waitlist").
+// Its only permission is Create for Any: visitors can add a row, nobody can read rows except the owner in the Appwrite console.
+// After saving, a copy is emailed to CONTACT through FormSubmit (best effort). If Appwrite fails, FormSubmit alone is used.
+var WAITLIST = { endpoint: "https://fra.cloud.appwrite.io/v1", project: "6adef4a40004c12a1e9c", db: "ron", table: "waitlist", app: "landing" };
+
+// Topic buttons removed at Ron's request (2026-10-24); previous list is in git history.
+var topics = [];
+
+// "My apps" grid on the landing page. Each app lives in its own folder with its own icon.
+// Listify, Journalify, Rehabify, Calmify, Purchasify, and Clockify are the copies under my/ (one tile each, signed out or signed in).
+var apps = [
+  { href: "my/clock/",    icon: "my/clock/icon-192.png",        he: "קלוקיפיי",      en: "Clockify",   heLine: "שעונים מעוררים עם רשימות משימות", enLine: "Alarms with task lists" },
+  { href: "my/ideas/",    icon: "my/ideas/icon-192.png",        he: "ליסטיפיי",      en: "Listify",    heLine: "רשימות לפי קטגוריות", enLine: "Lists by category" },
+  { href: "my/journal/",  icon: "my/journal/icon-192.png?v=5",  he: "יומןלי",        en: "Journalify", heLine: "יומן אישי: פסקה ונושא, לפי יום או נושא", enLine: "A personal journal: a paragraph and a topic, by day or topic" },
+  { href: "my/rehabify/", icon: "my/rehabify/icon-192.png",     he: "ריהאביפיי",     en: "Rehabify",   heLine: "ספירת ימים נקיים וכלים לרגעי חשק", enLine: "Clean-day counter and tools for cravings" },
+  { href: "my/calmify/",  icon: "my/calmify/icon-192.png",      he: "רוגעלי",        en: "Calmify",    heLine: "צ'ק-אין רגשי, נשימה וקרקוע", enLine: "Mood check-ins, breathing and grounding" },
+  { href: "my/shopping/", icon: "my/shopping/icon-192.png?v=5", he: "קניותיפיי",     en: "Purchasify", heLine: "מתעדכנת בזמן אמת בנייד ובלפטופ", enLine: "Updates live on phone and laptop" },
+  { href: "smokify/index.html",   icon: "smokify/icon-192.png",   he: "סמוקיפיי",      en: "Smokify",   heLine: "יומן עדין לרגעים ואלטרנטיבות", enLine: "A gentle log of moments and alternatives" },
+  { href: "news/index.html",      icon: "news/icon-192.png",      he: "עדכוניפיי",     en: "Updatify",   heLine: "חדשות יומיות על אנשים וחברות שאני עוקב אחריהם", enLine: "Daily news on the people and companies I follow" },
+  { href: "relax/index.html",     icon: "relax/icon-192.png",     he: "רילקסיפיי",   en: "Relaxify", heLine: "משחקי רגיעה: שבעה משחקים שקטים, בלי ניקוד ובלי טיימר", enLine: "Relaxing games: seven quiet games, no scores, no timers" },
+  { href: "healify/index.html",   icon: "healify/icon-192.png",   he: "היליפיי",       en: "Healify",   heLine: "אפליקציה להבנה כוללת של מצבך והצעת פתרונות בהתאם, אל עבר בריאות מלאה, כושר ושגשוג.", enLine: "An app for a complete understanding of your condition and matching solutions, toward full health, fitness and flourishing." },
+  { href: "wealthify/index.html", icon: "wealthify/icon-192.png", he: "שפעלי",         en: "Wealthify", heLine: "שגשוג וחופש כלכלי",                    enLine: "Prosperity and financial freedom" },
+  { href: "sounds/index.html",    icon: "sounds/icon-192.png",    he: "סאונדיפיי",     en: "Soundify",  heLine: "צלילי טבע, כלים ומנטרות להרגעה ולשינה", enLine: "Nature sounds, instruments and mantras for calm and sleep" },
+  { href: "monthly/index.html",   icon: "monthly/icon-192.png?v=2",   he: "חודשיפיי",       en: "Monthly",   heLine: "חודשי מודעות ונושא חדש בכל חודש",     enLine: "Awareness months and a new topic every month" },
+  { href: "balancify/index.html", icon: "balancify/icon-192.png", he: "באלאנסיפיי",     en: "Balancify", heLine: "הרגעה, איזון וזרימה ברגעים קשים",      enLine: "Calm, balance and flow in hard moments" },
+  { href: "pumpify/index.html",   icon: "pumpify/icon-192.png",   he: "פַּאמְפִּיפַיי",  en: "Pumpify",   heLine: "מדיה מעוררת השראה",                    enLine: "Inspiring media" },
+  { href: "diagnosify/index.html", icon: "diagnosify/icon-192.png", he: "דיאגנוסיפיי",   en: "Diagnosify", heLine: "בדיקות סינון עצמיות חינמיות",          enLine: "Free self-screening checks" },
+  { href: "fly/index.html",       icon: "fly/icon-192.png",       he: "פלייפיי",       en: "Flyify",   heLine: "משחק תעופה בתלת מימד בעולמות מופלאים", enLine: "A 3D flying game through wondrous worlds" },
+  { href: "mystify/index.html",   icon: "mystify/icon-192.png",   he: "מיסטיפיי",      en: "Mystify",   heLine: "יריות בחלל בתלת מימד: שני מגדלים, כבידה נמוכה ונשקי לייזר וברק", enLine: "A 3D space arena shooter: two towers, low gravity, laser and lightning guns" },
+  { href: "mazify/index.html",    icon: "mazify/icon-192.png",    he: "מבוכפיי",       en: "Mazify",    heLine: "מבוך חדש בכל יום, ומשחק חופשי עם שיא אישי", enLine: "A new maze every day, plus free play with a personal best" },
+  { href: "game/index.html",      icon: "game/icon-192.png",      he: "לייטיפיי",      en: "Lightify",  heLine: "משחק תלת מימד של אור וחסד",          enLine: "A 3D game of light and kindness" },
+  { href: "calc/index.html",      icon: "calc/icon-192.png",      he: "חישובלי",       en: "Calcify",   heLine: "מחשבון פשוט: מקלידים תרגיל ומקבלים תשובה", enLine: "A simple calculator: type a sum, get the answer" },
+  { href: "boredify/index.html", icon: "boredify/icon-192.png?v=2", he: "בורדיפיי", en: "Boredify", heLine: "להפגת שעמום", enLine: "Beat boredom" },
+  { href: "positify/index.html", icon: "positify/icon-192.png", he: "פוסיטיפיי", en: "Positify", heLine: "אפליקציה להפקת לקח ומשמעות חיוביים מכל סיטואציה", enLine: "Turn every situation into a positive lesson and meaning" },
+  { href: "psychedelify/index.html", icon: "psychedelify/icon-192.png", he: "פסיכדליפיי", en: "Psychedelify", heLine: "לשימוש בריא ונכון בפסיכדליה", enLine: "For healthy, responsible psychedelic use" },
+  { href: "workify/index.html", icon: "workify/icon-192.png", he: "וורקיפיי", en: "Workify", heLine: "המלצות לשכירים, מג׳וניורים ועד בכירים", enLine: "Recommendations for employees, from juniors to seniors" },
+  { href: "activist/index.html", icon: "activist/icon-192.png?v=2", he: "אקטיביפיי", en: "Activify", heLine: "למצוא את דרכי הפעולה שמתאימות לך, למה שאכפת לך, לתשוקות ולחוזקות שלך, כדי להיות אקטיבי ולהשפיע ולשנות תחום בעולם", enLine: "Find the ways to act that fit you, what you care about, your passions and strengths, to be active and change a field in the world" },
+  { href: "depornify/index.html", icon: "depornify/icon-192.png?v=3", he: "Pornify", en: "Pornify", heLine: "גמילה מפורנו", enLine: "Quitting porn" },
+  { href: "young/index.html",     icon: "young/icon-192.png",     he: "יאנגיפיי",      en: "Youngify",  heLine: "המלצות לצעירים לחיים טובים, בריאים ומשגשגים (בטא)", enLine: "Tips for young people for a good, healthy, thriving life (beta)" }
+];
+
+// Site owner signed in: ONE merged grid (public + private apps from my/apps.js), these first, private ones marked with a lock.
+var OWNER_GROUPS = [["my/ideas/", "my/journal/", "fly/index.html"], ["balancify/index.html", "mystify/index.html"]]; // Ron 2026-10-31: row 1 Listify, Journalli, Playify; row 2 Balancify, Mystify; then the rest, previous group A (Purchasify, Updatify) first
+var OWNER_AFTER = ["my/shopping/", "news/index.html"];
+function ownerApps() {
+  var u = window.RGAccount ? RGAccount.user() : null;
+  if (!isOwner(u) || !privData || !privData.apps) return null;
+  var all = apps.slice();
+  privData.apps.forEach(function (app) {
+    if (!app || app.hidden || typeof app.href !== "string" || /^[a-z]+:|^\/|\.\./i.test(app.href)) return; // only paths inside my/; hidden: true = off the list
+    var href = "my/" + app.href, i, prev;
+    for (i = 0; i < all.length; i++) {
+      if (!all[i] || all[i].href !== href) continue;
+      // The home grid already lists this my/ app. Mark that one tile private instead of adding a second.
+      if (!all[i].priv) {
+        prev = all[i];
+        all[i] = { href: prev.href, icon: prev.icon, he: prev.he, en: prev.en, heLine: prev.heLine, enLine: prev.enLine, priv: true };
+      }
+      return;
+    }
+    all.push({ href: href, icon: "my/" + app.icon, he: app.he, en: app.en, heLine: app.heLine, enLine: app.enLine, priv: true });
+  });
+  var out = [], used = [];
+  function pick(hrefs) { var g = []; hrefs.forEach(function (h) { all.forEach(function (a) { if (a.href === h && !a.hidden && used.indexOf(a) === -1) { g.push(a); used.push(a); } }); }); return g; }
+  OWNER_GROUPS.forEach(function (hrefs) { var g = pick(hrefs); if (g.length) { if (out.length) out.push({ sep: true }); out = out.concat(g); } });
+  var rest = pick(OWNER_AFTER).concat(all.filter(function (a) { return used.indexOf(a) === -1 && !a.hidden; }));
+  return { top: out, rest: rest };
+}
+var LOCK_SVG = '<svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg>';
+// Every app is one tile (icon + name) in the main grid, 3 per row. Featured apps stay first; the rest follow in the same grid.
+// All app descriptions are kept in docs/app-descriptions.md (heLine/enLine stay in the data above).
+function publicApps() {
+  var top = [], used = [];
+  OWNER_GROUPS.forEach(function (hrefs) {
+    var g = [];
+    hrefs.forEach(function (h) { apps.forEach(function (a) { if (a.href === h && !a.hidden && used.indexOf(a) === -1) { g.push(a); used.push(a); } }); });
+    if (g.length) { if (top.length) top.push({ sep: true }); top = top.concat(g); }
+  });
+  return { top: top, rest: apps.filter(function (a) { return !a.hidden && used.indexOf(a) === -1; }) };
+}
+function appName(app, he) {
+  var name = document.createElement("span");
+  name.className = "app-name";
+  name.textContent = he ? app.he : app.en;
+  if (app.priv) {
+    var lock = document.createElement("span"); lock.className = "app-lock"; lock.innerHTML = LOCK_SVG;
+    lock.title = he ? "פרטי, רק אתה רואה" : "Private, only you see it";
+    name.appendChild(lock);
+  }
+  return name;
+}
+
+/* ---------- Hide apps (Ron 2026-11-01, menu 2026-11-03): long-press / right-click → להסתיר; restore from "הצג מוסתרות" ---------- */
+var HIDE_KEY = "rg-home-hidden";
+function userHidden() { try { var v = JSON.parse(localStorage.getItem(HIDE_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+function isUserHidden(href) { return !!href && userHidden().indexOf(href) !== -1; }
+function hiddenToggleText(he, open, n) {
+  var name = he ? (open ? "אפליקציות מוסתרות" : "הצג מוסתרות") : (open ? "Hidden apps" : "Show hidden");
+  return (open ? "▾ " : "▸ ") + name + " (" + n + ")";
+}
+function setUserHidden(href, on) {
+  if (!href) return;
+  var l = userHidden().filter(function (h) { return h !== href; });
+  if (on) l.push(href);
+  try { localStorage.setItem(HIDE_KEY, JSON.stringify(l)); } catch (e) {}
+  renderApps(lang === "he");
+}
+function renderHiddenApps(he, set) {
+  var wrap = document.getElementById("hidden-apps"); if (!wrap) return;
+  var all = (set.top || []).concat(set.rest || []).filter(function (a) { return a && !a.sep && !a.hidden; });
+  var hid = all.filter(function (a) { return isUserHidden(a.href); });
+  wrap.hidden = !hid.length;
+  var btn = document.getElementById("hidden-toggle"), list = document.getElementById("hidden-list");
+  var open = !list.hidden && hid.length > 0;
+  if (!hid.length) list.hidden = true;
+  btn.textContent = hiddenToggleText(he, open, hid.length);
+  btn.setAttribute("aria-expanded", open ? "true" : "false");
+  btn.setAttribute("aria-controls", "hidden-list");
+  list.innerHTML = "";
+  hid.forEach(function (app) {
+    var li = document.createElement("li");
+    var img = document.createElement("img"); img.src = app.icon; img.alt = ""; img.width = 28; img.height = 28;
+    var nm = document.createElement("span"); nm.className = "hid-name"; nm.textContent = he ? app.he : app.en;
+    var r = document.createElement("button"); r.type = "button"; r.className = "hid-restore"; r.textContent = he ? "החזרה למסך" : "Show again";
+    r.addEventListener("click", function () { setUserHidden(app.href, false); });
+    li.appendChild(img); li.appendChild(nm); li.appendChild(r); list.appendChild(li);
+  });
+}
+function revealHidden() {
+  var wrap = document.getElementById("hidden-apps"), list = document.getElementById("hidden-list"), btn = document.getElementById("hidden-toggle");
+  if (!wrap || wrap.hidden || !list) return;
+  list.hidden = false;
+  if (btn) {
+    btn.textContent = hiddenToggleText(document.documentElement.lang !== "en", true, list.children.length);
+    btn.setAttribute("aria-expanded", "true");
+  }
+  try { wrap.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { wrap.scrollIntoView(); }
+}
+document.getElementById("hidden-toggle").addEventListener("click", function () {
+  var l = document.getElementById("hidden-list");
+  l.hidden = !l.hidden;
+  this.textContent = hiddenToggleText(document.documentElement.lang !== "en", !l.hidden, l.children.length);
+  this.setAttribute("aria-expanded", l.hidden ? "false" : "true");
+}); // collapsed by default; tap "הצג מוסתרות" to open the restore list
+function renderApps(he) {
+  var grid = document.getElementById("app-grid");
+  grid.innerHTML = "";
+  var signed = !!(window.RGAccount && RGAccount.user() && RGAccount.user().id);
+  var set = ownerApps() || publicApps();
+  if (signed && window.RGHomeTwins && (privData || window.RGMY_APPS)) set = RGHomeTwins.hidePublicTwins(set, privData || window.RGMY_APPS);
+  if (window.RGHomeDnd) set = RGHomeDnd.apply(set); // saved order (להזיז / להצמיד למעלה), synced with the account when signed in
+  var dnd = !!(window.RGHomeDnd && RGHomeDnd.moving());
+  document.documentElement.classList.toggle("dnd-on", dnd);
+  var doneBtn = document.getElementById("dnd-done"); if (doneBtn) doneBtn.hidden = !dnd;
+  function appendTile(app) {
+    if (!app || app.hidden || (!app.sep && isUserHidden(app.href))) return;
+    if (app.sep) { var hr = document.createElement("li"); hr.className = "app-sep"; hr.setAttribute("role", "separator"); grid.appendChild(hr); return; }
+    var li = document.createElement("li");
+    li.setAttribute("data-href", app.href);
+    var a = document.createElement("a");
+    a.className = "app";
+    a.href = app.href;
+    var img = document.createElement("img");
+    img.src = app.icon; img.alt = ""; img.width = 52; img.height = 52; img.loading = "lazy"; img.draggable = false;
+    a.appendChild(img); a.appendChild(appName(app, he)); // icon + name only, no description
+    li.appendChild(a);
+    grid.appendChild(li);
+  }
+  set.top.forEach(appendTile);
+  (set.rest || []).forEach(function (app) {
+    if (app && app.sep) return; // separators only sit between the featured groups
+    appendTile(app);
+  });
+  renderHiddenApps(he, set);
+}
+
+/* Tile menu: long-press (~500ms) or right-click. A normal tap still opens the app. */
+var tileMenu = document.getElementById("tile-menu");
+var tilePress = null, tileBlockClick = false;
+function tileOf(node) {
+  var li = node && node.closest && node.closest("#app-grid li[data-href]");
+  return li || null;
+}
+function closeTileMenu() { if (tileMenu) tileMenu.hidden = true; }
+function openTileMenu(li, x, y) {
+  if (!tileMenu || !li) return;
+  var a = li.querySelector("a.app");
+  tileMenu.dataset.href = li.getAttribute("data-href") || "";
+  tileMenu.dataset.url = a ? a.href : "";
+  var show = document.getElementById("tile-menu-show");
+  if (show) {
+    var n = userHidden().length, he = document.documentElement.lang !== "en";
+    show.hidden = n < 1;
+    show.textContent = (he ? "הצג מוסתרות" : "Show hidden") + (n ? " (" + n + ")" : "");
+  }
+  tileMenu.hidden = false;
+  var r = li.getBoundingClientRect();
+  if (x == null) { x = r.left + r.width / 2; y = r.bottom; }
+  var mw = tileMenu.offsetWidth, mh = tileMenu.offsetHeight;
+  var left = Math.max(8, Math.min(x - mw / 2, window.innerWidth - mw - 8));
+  var top = Math.max(8, Math.min(y + 6, window.innerHeight - mh - 8));
+  tileMenu.style.left = left + "px";
+  tileMenu.style.top = top + "px";
+}
+function clearTilePress() { if (tilePress) { clearTimeout(tilePress.timer); tilePress = null; } }
+document.addEventListener("pointerdown", function (e) {
+  var inMenu = !!(tileMenu && tileMenu.contains(e.target));
+  // The long-press that opened the menu often never fires a click (touch). tileBlockClick
+  // would then swallow the NEXT tap — the one that chooses להזיז / להסתיר. A new gesture
+  // on the menu is that choice, so let its click through. The release of the long-press
+  // itself has no pointerdown on the menu, and stays swallowed.
+  if (inMenu) tileBlockClick = false;
+  if (!tileMenu.hidden && !inMenu) closeTileMenu();
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+  if (window.RGHomeDnd && RGHomeDnd.moving()) return;
+  var li = tileOf(e.target);
+  if (!li || (e.target.closest && e.target.closest("#tile-menu, #dnd-done"))) return;
+  tilePress = { li: li, id: e.pointerId, x: e.clientX, y: e.clientY, timer: setTimeout(function () {
+    var p = tilePress; tilePress = null;
+    if (!p) return;
+    tileBlockClick = true;
+    if (navigator.vibrate) try { navigator.vibrate(15); } catch (err) {}
+    openTileMenu(p.li, p.x, p.y);
+  }, 500) };
+}, true);
+document.addEventListener("pointermove", function (e) {
+  if (!tilePress || e.pointerId !== tilePress.id) return;
+  if (Math.abs(e.clientX - tilePress.x) + Math.abs(e.clientY - tilePress.y) > 12) clearTilePress();
+}, { passive: true });
+document.addEventListener("pointerup", function (e) { if (tilePress && e.pointerId === tilePress.id) clearTilePress(); });
+document.addEventListener("pointercancel", function (e) { if (tilePress && e.pointerId === tilePress.id) clearTilePress(); });
+document.addEventListener("contextmenu", function (e) {
+  var li = tileOf(e.target);
+  if (!li) return;
+  e.preventDefault();
+  clearTilePress();
+  tileBlockClick = true; // the click that follows a right-click / long-press must not activate a menu row
+  openTileMenu(li, e.clientX, e.clientY);
+});
+document.addEventListener("click", function (e) {
+  if (!tileBlockClick) return;
+  tileBlockClick = false; // same-gesture click: do not open the app and do not hit the menu row under the finger
+  e.preventDefault();
+  e.stopPropagation();
+}, true);
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeTileMenu(); if (window.RGHomeDnd && RGHomeDnd.moving()) RGHomeDnd.stopMove(); } });
+document.getElementById("tile-menu-x").addEventListener("click", function (e) { e.stopPropagation(); closeTileMenu(); });
+document.getElementById("dnd-done").addEventListener("click", function () { if (window.RGHomeDnd) RGHomeDnd.stopMove(); });
+tileMenu.addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest("button[data-act]");
+  if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  var href = tileMenu.getAttribute("data-href") || "", url = tileMenu.getAttribute("data-url") || "", act = b.getAttribute("data-act");
+  closeTileMenu();
+  if (act === "hide") setUserHidden(href, true);
+  else if (act === "show") revealHidden();
+  else if (act === "pin" && window.RGHomeDnd) RGHomeDnd.pin(href);
+  else if (act === "move" && window.RGHomeDnd) RGHomeDnd.startMove();
+  else if (act === "newtab" && url) window.open(url, "_blank", "noopener");
+});
+
+var copy = {
+  he: {
+    title: "היליפיי בע\"מ",
+    name: "היליפיי בע\"מ",
+    personName: "רון גרשינסקי",
+    mark: "רג",
+    bio: "אנו מפתחים אפליקציות במטרה לסייע בלשפר את הוולנס האינטגרלי של המשתמש, בין אם הוא מתמודד עם מצב קיצון, מחלות כרוניות פיזיות ונפשיות, התמכרויות ועוד.",
+    soon: "ההמלצות האלה עדיין נכתבות. אם זה רלוונטי, ההרשמה לרשימה תעזור לי לדעת מה לפרסם קודם.",
+    crisis: "אם יש מצוקה עכשיו, לא צריך לחכות למדריך. ער״ן זמינים כל השעה: חייגו 1201, או וואטסאפ 052-8451201.",
+    crisisLink: "eran.org.il",
+    waitlistTitle: "הרשמה מהירה לרשימת המתנה",
+    waitlistDesc: "למוצרים, שירותים, פלטפורמות, אפליקציות ומרכזים שאני עובד על להקים",
+    waitlistBtn: "הצטרף לרשימה",
+    emailPlaceholder: "האימייל שלך",
+    emailLabel: "אימייל",
+    thanks: "נרשמת. האימייל נשלח אליי, ואעדכן כשיהיה משהו חדש.",
+    invalid: "צריך כתובת אימייל תקינה.",
+    sendFail: "השליחה לא הצליחה. נסה שוב, או כתוב אליי ישירות.",
+    contactTitle: "יצירת קשר",
+    contactBtn: "שלח אליי מייל",
+    about: "אודות ←",
+    footer: "© כל הזכויות שמורות לחברת היליפיי בע\"מ 2026",
+    appsTitle: "האפליקציות שלנו",
+    games: "משחקים להרגעה ושלווה עמוקה",
+    buy: "הורדה ב־5 דולר",
+    payMissing: "התשלום עדיין לא מחובר. צריך לינק לדף תשלום.",
+    gameTitle: "משחק מומלץ",
+    gameDesc: "בריכה שקטה: געו במים, ראו אדוות וצלילים רכים, ודגי קוי ששטים לאט.",
+    gameOpen: "לפתוח במסך מלא",
+    install: "📲 התקנה למסך הבית",
+    installIos: "באייפון או באייפד: כפתור השיתוף (□↑) ב־Safari, ואז „הוסף למסך הבית”.",
+    installOther: "בתפריט הדפדפן (⋮) בוחרים „התקן את האפליקציה”.",
+    installDesktop: "סמל ההתקנה בשורת הכתובת, או תפריט הדפדפן ← „התקן את האפליקציה”.",
+    bgTitle: "בחירת רקע", close: "סגירה", langLabel: "שפה",
+    dark: "לילה", light: "בהיר", toLight: "מעבר למצב בהיר", toDark: "מעבר למצב לילה",
+    bgs: ["רקע מקורי", "זוהר צפוני", "שקיעה", "ניאון", "לגונה", "ערפילית", "גחלים", "יער בדמדומים", "פירות יער", "פריזמה", "זהב של חצות"],
+    lbgs: ["רקע מקורי", "שמי בוקר", "שמנת וזהב", "לבנדר", "אפרסק", "פנינה", "זריחה", "בריזה", "קוורץ ורוד", "שעת זהב", "עננים"]
+  },
+  en: {
+    title: "Healify Ltd.",
+    name: "Healify Ltd.",
+    personName: "Ron Gershinsky",
+    mark: "RG",
+    bio: "We develop apps that aim to help improve the user's integral wellness, whether they are facing an extreme situation, chronic physical and mental illness, addiction and more.",
+    soon: "These notes are still being written. If this is relevant, joining the list tells me what to publish first.",
+    crisis: "If there is distress right now, don't wait for a guide. In Israel, ERAN is there around the clock: call 1201, or WhatsApp 052-8451201. Elsewhere, contact local emergency services.",
+    crisisLink: "eran.org.il",
+    waitlistTitle: "Quick waitlist signup",
+    waitlistDesc: "For products, services, platforms, apps and centers I'm building",
+    waitlistBtn: "Join the list",
+    emailPlaceholder: "Your email",
+    emailLabel: "Email",
+    thanks: "You're on the list. The email was sent to me, and I'll write when there's something new.",
+    invalid: "Enter a valid email address.",
+    sendFail: "Sending failed. Try again, or email me directly.",
+    contactTitle: "Contact",
+    contactBtn: "Send email",
+    about: "About →",
+    footer: "© 2026 Healify Ltd. All rights reserved.",
+    appsTitle: "Our apps",
+    games: "Games for calm and deep quiet",
+    buy: "Download for $5",
+    payMissing: "Payment is not connected yet. A checkout link is required.",
+    gameTitle: "Recommended game",
+    gameDesc: "Still Pond: touch the water for ripples and soft chimes while koi drift by.",
+    gameOpen: "Open full screen",
+    install: "📲 Install to home screen",
+    installIos: "On iPhone or iPad: tap Share (□↑) in Safari, then “Add to Home Screen”.",
+    installOther: "Open the browser menu (⋮) and choose “Install app”.",
+    installDesktop: "Use the install icon in the address bar, or the browser menu → “Install app”.",
+    bgTitle: "Choose background", close: "Close", langLabel: "Language",
+    dark: "Night", light: "Light", toLight: "Switch to light mode", toDark: "Switch to night mode",
+    bgs: ["Original", "Aurora", "Sunset", "Neon mesh", "Lagoon", "Nebula", "Ember", "Forest dusk", "Berry swirl", "Prism", "Midnight gold"],
+    lbgs: ["Original", "Morning sky", "Cream & gold", "Lavender", "Peach", "Pearl", "Sunrise", "Sea breeze", "Rose quartz", "Golden hour", "Clouds"]
+  }
+};
+
+var lang = localStorage.getItem("rg-lang") === "en" ? "en" : "he";
+var openId = null;
+
+function isEmail(value) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+function text(id, value) {
+  document.getElementById(id).textContent = value;
+}
+
+function render() {
+  var t = copy[lang];
+  var he = lang === "he";
+  document.documentElement.lang = lang;
+  document.documentElement.dir = he ? "rtl" : "ltr";
+  document.title = t.title;
+  document.getElementById("lang-sel").value = lang;
+  document.getElementById("lang-sel").setAttribute("aria-label", t.langLabel);
+  applyTheme();
+  document.getElementById("mark").alt = t.name;
+  text("name", t.name);
+  text("bio", t.bio);
+  text("about-link", t.about);
+  text("wait-title", t.waitlistTitle);
+  text("wait-desc", t.waitlistDesc);
+  text("email-label", t.emailLabel);
+  text("join", t.waitlistBtn);
+  text("contact-title", t.contactTitle);
+  text("contact", t.contactBtn);
+  text("foot", t.footer);
+  text("apps-title", t.appsTitle);
+  renderApps(he);
+  renderPriv();
+  text("game-title", t.gameTitle);
+  text("game-desc", t.gameDesc);
+  text("game-open", t.gameOpen);
+  text("install-btn", t.install);
+  document.getElementById("bg-btn").setAttribute("aria-label", t.bgTitle); document.getElementById("bg-btn").title = t.bgTitle;
+  text("bg-title", t.bgTitle); document.getElementById("bg-close").setAttribute("aria-label", t.close);
+  renderSwatches();
+  updateInstall();
+  var email = document.getElementById("email");
+  email.placeholder = t.emailPlaceholder;
+  email.dir = he ? "rtl" : "ltr";
+  email.style.textAlign = he ? "right" : "left";
+  localStorage.setItem("rg-lang", lang);
+
+  var list = document.getElementById("list");
+  list.innerHTML = "";
+
+  topics.forEach(function (topic) {
+    var li = document.createElement("li");
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "topic";
+    if (topic.paid) {
+      var name = document.createElement("span");
+      name.textContent = he ? topic.he : topic.en;
+      var price = document.createElement("span");
+      price.className = "price";
+      price.textContent = t.buy;
+      button.appendChild(name);
+      button.appendChild(price);
+      button.addEventListener("click", function () {
+        if (!CHECKOUT_URL) {
+          showPay(t.payMissing);
+          return;
+        }
+        window.open(CHECKOUT_URL, "_blank", "noopener");
+      });
+    } else {
+      button.textContent = he ? topic.he : topic.en;
+      button.setAttribute("aria-expanded", openId === topic.id ? "true" : "false");
+      button.addEventListener("click", function () {
+        openId = openId === topic.id ? null : topic.id;
+        render();
+      });
+    }
+    li.appendChild(button);
+    if (!topic.paid && openId === topic.id) {
+      var panel = document.createElement("div");
+      panel.className = "panel";
+      var p = document.createElement("p");
+      p.textContent = t.soon;
+      panel.appendChild(p);
+      if (topic.crisis) {
+        var c = document.createElement("p");
+        c.style.marginTop = "0.75rem";
+        c.style.color = "var(--fg)";
+        c.appendChild(document.createTextNode(t.crisis + " "));
+        var a = document.createElement("a");
+        a.href = "https://www.eran.org.il/";
+        a.textContent = t.crisisLink;
+        c.appendChild(a);
+        panel.appendChild(c);
+      }
+      li.appendChild(panel);
+    }
+    list.appendChild(li);
+  });
+}
+
+function showPay(message) {
+  var old = document.getElementById("pay-note");
+  if (old) old.remove();
+  var note = document.createElement("p");
+  note.id = "pay-note";
+  note.className = "err";
+  note.textContent = message;
+  document.getElementById("list").appendChild(note);
+}
+
+document.getElementById("lang-sel").addEventListener("change", function (e) { lang = e.target.value === "en" ? "en" : "he"; render(); });
+
+function notifySignup(email, l) {
+  return fetch("https://formsubmit.co/ajax/" + encodeURIComponent(CONTACT), {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ email: email, lang: l, _subject: "Waitlist — Ron Gershinsky", _template: "table" })
+  }).then(function (r) { if (!r.ok) throw new Error("notify"); return r; });
+}
+// Resolves when the signup is stored (Appwrite) or at least emailed (FormSubmit); rejects only if both fail.
+function saveSignup(email, l) {
+  var w = WAITLIST;
+  var row = fetch(w.endpoint + "/tablesdb/" + w.db + "/tables/" + w.table + "/rows", {
+    method: "POST",
+    credentials: "omit",
+    headers: { "Content-Type": "application/json", "X-Appwrite-Project": w.project },
+    body: JSON.stringify({ rowId: "unique()", data: { email: email.toLowerCase(), app: w.app, lang: l, createdAt: new Date().toISOString() } })
+  }).then(function (r) {
+    if (r.ok || r.status === 409) return r.status; // 409: this email is already on the list
+    throw new Error("store " + r.status);
+  });
+  return row.then(function (status) {
+    if (status !== 409) notifySignup(email, l).catch(function () {});
+  }, function () {
+    return notifySignup(email, l);
+  });
+}
+
+document.getElementById("form").addEventListener("submit", function (event) {
+  event.preventDefault();
+  var input = document.getElementById("email");
+  var value = input.value.trim();
+  var invalid = document.getElementById("invalid");
+  var thanks = document.getElementById("thanks");
+  var t = copy[lang];
+  if (!isEmail(value)) {
+    invalid.hidden = false;
+    invalid.textContent = t.invalid;
+    thanks.hidden = true;
+    return;
+  }
+  invalid.hidden = true;
+  var join = document.getElementById("join");
+  join.disabled = true;
+  var request = saveSignup(value, lang);
+  request.then(function () {
+    input.value = "";
+    thanks.hidden = false;
+    thanks.textContent = t.thanks;
+  }).catch(function () {
+    thanks.hidden = true;
+    invalid.hidden = false;
+    invalid.textContent = t.sendFail;
+  }).finally(function () {
+    join.disabled = false;
+  });
+});
+
+/* ---------- Install to home screen ----------
+   The button calls Chrome's install prompt when the browser offers one.
+   Otherwise it explains, in Hebrew, why the menu cannot install a separate app. */
+var rgInstallCtl = window.RGInstall ? RGInstall.attach({ nameHe: "היליפיי", nameEn: "Healify" }) : null;
+function updateInstall() { if (rgInstallCtl) rgInstallCtl.place(); }
+
+/* ---------- Background picker (same backgrounds as Updatify; 0 = original) ---------- */
+var BG_KEY = "rg-home-bg", THEME_KEY = "rg-home-theme";
+var bg = document.documentElement.getAttribute("data-bg") || "0";
+var theme = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+var SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>';
+var MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2z"/></svg>';
+var LBG_KEY = "rg-home-bg-light", lbg = document.documentElement.getAttribute("data-lbg") || "0";
+function themeColor() { return theme === "light" ? ((window.RG_LBG_TC || {})[lbg] || "#f3efe6") : ((window.RG_BG_TC || {})[bg] || "#0f172a"); }
+// night (default, the original look) / light; each mode has its own background picker (rg-home-bg / rg-home-bg-light)
+function applyTheme() {
+  var t = copy[lang];
+  document.documentElement.setAttribute("data-theme", theme);
+  var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", themeColor());
+  if (!document.getElementById("bg-sheet").hidden) renderSwatches(); // each mode shows its own backgrounds
+  var b = document.getElementById("theme-btn");
+  b.querySelector(".ti").innerHTML = theme === "light" ? MOON : SUN;
+  b.querySelector(".tl").textContent = theme === "light" ? t.dark : t.light;
+  b.setAttribute("aria-label", theme === "light" ? t.toDark : t.toLight);
+}
+function setTheme(v) { theme = v === "light" ? "light" : "dark"; try { localStorage.setItem(THEME_KEY, theme); } catch (e) {} applyTheme(); }
+document.getElementById("theme-btn").addEventListener("click", function () { setTheme(theme === "light" ? "dark" : "light"); });
+var BG_OK = ["0","2","3","5","6","8","9","10"], LBG_OK = ["0","6","9"]; // Ron 2026-11-01: removed Aurora, Lagoon, Forest dusk / Morning sky, Cream & gold, Lavender, Peach, Pearl, Sea breeze, Rose quartz, Clouds
+function renderSwatches() {
+  var t = copy[lang], light = theme === "light", cur = light ? lbg : bg, names = light ? t.lbgs : t.bgs, html = "";
+  (light ? LBG_OK : BG_OK).forEach(function (k) { var i = +k;
+    var pv = i === 0 ? (light ? "linear-gradient(180deg,#f6f2ea 0%,#ebe5d8 100%)" : "linear-gradient(180deg,#0f172a 0%,#1e293b 100%)")
+      : light ? "var(--lbgi-" + i + "),var(--lbgc-" + i + ")" : "var(--bgi-" + i + "),var(--bgc-" + i + ")";
+    html += '<button type="button" class="sw" data-bg="' + i + '" aria-pressed="' + (String(i) === cur ? "true" : "false") + '">' +
+      '<span class="pv" style="background:' + pv + '"><span class="num">' + (i === 0 ? "★" : i) + "</span></span>" +
+      '<span class="nm">' + names[i] + "</span></button>";
+  });
+  document.getElementById("swatches").innerHTML = html;
+}
+function setBg(v, mode) {
+  v = /^([0-9]|10)$/.test(String(v)) ? String(v) : "0";
+  if (((mode || theme) === "light" ? LBG_OK : BG_OK).indexOf(v) === -1) v = "0";
+  if ((mode || theme) === "light") { lbg = v; try { localStorage.setItem(LBG_KEY, v); } catch (e) {} document.documentElement.setAttribute("data-lbg", v); }
+  else { bg = v; try { localStorage.setItem(BG_KEY, v); } catch (e) {} document.documentElement.setAttribute("data-bg", v); }
+  var m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute("content", themeColor());
+  renderSwatches();
+}
+function closeSheet() { document.getElementById("bg-sheet").hidden = true; }
+document.getElementById("bg-btn").addEventListener("click", function () { renderSwatches(); document.getElementById("bg-sheet").hidden = false; });
+document.getElementById("bg-close").addEventListener("click", closeSheet);
+document.getElementById("bg-sheet").addEventListener("click", function (e) {
+  if (e.target === document.getElementById("bg-sheet")) { closeSheet(); return; }
+  var b = e.target.closest && e.target.closest(".sw"); if (b) setBg(b.getAttribute("data-bg"));
+});
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
+
+render();
+updateInstall();
+if (window.RGHomeDnd) {
+  RGHomeDnd.setRender(function () { renderApps(lang === "he"); });
+}
+/* ---------- "My private apps": shown right under the public grid, only to the site owner ----------
+   The owner is matched by Appwrite user ID (the account's $id, never the email). The list itself is not in this page:
+   it is loaded from my/apps.js only after the signed-in user is the owner, and a signed-out visitor or anyone else
+   never requests it. The session is re-checked with Appwrite on load (RGAccount.ready); a 401 hides the section. */
+function isOwner(u) { return !!(u && u.id && OWNER_IDS.indexOf(u.id) !== -1); }
+var metricsConfirmed = false; // stay hidden until RGAccount.ready confirms the session; the cached user is not enough
+function syncMetrics() {
+  var el = document.getElementById("metrics");
+  if (!el) return;
+  el.hidden = !(metricsConfirmed && isOwner(window.RGAccount && RGAccount.user()));
+}
+function privHide() {
+  document.getElementById("priv-apps").hidden = true;
+  document.getElementById("priv-grid").innerHTML = "";
+}
+function renderPriv() { // the owner's private apps are merged into the main grid (renderApps); the separate section stays hidden
+  privHide();
+  renderApps(lang === "he");
+}
+function loadPriv() {
+  var u = window.RGAccount ? RGAccount.user() : null;
+  document.documentElement.classList.toggle("rg-owner", isOwner(u)); // owner: hide brand block + waitlist / contact / about / recommended game; install button stays
+  updateInstall();
+  syncMetrics(); // metrics panel: owner only, and only after the session check below confirms them
+  if (!isOwner(u)) { privData = null; try { localStorage.removeItem(PRIV_CACHE); } catch (e) {} renderPriv(); return; }
+  if (!privData) { try { privData = JSON.parse(localStorage.getItem(PRIV_CACHE) || "null"); } catch (e) { privData = null; } }
+  renderPriv();
+  if (privLoading) return;
+  privLoading = true;
+  var s = document.createElement("script");
+  s.src = "my/apps.js?v=" + Date.now();
+  s.onload = function () {
+    privLoading = false; s.remove();
+    if (!isOwner(RGAccount.user()) || !window.RGMY_APPS) return;
+    privData = window.RGMY_APPS;
+    try { localStorage.setItem(PRIV_CACHE, JSON.stringify(privData)); } catch (e) {}
+    renderPriv();
+  };
+  s.onerror = function () { privLoading = false; s.remove(); };
+  document.head.appendChild(s);
+}
+if (window.RGAccount) {
+  loadPriv();
+  RGAccount.onChange(loadPriv);
+  RGAccount.ready.then(function () { metricsConfirmed = true; loadPriv(); });
+}
+/* ---------- Account: language + background follow the signed-in user across devices ---------- */
+if (window.RGAccount) {
+  RGAccount.syncPrefs(["rg-lang", THEME_KEY, BG_KEY, LBG_KEY, "rg-home-order", HIDE_KEY], function (c) {
+    if ("rg-lang" in c) lang = c["rg-lang"] === "en" ? "en" : "he";
+    if (THEME_KEY in c) setTheme(c[THEME_KEY]);
+    if (BG_KEY in c) setBg(c[BG_KEY], "dark");
+    if (LBG_KEY in c) setBg(c[LBG_KEY], "light");
+    render(); return true;
+  });
+}
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  // updateViaCache none + ?v= so a deploy is picked up on the next load, not after GitHub's max-age.
+  var rgSwReload = false;
+  try { rgSwReload = sessionStorage.getItem("rg-home-sw-reload") === "1"; if (rgSwReload) sessionStorage.removeItem("rg-home-sw-reload"); } catch (e) {}
+  if (!rgSwReload) {
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      try { sessionStorage.setItem("rg-home-sw-reload", "1"); } catch (e) {}
+      location.reload();
+    });
+  }
+  navigator.serviceWorker.register("sw.js?v=76", { scope: "./", updateViaCache: "none" }).then(function (reg) { if (reg.update) reg.update(); }).catch(function () {});
+}
+</script>
+<script>/* site metrics: real numbers only; all 0 until a real source is wired */
+window.RG_METRICS = window.RG_METRICS || {revenueUsd:0,mrrUsd:0,installs:0,dau:0,ratingApple:0,ratingGoogle:0};
+(function(){
+  var L={he:{t:"מדדים",revenueUsd:"הכנסות סה״כ ($)",mrrUsd:"מחזור חודשי",mrrSub:"",installs:"הורדות",dau:"משתמשים יומיים",ratingApple:"דירוג באפל סטור",ratingGoogle:"דירוג בגוגל סטור"},
+         en:{t:"Metrics",revenueUsd:"Total income ($)",mrrUsd:"Monthly turnover",mrrSub:"",installs:"Downloads",dau:"Daily users",ratingApple:"Rating on the Apple Store",ratingGoogle:"Rating on the Google Store"}};
+  var K=["revenueUsd","mrrUsd","installs","dau","ratingApple","ratingGoogle"];
+  function render(){
+    var lg=document.documentElement.lang==="en"?"en":"he",t=L[lg],m=window.RG_METRICS||{},g=document.getElementById("mgrid");if(!g)return;
+    document.getElementById("metrics-title").textContent=t.t;
+    var nf=new Intl.NumberFormat(lg==="en"?"en-US":"he-IL");
+    g.innerHTML="";
+    K.forEach(function(k){var n=Number(m[k])||0,v;
+      if(k==="revenueUsd"||k==="mrrUsd")v="$"+nf.format(n);else if(k==="ratingApple"||k==="ratingGoogle")v=n?n.toFixed(1)+" ★":"0";else v=nf.format(n);
+      var c=document.createElement("div");c.className="mcard";
+      var a=document.createElement("span");a.className="mv";a.textContent=v;a.dir="ltr";
+      var b=document.createElement("span");b.className="ml";b.textContent=t[k];
+      c.appendChild(a);c.appendChild(b);if(k==="mrrUsd"&&t.mrrSub){var s=document.createElement("span");s.className="ml";s.style.cssText="font-size:.75em;opacity:.75";s.textContent=t.mrrSub;c.appendChild(s);}g.appendChild(c);});
+  }
+  window.RG_renderMetrics=render;render();
+  new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+})();</script>
+<script src="shared/rg-topbar.js?v=4" data-slot=".topbar" data-home="1"></script>
+</body>
+</html>

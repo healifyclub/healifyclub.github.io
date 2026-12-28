@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "היליפיי · Healify",
-  "short_name": "היליפיי",
+  "name": "הילמי · HealMe",
+  "short_name": "הילמי",
   "description": "אפליקציה להבנה כוללת של מצבך והצעת פתרונות בהתאם, אל עבר ריפוי מלא, כושר ושגשוג. · An app for a complete understanding of your condition and matching solutions, toward full healing, fitness and flourishing.",
   "start_url": "./index.html",
   "scope": "./",
