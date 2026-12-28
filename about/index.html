@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
 <meta name="color-scheme" content="dark light">
-<meta name="description" content="אודות רון גרשינסקי, ולמה הוא בונה את האפליקציות. About Ron Gershinsky and why he builds these apps.">
-<title>אודות · רון גרשינסקי</title>
+<meta name="description" content="About Sky and why he builds these apps. אודות Sky, ולמה הוא בונה את האפליקציות.">
+<title>About · Sky</title>
 <script>/* theme + background before first paint: dark (default, original look) / light; night bg 0 = original (default), 1-10 = the Updatify backgrounds */(function(){var d=document.documentElement,t="dark",b="0",lb="0";try{t=localStorage.getItem("rg-home-theme")==="light"?"light":"dark";var v=localStorage.getItem("rg-home-bg");if(/^([0-9]|10)$/.test(v||""))b=v;var w=localStorage.getItem("rg-home-bg-light");if(/^([0-9]|10)$/.test(w||""))lb=w;}catch(e){}d.setAttribute("data-theme",t);d.setAttribute("data-bg",b);d.setAttribute("data-lbg",lb);var C={"0":"#0f172a","1":"#07090f","2":"#e9506a","3":"#1a0c26","4":"#0b4d43","5":"#0a0610","6":"#3a1a0a","7":"#355e3b","8":"#6d1a7e","9":"#1a1416","10":"#14110a"};window.RG_BG_TC=C;var LC={"0":"#f3efe6","1":"#e3eeff","2":"#fbf3e2","3":"#ece6ff","4":"#ffe9dc","5":"#f6f4fb","6":"#fff1d8","7":"#e5f4ff","8":"#feebf1","9":"#fdf2dd","10":"#e7eef8"};window.RG_LBG_TC=LC;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="light"?LC[lb]:C[b]);try{if(localStorage.getItem("rg-lang")==="en"){d.lang="en";d.dir="ltr";}}catch(e){}})();</script>
 <link rel="icon" href="../app-icon.svg?v=23" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=23">
@@ -342,9 +342,9 @@
   </div>
   <div class="backrow"><a class="back" id="back" href="../index.html"></a></div>
   <header class="about-head">
-    <img class="mark" id="mark" src="../assets/avatar.jpg" alt="רון גרשינסקי" width="88" height="88">
+    <img class="mark" id="mark" src="avatar.jpg" alt="Sky" width="88" height="88">
     <h1 id="h1">אודות</h1>
-    <p class="who" id="who">רון גרשינסקי</p>
+    <p class="who" id="who">Words from the founder: Sky Fjord Solus</p>
     <span class="dated" id="dated"></span>
   </header>
   <article class="story" id="story" aria-labelledby="h1"></article>
@@ -365,7 +365,6 @@ var COPY = {
    "תפילתי היא שאותם בני האדם שנמצאים במצב של סבל עז ומתמשך יקבלו מזור, ריפוי אמיתי ומקיף, ימצאו תקווה, משמעות, אמונה, חכמה, חמלה ורצון לפעול ולעזור לאחרים שנמצאים אולי במצב דומה לזה שבו התחילו.",
    "אם האפליקציות שבניתי יוכלו להוות אבן דרך טובה בשיפור והטבת מצבם הכולל של המתמודדים עם סבל עז, קושי רב ומתמשך... אז עשיתי משהו חשוב ומשמעותי בעולם, מהלב, מהמיינד, מהגוף ומהתודעה שלי."
   ],
-  "sign": "דברי המייסד, רון גרשינסקי:",
   "principlesTitle": "עקרונות פיתוח:",
   "principles": [
    "0 פרסומות לתמיד",
@@ -396,15 +395,14 @@ var COPY = {
    "זהב של חצות"
   ],
   "lbgs": ["רקע מקורי", "שמי בוקר", "שמנת וזהב", "לבנדר", "אפרסק", "פנינה", "זריחה", "בריזה", "קוורץ ורוד", "שעת זהב", "עננים"],
-  "title": "אודות · רון גרשינסקי",
+  "title": "אודות · Sky",
   "h1": "אודות",
   "back": "→ חזרה לדף הראשי",
   "crisisTitle": "צריך עזרה עכשיו?",
-  "name": "רון גרשינסקי"
+  "name": "דברי המייסד: Sky Fjord Solus"
  },
  "en": {
   "dated": "As of 2026:",
-  "sign": "Words from the founder, Ron Gershinsky:",
   "principlesTitle": "Development principles:",
   "principles": [
    "0 Ads Forever",
@@ -443,11 +441,11 @@ var COPY = {
    "Midnight gold"
   ],
   "lbgs": ["Original", "Morning sky", "Cream & gold", "Lavender", "Peach", "Pearl", "Sunrise", "Sea breeze", "Rose quartz", "Golden hour", "Clouds"],
-  "title": "About · Ron Gershinsky",
+  "title": "About · Sky",
   "h1": "About",
   "back": "← Back to the main page",
   "crisisTitle": "Need help right now?",
-  "name": "Ron Gershinsky"
+  "name": "Words from the founder: Sky Fjord Solus"
  }
 };
 (function () {
@@ -502,10 +500,9 @@ var COPY = {
     document.title = t.title;
     $("lang-sel").value = lang; $("lang-sel").setAttribute("aria-label", t.langLabel);
     $("back").textContent = t.back;
-    $("h1").textContent = t.h1; $("who").textContent = t.name; $("mark").alt = t.name;
+    $("h1").textContent = t.h1; $("who").textContent = t.name; $("mark").alt = "Sky";
     $("dated").textContent = t.dated.replace(/:\s*$/, "");
     $("story").innerHTML = t.body.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("")
-      + '<p class="sign">' + esc(t.sign) + "</p>"
       + '<section class="principles"><h2>' + esc(t.principlesTitle) + "</h2><ol>"
       + (t.principles || []).map(function (item) { return "<li>" + esc(item) + "</li>"; }).join("")
       + "</ol></section>";
