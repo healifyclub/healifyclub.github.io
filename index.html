@@ -469,11 +469,12 @@ var apps = [
   { href: "smokify/index.html",   icon: "smokify/icon-192.png",   he: "סמוקיפיי",      en: "Smokify",   heLine: "יומן עדין לרגעים ואלטרנטיבות", enLine: "A gentle log of moments and alternatives" },
   { href: "news/index.html",      icon: "news/icon-192.png",      he: "עדכוניפיי",     en: "Updatify",   heLine: "חדשות יומיות על אנשים וחברות שאני עוקב אחריהם", enLine: "Daily news on the people and companies I follow" },
   { href: "relax/index.html",     icon: "relax/icon-192.png",     he: "רילקסיפיי",   en: "Relaxify", heLine: "משחקי רגיעה: שבעה משחקים שקטים, בלי ניקוד ובלי טיימר", enLine: "Relaxing games: seven quiet games, no scores, no timers" },
-  { href: "healify/index.html",   icon: "healify/icon-192.png",   he: "הילמי",       en: "HealMe",   heLine: "אפליקציה להבנה כוללת של מצבך והצעת פתרונות בהתאם, אל עבר בריאות מלאה, כושר ושגשוג.", enLine: "An app for a complete understanding of your condition and matching solutions, toward full health, fitness and flourishing." },
+  { href: "healme/index.html",    icon: "healme/icon-192.png",    he: "הילמי",       en: "HealMe",   heLine: "אפליקציה להבנה כוללת של מצבך והצעת פתרונות בהתאם, אל עבר בריאות מלאה, כושר ושגשוג.", enLine: "An app for a complete understanding of your condition and matching solutions, toward full health, fitness and flourishing." },
   { href: "wealthify/index.html", icon: "wealthify/icon-192.png", he: "שפעלי",         en: "Wealthify", heLine: "שגשוג וחופש כלכלי",                    enLine: "Prosperity and financial freedom" },
   { href: "sounds/index.html",    icon: "sounds/icon-192.png",    he: "סאונדיפיי",     en: "Soundify",  heLine: "צלילי טבע, כלים ומנטרות להרגעה ולשינה", enLine: "Nature sounds, instruments and mantras for calm and sleep" },
   { href: "monthly/index.html",   icon: "monthly/icon-192.png?v=2",   he: "חודשיפיי",       en: "Monthly",   heLine: "חודשי מודעות ונושא חדש בכל חודש",     enLine: "Awareness months and a new topic every month" },
-  { href: "balancify/index.html", icon: "balancify/icon-192.png", he: "היליפיי",     en: "Healify", heLine: "הרגעה, איזון וזרימה ברגעים קשים",      enLine: "Calm, balance and flow in hard moments" },
+  { href: "public/healify/index.html", icon: "public/healify/icon-192.png", he: "היליפיי (ציבורי)", en: "Healify (Public)", heLine: "גרסה ציבורית — הרגעה, איזון וזרימה", enLine: "Public version — calm, balance and flow" },
+  { href: "healify/index.html", icon: "healify/icon-192.png", he: "היליפיי (פרטי)", en: "Healify (Private)", heLine: "הגרסה הפרטית שלי — הרגעה, איזון וזרימה", enLine: "My private version — calm, balance and flow", priv: true, ownerOnly: true },
   { href: "pumpify/index.html",   icon: "pumpify/icon-192.png",   he: "פַּאמְפִּיפַיי",  en: "Pumpify",   heLine: "מדיה מעוררת השראה",                    enLine: "Inspiring media" },
   { href: "diagnosify/index.html", icon: "diagnosify/icon-192.png", he: "דיאגנוסיפיי",   en: "Diagnosify", heLine: "בדיקות סינון עצמיות חינמיות",          enLine: "Free self-screening checks" },
   { href: "fly/index.html",       icon: "fly/icon-192.png",       he: "פלייפיי",       en: "Flyify",   heLine: "משחק תעופה בתלת מימד בעולמות מופלאים", enLine: "A 3D flying game through wondrous worlds" },
@@ -491,7 +492,7 @@ var apps = [
 ];
 
 // Site owner signed in: ONE merged grid (public + private apps from my/apps.js), these first, private ones marked with a lock.
-var OWNER_GROUPS = [["my/ideas/", "my/journal/", "fly/index.html"], ["balancify/index.html", "mystify/index.html"]]; // Ron 2026-10-31: row 1 Listify, Journalli, Playify; row 2 Balancify, Mystify; then the rest, previous group A (Purchasify, Updatify) first
+var OWNER_GROUPS = [["my/ideas/", "my/journal/", "fly/index.html"], ["healify/index.html", "public/healify/index.html", "mystify/index.html"]]; // row 1 Listify, Journalli, Playify; row 2 Private Healify, Public Healify, Mystify
 var OWNER_AFTER = ["my/shopping/", "news/index.html"];
 function ownerApps() {
   var u = window.RGAccount ? RGAccount.user() : null;
@@ -512,22 +513,27 @@ function ownerApps() {
     all.push({ href: href, icon: "my/" + app.icon, he: app.he, en: app.en, heLine: app.heLine, enLine: app.enLine, priv: true });
   });
   var out = [], used = [];
-  function pick(hrefs) { var g = []; hrefs.forEach(function (h) { all.forEach(function (a) { if (a.href === h && !a.hidden && used.indexOf(a) === -1) { g.push(a); used.push(a); } }); }); return g; }
+  function pick(hrefs) { var g = []; hrefs.forEach(function (h) { all.forEach(function (a) { if (a.href === h && !a.hidden && !ownerOnlyHidden(a) && used.indexOf(a) === -1) { g.push(a); used.push(a); } }); }); return g; }
   OWNER_GROUPS.forEach(function (hrefs) { var g = pick(hrefs); if (g.length) { if (out.length) out.push({ sep: true }); out = out.concat(g); } });
-  var rest = pick(OWNER_AFTER).concat(all.filter(function (a) { return used.indexOf(a) === -1 && !a.hidden; }));
+  var rest = pick(OWNER_AFTER).concat(all.filter(function (a) { return used.indexOf(a) === -1 && !a.hidden && !ownerOnlyHidden(a); }));
   return { top: out, rest: rest };
 }
 var LOCK_SVG = '<svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg>';
 // Every app is one tile (icon + name) in the main grid, 3 per row. Featured apps stay first; the rest follow in the same grid.
 // All app descriptions are kept in docs/app-descriptions.md (heLine/enLine stay in the data above).
+function ownerOnlyHidden(app) {
+  if (!app || !app.ownerOnly) return false;
+  var u = window.RGAccount ? RGAccount.user() : null;
+  return !isOwner(u);
+}
 function publicApps() {
   var top = [], used = [];
   OWNER_GROUPS.forEach(function (hrefs) {
     var g = [];
-    hrefs.forEach(function (h) { apps.forEach(function (a) { if (a.href === h && !a.hidden && used.indexOf(a) === -1) { g.push(a); used.push(a); } }); });
+    hrefs.forEach(function (h) { apps.forEach(function (a) { if (a.href === h && !a.hidden && !ownerOnlyHidden(a) && used.indexOf(a) === -1) { g.push(a); used.push(a); } }); });
     if (g.length) { if (top.length) top.push({ sep: true }); top = top.concat(g); }
   });
-  return { top: top, rest: apps.filter(function (a) { return !a.hidden && used.indexOf(a) === -1; }) };
+  return { top: top, rest: apps.filter(function (a) { return !a.hidden && !ownerOnlyHidden(a) && used.indexOf(a) === -1; }) };
 }
 function appName(app, he) {
   var name = document.createElement("span");
@@ -604,7 +610,7 @@ function renderApps(he) {
   document.documentElement.classList.toggle("dnd-on", dnd);
   var doneBtn = document.getElementById("dnd-done"); if (doneBtn) doneBtn.hidden = !dnd;
   function appendTile(app) {
-    if (!app || app.hidden || (!app.sep && isUserHidden(app.href))) return;
+    if (!app || app.hidden || ownerOnlyHidden(app) || (!app.sep && isUserHidden(app.href))) return;
     if (app.sep) { var hr = document.createElement("li"); hr.className = "app-sep"; hr.setAttribute("role", "separator"); grid.appendChild(hr); return; }
     var li = document.createElement("li");
     li.setAttribute("data-href", app.href);
@@ -1086,7 +1092,7 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
       location.reload();
     });
   }
-  navigator.serviceWorker.register("sw.js?v=76", { scope: "./", updateViaCache: "none" }).then(function (reg) { if (reg.update) reg.update(); }).catch(function () {});
+  navigator.serviceWorker.register("sw.js?v=78", { scope: "./", updateViaCache: "none" }).then(function (reg) { if (reg.update) reg.update(); }).catch(function () {});
 }
 </script>
 <script>/* site metrics: real numbers only; all 0 until a real source is wired */

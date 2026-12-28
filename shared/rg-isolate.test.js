@@ -121,8 +121,8 @@ assert(myHub.indexOf('href="clock/"') !== -1 && myHub.indexOf('href="clock/" hid
   assert(fs.existsSync(path.join(root, pair[1])), pair[1] + "/ stays");
 });
 var sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
-assert(sw.indexOf("rg-home-v76") !== -1, "home service worker cache is bumped");
-assert(home.indexOf("sw.js?v=76") !== -1, "home page registers the bumped service worker");
+assert(sw.indexOf("rg-home-v78") !== -1, "home service worker cache is bumped");
+assert(home.indexOf("sw.js?v=78") !== -1, "home page registers the bumped service worker");
 
 assert(home.indexOf("healify-sandbox") === -1 && home.indexOf("yomanli-sandbox") === -1, "homepage does not link the sandboxes");
 var hIso = require(path.join(root, "healify-sandbox/rg-isolate.js"));
