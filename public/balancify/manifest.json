@@ -1,8 +1,8 @@
 {
   "id": "/public/balancify/",
-  "name": "Balancify",
-  "short_name": "Balancify",
-  "description": "Balancify, calm, balance and flow",
+  "name": "Healify",
+  "short_name": "Healify",
+  "description": "Healify, calm, balance and flow",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

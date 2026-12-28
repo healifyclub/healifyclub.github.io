@@ -1,6 +1,6 @@
-/* Offline cache for Healify (היליפיי). */
-var CACHE = "rg-healify-v25";
-var FILES = ["./", "index.html", "../shared/rg-account.js?v=1", "../shared/rg-topbar.js?v=6", "../shared/fonts/heebo.css", "../shared/rg-site.css", "../shared/fonts/heebo-hebrew.woff2", "../shared/fonts/heebo-latin.woff2", "../shared/fonts/heebo-latin-ext.woff2", "../shared/rg-bg.js", "app.js?v=1", "content.js", "manifest.json?v=4", "icon.svg", "icon-192.png", "icon-512.png"];
+/* Offline cache for HealMe (הילמי). */
+var CACHE = "rg-healify-v26";
+var FILES = ["./", "index.html", "../shared/rg-account.js?v=1", "../shared/rg-topbar.js?v=6", "../shared/fonts/heebo.css", "../shared/rg-site.css", "../shared/fonts/heebo-hebrew.woff2", "../shared/fonts/heebo-latin.woff2", "../shared/fonts/heebo-latin-ext.woff2", "../shared/rg-bg.js", "app.js?v=2", "content.js", "manifest.json?v=5", "icon.svg", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));

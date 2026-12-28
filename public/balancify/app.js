@@ -1,4 +1,4 @@
-/* Balancify. Lists and items are editable starting data, synced like Listify.
+/* Healify. Lists and items are editable starting data, synced like Listify.
    App id balancify, database ron, table userdata. Device data is kept and uploaded
    on the first sync. It is never replaced by an empty cloud copy.
    Storage: rg-balancify-doc (this device), rg-balancify-v1:<user> (account cache),
@@ -1141,7 +1141,7 @@
     var d = document.documentElement;
     if (d.lang !== "en") d.lang = "en";
     if (d.dir !== "ltr") d.dir = "ltr";
-    if (document.title !== "Balancify") document.title = "Balancify";
+    if (document.title !== "Healify") document.title = "Healify";
   }
   function paintChrome() {
     lockEnglish();

@@ -1,4 +1,4 @@
-/* Offline cache for Balancify. Scope: balancify/.
+/* Offline cache for Healify. Scope: balancify/.
    Drops older rg-balancify-* caches and keeps this one.
    The cache name lives in version.js. The on-screen label drops the leading "rg-". */
 importScripts("version.js?v=13");

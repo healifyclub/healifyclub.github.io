@@ -1,5 +1,5 @@
 /* =====================================================================
-   Healify (היליפיי) · CONTENT FILE  ·  Edit only this file to add content.
+   HealMe (הילמי) · CONTENT FILE  ·  Edit only this file to add content.
    ---------------------------------------------------------------------
    Every list below is EMPTY on purpose. While a list is empty, the app
    shows "Coming soon" in that spot.
