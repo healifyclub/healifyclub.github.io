@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- Sandbox copy of Wealthify. Served at /wealthify-sandbox/. The live app in /wealthify/ is separate. -->
-<html lang="he" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <script>/* display size (rg-zoom, set from the top bar) before first paint */(function(){try{var z=+localStorage.getItem("rg-zoom");if([75,90,110,125,150].indexOf(z)>-1)document.documentElement.style.zoom=z/100;}catch(e){}})();</script>
@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Wealthify Sandbox">
-<meta name="description" content="שפעלי · עותק ניסוי. Wealthify Sandbox, a trial copy for prosperity and financial freedom.">
+<meta name="description" content="Wealthify Sandbox, a trial copy for prosperity and financial freedom.">
 <title>Wealthify Sandbox</title>
 <link rel="manifest" href="manifest.json?v=1">
 <link rel="icon" href="icon-192.png?v=6" type="image/png">
@@ -366,10 +366,20 @@ footer{margin-top:26px;text-align:center;color:var(--dim);font-size:12.5px;lette
 #s-list .listhead{font-size:clamp(26px,7vw,36px);margin:8px 0 12px;padding-bottom:.06em}
 #s-list .list{list-style:none;margin:0;padding:6px 0;min-width:0;border:1px solid rgba(245,197,66,.45);border-radius:18px;background:rgba(11,31,77,.72)}
 html[data-theme=light] #s-list .list{background:rgba(255,253,248,.92)}
-#s-list .irow{display:grid;grid-template-columns:44px 44px minmax(0,1fr) 44px;align-items:center;min-height:54px;padding:4px 0;border-bottom:1px solid rgba(245,197,66,.28)}
+#s-list .irow{display:grid;grid-template-columns:44px 44px minmax(0,1fr) 44px;align-items:center;min-height:54px;padding:4px 0;border-bottom:1px solid rgba(245,197,66,.28);position:relative;overflow:hidden;touch-action:pan-y}
 #s-list .irow:last-child{border-bottom:0}
 #s-list .irow.editing{display:block;padding:8px}
-#s-list .ihandle{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;color:#f5c542;cursor:grab;touch-action:none}
+#s-list .irow .body,#s-list .irow .txt,#s-list .irow .ckbox,#s-list .irow .ihandle{touch-action:pan-y}
+#s-list .irow > *{transition:transform .18s ease}
+#s-list .irow.swiping > *{transition:none;transform:translateX(var(--sx,0))}
+#s-list .irow.swiping,#s-list .irow.swiping *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#s-list .irow::before,#s-list .irow::after{content:"";position:absolute;top:50%;width:28px;height:28px;margin-top:-14px;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .12s,transform .12s;transform:scale(.8)}
+#s-list .irow::before{content:"🗑";left:12px;font-size:22px}
+#s-list .irow::after{right:12px;background:#f5c542;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5'/%3E%3Cpath d='M15 12H4'/%3E%3Cpath d='M8 8l-4 4 4 4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5'/%3E%3Cpath d='M15 12H4'/%3E%3Cpath d='M8 8l-4 4 4 4'/%3E%3C/svg%3E") center/contain no-repeat}
+#s-list .irow.sw-r::before,#s-list .irow.sw-l::after{opacity:.55}
+#s-list .irow.sw-r.sw-go::before{opacity:1;transform:scale(1.15)}
+#s-list .irow.sw-l.sw-go::after{opacity:1;transform:scale(1.1)}
+#s-list .ihandle{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;color:#f5c542;cursor:grab;touch-action:pan-y}
 html[data-theme=light] #s-list .ihandle{color:#8a6a10}
 #s-list .ihandle svg{width:28px;height:28px;display:block}
 #s-list .ckbox{width:44px;height:44px;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
@@ -392,6 +402,11 @@ html[data-theme=light] #s-list .notetog.on{color:#8a6a10}
 #s-list .lempty{margin:12px 0;text-align:center;color:var(--mute)}
 #s-list .sorting{box-shadow:inset 0 0 0 2px #f5c542}
 .toast{position:fixed;left:0;right:0;width:calc(100% - 24px);max-width:640px;margin:0 auto;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;box-sizing:border-box;padding:10px 14px;border-radius:14px;background:#0b2a6b;color:#fff;border:1px solid #f5c542;font:700 15px/1.35 "Heebo",system-ui,sans-serif;text-align:center}
+.toast.act{display:flex;align-items:center;justify-content:center;gap:12px;text-align:start}
+.toast .tundo{flex:none;height:32px;padding:0 14px;border:0;border-radius:999px;background:#f5c542;color:#0b2a6b;font-weight:800;font-size:14px}
+.toast .tx{flex:none;width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:#fff;font-weight:900;font-size:16px}
+.mlist{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.mlist .mi{min-height:44px;padding:0 14px;border-radius:14px;border:1px solid #f5c542;background:transparent;color:var(--ink);font:700 16px/1.2 "Heebo",system-ui,sans-serif;text-align:start}
 html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .disc,html.notes-off .saved,html.notes-off .method .md,html.notes-off .method .risk,html.notes-off .method .who,html.notes-off .method .mp,html.notes-off .providers,html.notes-off .inote{display:none !important}
 #add-text,#add-note{width:100%;min-width:0;box-sizing:border-box;border-radius:14px;border:1.5px solid var(--line2);background:rgba(255,255,255,.04);color:var(--ink);font:600 16px/1.4 var(--sans);padding:10px 12px}
 #add-note{min-height:72px;resize:vertical;display:block}
@@ -409,7 +424,7 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
 }
 [hidden]{display:none !important}
 </style>
-<script src="../shared/rg-bg.js" data-app="wealth-sbx" data-theme-key="rg-wealth-sbx-theme" data-light-color="#f6efe0" data-slot=".top .tools" data-before=".lang"></script>
+<script src="../shared/rg-bg.js" data-app="wealth-sbx" data-theme-key="rg-wealth-sbx-theme" data-light-color="#f6efe0" data-slot=".top .tools"></script>
 </head>
 <body>
 <div class="dust" id="dust" aria-hidden="true"></div>
@@ -418,41 +433,36 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
     <a hidden class="back" id="back"></a>
     <div class="tools">
     <span data-rg-account style="display:inline-flex;min-width:0"></span>
-    <div class="lang" role="group" aria-label="Language / שפה">
-      <button type="button" id="lang-he" aria-pressed="true">עברית</button>
-      <button type="button" id="lang-en" aria-pressed="false">English</button>
-    </div>
     </div>
   </header>
   <div class="hero">
-    <button type="button" class="hero-home" id="app-home" data-i18n-label="homeBtn" aria-label="שפעלי, מסך הבית" title="שפעלי, מסך הבית"><img src="icon-192.png?v=6" alt="" width="56" height="56"></button>
+    <button type="button" class="hero-home" id="app-home" data-i18n-label="homeBtn" aria-label="Wealthify, home" title="Wealthify, home"><img src="icon-192.png?v=6" alt="" width="56" height="56"></button>
     <div class="menubar">
-      <button type="button" class="menubtn" id="menu-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="appmenu" data-i18n-label="menuBtn" aria-label="תפריט" title="תפריט">
+      <button type="button" class="menubtn" id="menu-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="appmenu" data-i18n-label="menuBtn" aria-label="Menu" title="Menu">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6.5h18M3 12h18M3 17.5h18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
       </button>
       <div class="menu" id="appmenu" hidden role="menu">
-        <button type="button" role="menuitem" id="menu-lang" data-menu="lang"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 4c2.2 2.4 3.3 5.1 3.3 8s-1.1 5.6-3.3 8c-2.2-2.4-3.3-5.1-3.3-8s1.1-5.6 3.3-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="mlab" data-i18n="menuLang">שפה</span></button>
-        <button type="button" role="menuitem" id="menu-zoom" data-menu="zoom"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.2 15.2L20.5 20.5M10.5 8v5M8 10.5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="mlab" data-i18n="menuZoom">זום</span></button>
-        <button type="button" role="menuitem" id="menu-night" data-menu="night"><span class="mic" aria-hidden="true"><svg class="ic-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5v2M12 18.5v2M5.1 5.1l1.4 1.4M17.5 17.5l1.4 1.4M3.5 12h2M18.5 12h2M5.1 18.9l1.4-1.4M17.5 6.5l1.4-1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="ic-moon" viewBox="0 0 24 24"><path d="M20 14.2A8 8 0 1 1 9.8 4 6.4 6.4 0 0 0 20 14.2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="mlab" data-i18n="menuNight">מצב לילה</span></button>
-        <button type="button" role="menuitem" id="menu-theme" data-menu="theme"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1 0 1.7-.8 1.7-1.7 0-.5-.2-.8-.5-1.1-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16.8a3.6 3.6 0 0 0 3.7-3.6A6.9 6.9 0 0 0 12 3.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="10.5" r="1" fill="currentColor"/><circle cx="10.2" cy="7.2" r="1" fill="currentColor"/><circle cx="14" cy="7" r="1" fill="currentColor"/><circle cx="16.4" cy="10" r="1" fill="currentColor"/></svg></span><span class="mlab" data-i18n="menuTheme">ערכת נושא</span></button>
-        <button type="button" role="menuitem" class="printbtn" id="print-btn" onclick="window.print()"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 8V3.5h10V8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6 17H4.8A1.8 1.8 0 0 1 3 15.2v-5A1.8 1.8 0 0 1 4.8 8.4h14.4A1.8 1.8 0 0 1 21 10.2v5a1.8 1.8 0 0 1-1.8 1.8H18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 13.5h10V21H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="mlab" data-i18n="print">הדפסה</span></button>
+        <button type="button" role="menuitem" id="menu-zoom" data-menu="zoom"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.2 15.2L20.5 20.5M10.5 8v5M8 10.5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="mlab" data-i18n="menuZoom">Zoom</span></button>
+        <button type="button" role="menuitem" id="menu-night" data-menu="night"><span class="mic" aria-hidden="true"><svg class="ic-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5v2M12 18.5v2M5.1 5.1l1.4 1.4M17.5 17.5l1.4 1.4M3.5 12h2M18.5 12h2M5.1 18.9l1.4-1.4M17.5 6.5l1.4-1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="ic-moon" viewBox="0 0 24 24"><path d="M20 14.2A8 8 0 1 1 9.8 4 6.4 6.4 0 0 0 20 14.2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="mlab" data-i18n="menuNight">Night mode</span></button>
+        <button type="button" role="menuitem" id="menu-theme" data-menu="theme"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1 0 1.7-.8 1.7-1.7 0-.5-.2-.8-.5-1.1-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16.8a3.6 3.6 0 0 0 3.7-3.6A6.9 6.9 0 0 0 12 3.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="10.5" r="1" fill="currentColor"/><circle cx="10.2" cy="7.2" r="1" fill="currentColor"/><circle cx="14" cy="7" r="1" fill="currentColor"/><circle cx="16.4" cy="10" r="1" fill="currentColor"/></svg></span><span class="mlab" data-i18n="menuTheme">Theme</span></button>
+        <button type="button" role="menuitem" class="printbtn" id="print-btn" onclick="window.print()"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 8V3.5h10V8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6 17H4.8A1.8 1.8 0 0 1 3 15.2v-5A1.8 1.8 0 0 1 4.8 8.4h14.4A1.8 1.8 0 0 1 21 10.2v5a1.8 1.8 0 0 1-1.8 1.8H18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 13.5h10V21H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="mlab" data-i18n="print">Print</span></button>
         <div class="restore-row">
-          <label class="restorebtn" id="restore-file-btn" for="restore-file" tabindex="0" role="menuitem" data-i18n-label="restoreBtnLabel"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4.5 4.5V9H9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="mlab" data-i18n="restoreBtn">שיחזור</span></label>
+          <label class="restorebtn" id="restore-file-btn" for="restore-file" tabindex="0" role="menuitem" data-i18n-label="restoreBtnLabel"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4.5 4.5V9H9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="mlab" data-i18n="restoreBtn">Restore</span></label>
           <input id="restore-file" class="restore-file" type="file" accept="application/json,.json" hidden>
         </div>
-        <button type="button" role="menuitem" id="menu-search" data-menu="search"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L20.5 20.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="mlab" data-i18n="searchPh">חיפוש</span></button>
-        <button type="button" role="menuitem" id="menu-notes" data-menu="notes" aria-pressed="true"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3.5h7.2L19 8.2V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 20V5A1.5 1.5 0 0 1 7.5 3.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 3.5V8.5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 13h7M8.5 16.5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="mlab" data-i18n="menuNotes">הצג/הסתר הערות</span></button>
-        <button type="button" role="menuitem" id="menu-add" data-menu="add"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="mlab" data-i18n="menuAdd">הוסף פריט</span></button>
-        <button type="button" role="menuitem" class="histbtn" id="hist-btn"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v4.5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="mlab" data-i18n="menuHistory">היסטוריה</span></button>
-        <button type="button" role="menuitem" class="baklink" id="backup-link"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 11l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="mlab" data-i18n="backupLink">גיבוי</span></button>
-        <button type="button" role="menuitem" class="inst" id="install-btn"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 8h2M12 11v5M9.5 13.5 12 16l2.5-2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="mlab" data-i18n="menuInstall">התקנה למסך הבית</span></button>
-        <button type="button" role="menuitem" id="menu-acct" data-menu="acct"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 19.2c1.3-2.8 3.5-4.2 6.5-4.2s5.2 1.4 6.5 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="mlab" data-i18n="menuAccount">חשבון</span></button>
+        <button type="button" role="menuitem" id="menu-search" data-menu="search"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L20.5 20.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="mlab" data-i18n="searchPh">Search</span></button>
+        <button type="button" role="menuitem" id="menu-notes" data-menu="notes" aria-pressed="true"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3.5h7.2L19 8.2V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 20V5A1.5 1.5 0 0 1 7.5 3.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 3.5V8.5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 13h7M8.5 16.5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="mlab" data-i18n="menuNotes">Show/hide notes</span></button>
+        <button type="button" role="menuitem" id="menu-add" data-menu="add"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="mlab" data-i18n="menuAdd">Add item</span></button>
+        <button type="button" role="menuitem" class="histbtn" id="hist-btn"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v4.5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="mlab" data-i18n="menuHistory">History</span></button>
+        <button type="button" role="menuitem" class="baklink" id="backup-link"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 11l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="mlab" data-i18n="backupLink">Backup</span></button>
+        <button type="button" role="menuitem" class="inst" id="install-btn"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 8h2M12 11v5M9.5 13.5 12 16l2.5-2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="mlab" data-i18n="menuInstall">Install to home screen</span></button>
+        <button type="button" role="menuitem" id="menu-acct" data-menu="acct"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 19.2c1.3-2.8 3.5-4.2 6.5-4.2s5.2 1.4 6.5 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="mlab" data-i18n="menuAccount">Account</span></button>
       </div>
     </div>
   </div>
   <div class="searchrow" id="searchrow" hidden>
-    <input id="search-q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" data-i18n-ph="searchPh" placeholder="חיפוש" aria-label="חיפוש">
-    <button type="button" class="searchx" id="search-x" data-i18n-label="searchClear" aria-label="ניקוי החיפוש">✕</button>
+    <input id="search-q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" data-i18n-ph="searchPh" placeholder="Search" aria-label="Search">
+    <button type="button" class="searchx" id="search-x" data-i18n-label="searchClear" aria-label="Clear search">✕</button>
   </div>
   <main>
     <!-- Home: one object in HOME per tile, in order. open "flow" is the questionnaire; open "soon" is a placeholder. -->
@@ -542,7 +552,7 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
     <p class="lastsync" id="cloudat"></p>
     <p class="lastsync" id="build"></p>
   </div>
-  <p class="privnote"><span class="lk" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>הנתונים באזור הזה נשמרים בחשבון שלך, ורק אתה יכול לראות אותם.</p>
+  <p class="privnote"><span class="lk" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>The data in this area is saved to your account, and only you can see it.</p>
   <div class="sheet-bg" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">
     <div class="sheet">
       <div class="grab" aria-hidden="true"></div>
@@ -580,6 +590,15 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
         <button type="submit" class="btn" id="name-save"></button>
         <button type="button" class="btn ghost" id="name-cancel"></button>
       </form>
+    </div>
+  </div>
+  <div class="sheet-bg" id="move-sheet" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="move-title">
+      <div class="grab" aria-hidden="true"></div>
+      <h3 class="goldtext" id="move-title"></h3>
+      <p class="mnote" id="move-item"></p>
+      <div class="mlist" id="move-list"></div>
+      <button type="button" class="btn ghost" id="move-cancel"></button>
     </div>
   </div>
   <div class="sheet-bg" id="ask" hidden>
@@ -767,7 +786,7 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
       sub: "Five short questions to understand where you're starting from, so we can map the road ahead together.",
       start: "Begin",
       meta: "Under a minute · answers stay on your device",
-      install: "📲 Install to home screen", foot: "© כל הזכויות שמורות לשפעלי בניית אפליקציות בע\"מ 2026",
+      install: "📲 Install to home screen", foot: "© All rights reserved, Wealthify 2026",
       localOnly: "Saved on this device only, without an account", synced: "Synced", saving: "Saving…", offline: "Offline. Changes stayed on this device and will sync when you are back online", lastSync: "Last synced at {t}", cloudAt: "Cloud copy updated at {t}",
       listEmpty: "No items yet. Add one from the menu.", save: "Save", addNeed: "Open a list to add an item", addedList: "Item added",
       noteBtn: "Show/hide note", dragItem: "Drag to reorder", checkItem: "Mark",
@@ -795,11 +814,12 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
       change: "Change",
       saved: "Your answers are saved on this device only and are never sent anywhere.",
       disc: "Content in this app is general information only and is not personal financial, legal or tax advice.",
-      menuBtn: "Menu", homeBtn: "Wealthify, home", menuLang: "Language", menuZoom: "Zoom", menuNight: "Night mode", menuTheme: "Theme", menuNotes: "Show/hide notes", menuAdd: "Add item", menuHistory: "History", menuAccount: "Account", menuInstall: "Install to home screen",
+      menuBtn: "Menu", homeBtn: "Wealthify, home", menuZoom: "Zoom", menuNight: "Night mode", menuTheme: "Theme", menuNotes: "Show/hide notes", menuAdd: "Add item", menuHistory: "History", menuAccount: "Account", menuInstall: "Install to home screen",
       print: "Print", searchPh: "Search", searchClear: "Clear search", searchEmpty: "No matches",
       restoreBtn: "Restore", restoreBtnLabel: "Restore", backupLink: "Backup",
       soonText: "Coming soon", myItems: "Your items", addTitle: "Add item", addPh: "Item", notePh: "Note", addBtn: "Add", cancel: "Cancel", added: "The item was added on the home screen",
-      delItem: "Delete", delAsk: "Delete “{x}”?",
+      delItem: "Delete", delAsk: "Delete “{x}”?", deleted: "Deleted {x}", undo: "Undo",
+      moveTitle: "Move to which list?", movedTo: "Moved to {x}", noOther: "There's no other list yet. You can create one and move the item there.",
       histTitle: "History", histEmpty: "No saved versions yet.", histRestore: "Restore", histOne: "1 answer", histAnswers: "{n} answers", histDone: "Questionnaire completed",
       histAsk: "Restore this version? The current answers will be replaced, and they will be kept in history.",
       backupEmpty: "Nothing to back up yet", restoreAsk: "Restore the data from this file? The answers on this device will be replaced. What is here now will be kept in history.",
@@ -829,14 +849,24 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
     cloudApp: "sbxwealthify",
     lastSyncPrefix: "rg-wealth-sbx-lastsync:",
     cloudAtPrefix: "rg-wealth-sbx-cloudat:",
-    cache: "rg-wealth-sbx-v8"
+    cache: "rg-wealth-sbx-v9"
   };
   /* One object per home tile, in order. open "flow" keeps the questionnaire. open "list" is a Balancify-style list. seed is written only when that list key does not exist yet. */
   var HOME = [
     { id: "diagnosis", icon: "quiz", he: "שאלון אבחון", en: "Diagnosis questionnaire", open: "flow" },
-    { id: "wealth", icon: "wealth", he: "דרכים ליצירת הון", en: "Ways to create wealth", open: "list", seed: ["מסחר במימון מלא", "למידת סקיל של הכנסה גבוהה", "להציע שירות או מוצר או פלטפורמה או אפליקציה"] },
-    { id: "freedom", icon: "freedom", he: "דרכים ליצירת חופש", en: "Ways to create freedom", open: "list", seed: ["הורדת תשלומי מס ל-0% חוקית לגמרי", "הקמת מבנה ארגוני שמגן על נכסיך", "השגת ויזות, דרכונים ואזרחויות נוספות", "ביזור ההון שלך בכמה בנקים מתקדמים בכמה מדינות מתאימות", "השגת מגוון כרטיסי אשראי איכותיים עם הטבות מהממות"] }
+    { id: "wealth", icon: "wealth", he: "דרכים ליצירת הון", en: "Ways to create wealth", open: "list", seed: ["Fully funded trading", "Learning a high-income skill", "Offering a service, product, platform, or app"] },
+    { id: "freedom", icon: "freedom", he: "דרכים ליצירת חופש", en: "Ways to create freedom", open: "list", seed: ["Legally reducing tax payments to 0%", "Setting up an organizational structure that protects your assets", "Obtaining additional visas, passports, and citizenships", "Spreading your capital across several advanced banks in several suitable countries", "Obtaining a range of quality credit cards with outstanding benefits"] }
   ];
+  var SEED_EN = {
+    "מסחר במימון מלא": "Fully funded trading",
+    "למידת סקיל של הכנסה גבוהה": "Learning a high-income skill",
+    "להציע שירות או מוצר או פלטפורמה או אפליקציה": "Offering a service, product, platform, or app",
+    "הורדת תשלומי מס ל-0% חוקית לגמרי": "Legally reducing tax payments to 0%",
+    "הקמת מבנה ארגוני שמגן על נכסיך": "Setting up an organizational structure that protects your assets",
+    "השגת ויזות, דרכונים ואזרחויות נוספות": "Obtaining additional visas, passports, and citizenships",
+    "ביזור ההון שלך בכמה בנקים מתקדמים בכמה מדינות מתאימות": "Spreading your capital across several advanced banks in several suitable countries",
+    "השגת מגוון כרטיסי אשראי איכותיים עם הטבות מהממות": "Obtaining a range of quality credit cards with outstanding benefits"
+  };
   var TILE_ICONS = {
     quiz: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3.2" width="12" height="17.6" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 3.2h6a1 1 0 0 1 1 1V6H8V4.2a1 1 0 0 1 1-1z" fill="#0b1f4d" stroke="currentColor" stroke-width="1.4"/><path d="M9 10h6M9 13.4h6M9 16.8h3.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
     wealth: '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="7" rx="6.2" ry="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.8 7v4c0 1.4 2.8 2.5 6.2 2.5s6.2-1.1 6.2-2.5V7M5.8 11v4c0 1.4 2.8 2.5 6.2 2.5s6.2-1.1 6.2-2.5v-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
@@ -845,8 +875,8 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
   };
   var ANS_KEY = CFG.ansKey, LANG_KEY = "rg-lang";
   var $ = function (id) { return document.getElementById(id); };
-  var lang = "he";
-  try { if (localStorage.getItem(LANG_KEY) === "en") lang = "en"; } catch (e) {}
+  var lang = "en";
+  var noClick = false;
 
   var answers = {}, step = 0, view = "home", completed = false, items = [], hist = [], notesOn = true, findQ = "", listId = "", lists = {}, editingId = null, skipSnap = false, askYes = null;
   var uid = null, accountReady = false, syncBusy = false, syncAgain = false, syncPending = false, syncOffline = false, skipSync = false, cloudAtIso = "";
@@ -1091,16 +1121,16 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
   function namesLine(names) {
     var p = document.createElement("p");
     p.className = "who";
-    p.appendChild(document.createTextNode(lang === "he" ? "מומלצים: " : "Recommended: "));
+    p.appendChild(document.createTextNode("Recommended: "));
     p.appendChild(ltr(names));
     return p;
   }
   function providersLine() {
     var p = document.createElement("p");
     p.className = "providers";
-    p.appendChild(document.createTextNode(lang === "he" ? "ספקים מומלצים: " : "Recommended providers: "));
+    p.appendChild(document.createTextNode("Recommended providers: "));
     p.appendChild(ltr("First Class Citizen"));
-    p.appendChild(document.createTextNode(lang === "he" ? " (אזרח מחלקה ראשונה), " : ", "));
+    p.appendChild(document.createTextNode(", "));
     p.appendChild(ltr("Nomad Capitalist."));
     return p;
   }
@@ -1108,8 +1138,9 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
   function render() {
     var L = T[lang];
     L.doc = CFG.doc;
-    document.documentElement.lang = lang;
-    document.documentElement.dir = lang === "he" ? "rtl" : "ltr";
+    lang = "en";
+    document.documentElement.lang = "en";
+    document.documentElement.dir = "ltr";
     document.title = CFG.doc;
     var els = document.querySelectorAll("[data-i18n]");
     for (var i = 0; i < els.length; i++) {
@@ -1127,8 +1158,6 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
       if (L[key] != null) el.placeholder = L[key];
     });
     $("back").textContent = L.back;
-    $("lang-he").setAttribute("aria-pressed", String(lang === "he"));
-    $("lang-en").setAttribute("aria-pressed", String(lang === "en"));
     $("sheet-body").innerHTML = L[installKey()];
     paintStatus();
     paintNotes();
@@ -1142,10 +1171,6 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
     if (view === "results") renderResults();
     applySearch();
   }
-  function setLang(l) { lang = l === "en" ? "en" : "he"; try { localStorage.setItem(LANG_KEY, lang); } catch (e) {} render(); }
-  $("lang-he").onclick = function () { setLang("he"); };
-  $("lang-en").onclick = function () { setLang("en"); };
-
   $("start").onclick = function () { editingOne = false; step = 0; renderQuiz(true); show("quiz"); };
   $("q-next").onclick = function () {
     var q = QUESTIONS[step];
@@ -1193,6 +1218,7 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
     if ($("name-sheet") && !$("name-sheet").hidden) { closeName(); return; }
+    if ($("move-sheet") && !$("move-sheet").hidden) { closeMove(); return; }
     if ($("ask") && !$("ask").hidden) { closeAsk(true); return; }
     if ($("add-sheet") && !$("add-sheet").hidden) { closeAdd(); return; }
     if ($("hist-sheet") && !$("hist-sheet").hidden) { closeHist(); return; }
@@ -1203,8 +1229,6 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
   window.addEventListener("appinstalled", function () { deferred = null; installedNow = true; updateInstall(); });
   if (window.matchMedia) { var mq = window.matchMedia("(display-mode: standalone)"); if (mq.addEventListener) mq.addEventListener("change", updateInstall); else if (mq.addListener) mq.addListener(updateInstall); }
 
-  window.addEventListener("storage", function (e) { if (e.key === LANG_KEY && e.newValue) { lang = e.newValue === "en" ? "en" : "he"; render(); } });
-  window.addEventListener("pageshow", function (e) { if (!e.persisted) return; var v = "he"; try { if (localStorage.getItem(LANG_KEY) === "en") v = "en"; } catch (er) {} if (v !== lang) { lang = v; render(); } });
 
   /* ----- gold dust ----- */
   if (!reduced()) {
@@ -1315,9 +1339,9 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
   }
   function tileName(id) {
     var over = listIndex && listIndex.names && listIndex.names[id];
-    if (over && (over[lang] || over.he)) return over[lang] || over.he;
+    if (over && (over.en || over.he)) return over.en || over.he;
     var opt = homeById(id);
-    if (opt) return opt[lang] || opt.he;
+    if (opt) return opt.en || opt.he;
     return "";
   }
   function tileById(id) {
@@ -1336,7 +1360,7 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
     var tiles = visibleTiles(), L = T[lang];
     ul.innerHTML = "";
     tiles.forEach(function (opt, i) {
-      var name = tileName(opt.id) || opt.he;
+      var name = tileName(opt.id) || opt.en || opt.he;
       var li = document.createElement("li");
       li.className = "hrow" + (moveMode ? " mv" : "");
       li.setAttribute("data-id", opt.id);
@@ -1414,7 +1438,7 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
   function seedItems(id) {
     var opt = homeById(id);
     return ((opt && opt.seed) || []).map(function (text, i) {
-      return { id: id + "-" + i, text: text, note: "", mark: null, noteOff: false };
+      return { id: id + "-" + i, text: text, note: "", mark: null, noteOff: false, at: Date.now() };
     });
   }
   function ensureList(id) {
@@ -1447,18 +1471,39 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
     Object.keys(local.answers).forEach(function (k) { out[k] = local.answers[k]; });
     return { v: 1, answers: out, completed: !!local.completed, updated: local.updated || new Date().toISOString() };
   }
+  function itemStamp(it) { return it && typeof it.at === "number" ? it.at : 0; }
+  function betterItem(a, b) {
+    if (!a) return b;
+    if (!b) return a;
+    var as = itemStamp(a), bs = itemStamp(b);
+    if (as !== bs) return as > bs ? a : b;
+    if (!!a.deleted !== !!b.deleted) return a.deleted ? a : b;
+    return a;
+  }
+  function pruneItems(arr) {
+    var cut = Date.now() - 30 * 24 * 60 * 60 * 1000;
+    return (arr || []).filter(function (it) { return !(it && it.deleted && itemStamp(it) && itemStamp(it) < cut); });
+  }
   function mergeItems(localRaw, cloudItems) {
     var local = null, existed = localRaw != null;
     if (existed) {
       try { var s = JSON.parse(localRaw); local = (s && Array.isArray(s.items)) ? s.items : []; } catch (e) { local = []; }
     }
     var cloud = Array.isArray(cloudItems) ? cloudItems : null;
-    if (!cloud || !cloud.length) return existed ? local : null;
-    if (!existed) return cloud.slice();
-    var seen = {}, out = [], i;
-    local.forEach(function (it) { if (it && it.id) { out.push(it); seen[it.id] = 1; } });
-    cloud.forEach(function (it) { if (it && it.id && !seen[it.id]) out.push(it); });
-    return out;
+    if (!cloud || !cloud.length) return existed ? pruneItems(local) : null;
+    if (!existed) return pruneItems(cloud.slice());
+    var map = {}, order = [];
+    local.forEach(function (it) {
+      if (!it || !it.id) return;
+      if (!map[it.id]) order.push(it.id);
+      map[it.id] = betterItem(it, map[it.id]);
+    });
+    cloud.forEach(function (it) {
+      if (!it || !it.id) return;
+      if (!map[it.id]) { map[it.id] = it; order.push(it.id); }
+      else map[it.id] = betterItem(map[it.id], it);
+    });
+    return pruneItems(order.map(function (id) { return map[id]; }));
   }
   function sameJson(a, b) { try { return JSON.stringify(a) === JSON.stringify(b); } catch (e) { return false; } }
   function applyAnswers(rec) {
@@ -1595,18 +1640,19 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
     var L = T[lang], opt = tileById(listId), ul = $("list-items"), none = $("list-none");
     if (!ul || !opt || opt.open !== "list") return;
     ensureList(listId);
-    if ($("list-title")) $("list-title").textContent = tileName(listId) || opt.he;
-    var arr = lists[listId] || [];
+    if ($("list-title")) $("list-title").textContent = tileName(listId) || opt.en || opt.he;
+    var arr = (lists[listId] || []).filter(function (it) { return it && !it.deleted; });
     if (none) { none.hidden = !!arr.length; none.textContent = L.listEmpty; }
     ul.innerHTML = "";
     arr.forEach(function (it) {
+      var shownText = SEED_EN[it.text] || it.text || "";
       var li = document.createElement("li");
       li.className = "irow" + (editingId === it.id ? " editing" : "");
       li.setAttribute("data-id", it.id);
-      li.setAttribute("data-find", (it.text || "") + " " + (it.note || ""));
+      li.setAttribute("data-find", shownText + " " + (it.note || ""));
       if (editingId === it.id) {
         li.innerHTML = '<div class="ed" data-ed="' + esc(it.id) + '"><textarea class="e-text" maxlength="200"></textarea><textarea class="e-note" maxlength="500"></textarea><div class="row"><button type="button" class="lbtn pri" data-a="save"></button><button type="button" class="lbtn" data-a="cancel"></button><button type="button" class="lbtn" data-a="del"></button></div></div>';
-        li.querySelector(".e-text").value = it.text || "";
+        li.querySelector(".e-text").value = shownText;
         li.querySelector(".e-note").value = it.note || "";
         li.querySelector('[data-a="save"]').textContent = L.save;
         li.querySelector('[data-a="cancel"]').textContent = L.cancel;
@@ -1615,9 +1661,9 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
         var on = it.mark === "ok";
         var shown = !it.noteOff && !!it.note;
         li.innerHTML = '<span class="ihandle" role="button" tabindex="0">' + gripSvg() + '</span><button type="button" class="ckbox' + (on ? " on" : "") + '" data-a="ck" aria-pressed="' + (on ? "true" : "false") + '"><span class="ckface" aria-hidden="true">' + (on ? "✓" : "") + "</span></button><div class=\"body\" role=\"button\" tabindex=\"0\" data-a=\"edit\"><span class=\"txt\"></span></div>" + (it.note ? '<button type="button" class="notetog' + (shown ? " on" : "") + '" data-a="note" aria-pressed="' + (shown ? "true" : "false") + '">i</button><div class="wnote' + (shown ? "" : " note-off") + '"></div>' : "");
-        li.querySelector(".txt").textContent = it.text || "";
-        li.querySelector(".ihandle").setAttribute("aria-label", L.dragItem + ": " + (it.text || ""));
-        li.querySelector(".ckbox").setAttribute("aria-label", L.checkItem + ": " + (it.text || ""));
+        li.querySelector(".txt").textContent = shownText;
+        li.querySelector(".ihandle").setAttribute("aria-label", L.dragItem + ": " + shownText);
+        li.querySelector(".ckbox").setAttribute("aria-label", L.checkItem + ": " + shownText);
         var noteEl = li.querySelector(".wnote");
         if (noteEl) noteEl.textContent = it.note || "";
         var nb = li.querySelector(".notetog");
@@ -1628,8 +1674,25 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
   }
   function listItem(id) {
     var arr = lists[listId] || [], i;
-    for (i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i];
+    for (i = 0; i < arr.length; i++) if (arr[i].id === id && !arr[i].deleted) return arr[i];
     return null;
+  }
+  function stampItem(it) { if (it) it.at = Date.now(); return it; }
+  function tombstoneItem(id) {
+    lists[listId] = (lists[listId] || []).map(function (x) {
+      return x && x.id === id ? { id: x.id, deleted: true, at: Date.now() } : x;
+    });
+  }
+  function restoreItem(keep) {
+    if (!keep || !listId) return;
+    var found = false;
+    lists[listId] = (lists[listId] || []).map(function (x) {
+      if (x && x.id === keep.id) { found = true; return keep; }
+      return x;
+    });
+    if (!found) lists[listId].push(keep);
+    writeList(listId);
+    render();
   }
   function cleanName(v) { return String(v || "").replace(/\s+/g, " ").trim().slice(0, 80); }
   function openName(title, value, isNew, done) {
@@ -1788,8 +1851,9 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
     var it = id && listItem(id);
     var act = b.getAttribute("data-a");
     var L = T[lang];
-    if (act === "ck" && it) { it.mark = it.mark === "ok" ? null : "ok"; writeList(listId); renderList(); return; }
-    if (act === "note" && it) { it.noteOff = !it.noteOff; writeList(listId); renderList(); return; }
+    if (noClick) return;
+    if (act === "ck" && it) { it.mark = it.mark === "ok" ? null : "ok"; stampItem(it); writeList(listId); renderList(); return; }
+    if (act === "note" && it) { it.noteOff = !it.noteOff; stampItem(it); writeList(listId); renderList(); return; }
     if (act === "edit" && it) { editingId = it.id; renderList(); var ta = document.querySelector(".e-text"); if (ta) ta.focus(); return; }
     if (act === "cancel") { editingId = null; renderList(); return; }
     if (act === "save" && it) {
@@ -1798,6 +1862,7 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
       if (!text) { ed.querySelector(".e-text").focus(); return; }
       it.text = text;
       it.note = String(ed.querySelector(".e-note").value || "").trim().slice(0, 500);
+      stampItem(it);
       editingId = null;
       writeList(listId);
       renderList();
@@ -1805,48 +1870,179 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
     }
     if (act === "del" && it) {
       ask(L.delItem, L.delAsk.replace("{x}", it.text), L.delItem, function () {
-        lists[listId] = (lists[listId] || []).filter(function (x) { return x.id !== it.id; });
+        tombstoneItem(it.id);
         editingId = null;
         writeList(listId);
         render();
       });
     }
   }
-  function onListDown(e) {
-    var h = e.target.closest && e.target.closest(".ihandle");
-    var ul = $("list-items");
-    if (!h || !ul || (e.button != null && e.button !== 0)) return;
-    var row = h.closest(".irow");
-    if (!row) return;
-    e.preventDefault();
-    var startY = e.clientY;
-    row.classList.add("sorting");
-    function move(ev) {
-      var rows = [].slice.call(ul.querySelectorAll(".irow"));
-      var target = null;
-      rows.forEach(function (r) {
-        if (r === row) return;
-        var b = r.getBoundingClientRect();
-        if (ev.clientY >= b.top && ev.clientY <= b.bottom) target = r;
+  function closeMove() { if ($("move-sheet")) $("move-sheet").hidden = true; }
+  function moveItemTo(id, dest) {
+    var it = listItem(id);
+    if (!it || !dest || dest === listId || !tileById(dest) || tileById(dest).open !== "list") return;
+    ensureList(dest);
+    var keep = JSON.parse(JSON.stringify(it));
+    stampItem(keep);
+    tombstoneItem(id);
+    writeList(listId);
+    lists[dest] = (lists[dest] || []).filter(function (x) { return !x || x.id !== keep.id; });
+    lists[dest].push(keep);
+    var prev = listId;
+    listId = dest;
+    writeList(dest);
+    listId = prev;
+    closeMove();
+    render();
+    toast(T[lang].movedTo.replace("{x}", tileName(dest)));
+  }
+  function moveMenu(id) {
+    var it = listItem(id), L = T[lang];
+    if (!it) return;
+    var others = visibleTiles().filter(function (opt) { return opt.open === "list" && opt.id !== listId; });
+    $("move-title").textContent = L.moveTitle;
+    $("move-item").textContent = SEED_EN[it.text] || it.text || "";
+    $("move-cancel").textContent = L.cancel;
+    var box = $("move-list");
+    box.innerHTML = "";
+    if (!others.length) {
+      var p = document.createElement("p");
+      p.className = "mnote";
+      p.textContent = L.noOther;
+      box.appendChild(p);
+    } else {
+      others.forEach(function (opt) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "mi";
+        b.textContent = tileName(opt.id);
+        b.onclick = function () { moveItemTo(id, opt.id); };
+        box.appendChild(b);
       });
-      if (!target) return;
-      var mid = target.getBoundingClientRect().top + target.getBoundingClientRect().height / 2;
-      if (ev.clientY < mid) ul.insertBefore(row, target);
-      else ul.insertBefore(row, target.nextSibling);
     }
-    function up() {
-      document.removeEventListener("pointermove", move);
-      document.removeEventListener("pointerup", up);
-      row.classList.remove("sorting");
+    $("move-sheet").hidden = false;
+  }
+  function delWithUndo(id) {
+    var it = listItem(id);
+    if (!it) return;
+    var keep = JSON.parse(JSON.stringify(it));
+    var label = SEED_EN[keep.text] || keep.text || "";
+    if (editingId === id) editingId = null;
+    tombstoneItem(id);
+    writeList(listId);
+    render();
+    toast(T[lang].deleted.replace("{x}", label), function () {
+      keep.at = Date.now();
+      restoreItem(keep);
+    });
+  }
+  function bootItemDrag() {
+    var main = $("list-items"), AXIS = 12, SWIPE = 0.35, idrag = null;
+    if (!main) return;
+    function reset() {
+      if (idrag && idrag.li) {
+        idrag.li.classList.remove("swiping", "sw-r", "sw-l", "sw-go", "sorting");
+        idrag.li.style.removeProperty("--sx");
+      }
+      idrag = null;
+    }
+    function paintH(dx) {
+      var w = idrag.li.offsetWidth || 1, go = Math.abs(dx) >= w * SWIPE;
+      idrag.li.style.setProperty("--sx", dx + "px");
+      idrag.li.classList.toggle("sw-r", dx > 0);
+      idrag.li.classList.toggle("sw-l", dx < 0);
+      idrag.li.classList.toggle("sw-go", go);
+    }
+    function follow(dx, dy) {
+      if (!idrag) return "";
+      idrag._dx = dx; idrag._dy = dy;
+      if (idrag.swipe) { paintH(dx); return "h"; }
+      if (idrag.reorder) return "v";
+      var adx = Math.abs(dx), ady = Math.abs(dy);
+      if (!idrag.axis) {
+        if (adx < AXIS && ady < AXIS) return "";
+        if (adx > ady * 1.5) idrag.axis = "h";
+        else if (ady > adx * 1.5) idrag.axis = "v";
+        else return "";
+      }
+      if (idrag.axis === "v") {
+        if (idrag.fromHandle) {
+          idrag.reorder = true;
+          idrag.li.classList.add("sorting");
+          try { idrag.li.setPointerCapture(idrag.pid); } catch (e) {}
+        }
+        return "v";
+      }
+      idrag.swipe = true;
+      idrag.li.classList.add("swiping");
+      try { idrag.li.setPointerCapture(idrag.pid); } catch (e2) {}
+      paintH(dx);
+      return "h";
+    }
+    function finishSwipe(sdx) {
+      var d = idrag, w = (d && d.li && d.li.offsetWidth) || 1, sid = d && d.id;
+      reset();
+      if (!d || Math.abs(sdx) < w * SWIPE) return;
+      noClick = true; setTimeout(function () { noClick = false; }, 400);
+      if (sdx > 0) delWithUndo(sid);
+      else moveMenu(sid);
+      if (navigator.vibrate) try { navigator.vibrate(10); } catch (e3) {}
+    }
+    function finishReorder() {
+      var ul = main, d = idrag;
+      if (!d) return;
       var order = [].map.call(ul.querySelectorAll(".irow"), function (r) { return r.getAttribute("data-id"); });
-      var byId = {};
-      (lists[listId] || []).forEach(function (it) { byId[it.id] = it; });
-      lists[listId] = order.map(function (id) { return byId[id]; }).filter(Boolean);
+      var byId = {}, tombs = [];
+      (lists[listId] || []).forEach(function (it) {
+        if (!it) return;
+        if (it.deleted) tombs.push(it);
+        else byId[it.id] = it;
+      });
+      lists[listId] = order.map(function (id) { return byId[id]; }).filter(Boolean).concat(tombs);
+      reset();
       writeList(listId);
     }
-    document.addEventListener("pointermove", move);
+    main.addEventListener("pointerdown", function (e) {
+      if (view !== "list" || editingId) return;
+      var li = e.target.closest && e.target.closest(".irow[data-id]");
+      if (!li || li.classList.contains("editing")) return;
+      if (e.target.closest && e.target.closest(".notetog, .wnote, textarea, input, .lbtn")) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      var h = e.target.closest && e.target.closest(".ihandle");
+      idrag = { li: li, id: li.getAttribute("data-id"), x: e.clientX, y: e.clientY, pid: e.pointerId, type: e.pointerType, axis: "", swipe: false, reorder: false, fromHandle: !!h, _dx: 0, _dy: 0 };
+    });
+    document.addEventListener("pointermove", function (e) {
+      if (!idrag || e.pointerId !== idrag.pid) return;
+      var act = follow(e.clientX - idrag.x, e.clientY - idrag.y);
+      if (idrag && idrag.reorder) {
+        e.preventDefault();
+        var rows = [].slice.call(main.querySelectorAll(".irow")), target = null, row = idrag.li;
+        rows.forEach(function (r) {
+          if (r === row) return;
+          var b = r.getBoundingClientRect();
+          if (e.clientY >= b.top && e.clientY <= b.bottom) target = r;
+        });
+        if (target) {
+          var mid = target.getBoundingClientRect().top + target.getBoundingClientRect().height / 2;
+          if (e.clientY < mid) main.insertBefore(row, target);
+          else main.insertBefore(row, target.nextSibling);
+        }
+        return;
+      }
+      if (act === "h") e.preventDefault();
+    });
+    function up(e) {
+      if (!idrag || e.pointerId !== idrag.pid) return;
+      if (idrag.swipe || idrag.axis === "h") {
+        var sdx = (typeof e.clientX === "number") ? e.clientX - idrag.x : (idrag._dx || 0);
+        finishSwipe(sdx);
+        return;
+      }
+      if (idrag.reorder) { finishReorder(); return; }
+      reset();
+    }
     document.addEventListener("pointerup", up);
-    if (Math.abs(e.clientY - startY) < 0) return;
+    document.addEventListener("pointercancel", up);
   }
   function goHome() {
     closeMenu();
@@ -1897,13 +2093,22 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
     try { localStorage.setItem(CFG.notesKey, notesOn ? "1" : "0"); } catch (e) {}
     paintNotes();
   }
-  function toast(msg) {
+  function toast(msg, undo) {
     var el = $("toast");
     if (!el) return;
-    el.textContent = msg;
+    el.classList.toggle("act", !!undo);
+    if (undo) {
+      el.innerHTML = '<span class="tmsg"></span><button type="button" class="tundo"></button><button type="button" class="tx" aria-label="close">✕</button>';
+      el.querySelector(".tmsg").textContent = msg;
+      el.querySelector(".tundo").textContent = T[lang].undo;
+      el.querySelector(".tundo").onclick = function () { el.hidden = true; undo(); };
+      el.querySelector(".tx").onclick = function () { el.hidden = true; };
+    } else {
+      el.textContent = msg;
+    }
     el.hidden = false;
     clearTimeout(toast._t);
-    toast._t = setTimeout(function () { el.hidden = true; }, 2400);
+    toast._t = setTimeout(function () { el.hidden = true; }, undo ? 5000 : 2400);
   }
   function closeMenu() {
     var m = $("appmenu"), b = $("menu-btn");
@@ -2087,7 +2292,6 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
   }
   function runMenu(act) {
     closeMenu();
-    if (act === "lang") { setTimeout(function () { clickBar(".rgtb-lang > .rgtb-b"); }, 30); return; }
     if (act === "zoom") { setTimeout(function () { clickBar(".rgtb-zoom > .rgtb-b"); }, 30); return; }
     if (act === "night") { if (!clickBar(".rgtb-theme")) clickBar("#theme-btn"); return; }
     if (act === "theme") { setTimeout(function () { clickBar(".rgtb-bg"); }, 30); return; }
@@ -2133,7 +2337,7 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
   show(view);
   updateInstall();
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
-    navigator.serviceWorker.register("sw.js?v=8", { scope: "./", updateViaCache: "none" }).then(function (reg) { if (reg.update) reg.update(); }).catch(function () {});
+    navigator.serviceWorker.register("sw.js?v=9", { scope: "./", updateViaCache: "none" }).then(function (reg) { if (reg.update) reg.update(); }).catch(function () {});
   }
   if ($("app-home")) $("app-home").onclick = function () { goHome(); };
   if ($("menu-btn")) $("menu-btn").onclick = function (e) {
@@ -2162,7 +2366,7 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
     var note = String($("add-note").value || "").trim().slice(0, 500);
     if (!text) { $("add-text").focus(); return; }
     ensureList(listId);
-    lists[listId].push({ id: listId + "-" + Date.now(), text: text, note: note, mark: null, noteOff: false });
+    lists[listId].push({ id: listId + "-" + Date.now(), text: text, note: note, mark: null, noteOff: false, at: Date.now() });
     writeList(listId);
     closeAdd();
     toast(T[lang].addedList);
@@ -2171,8 +2375,10 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
   });
   if ($("list-items")) {
     $("list-items").addEventListener("click", onListClick);
-    $("list-items").addEventListener("pointerdown", onListDown);
+    bootItemDrag();
   }
+  if ($("move-cancel")) $("move-cancel").onclick = closeMove;
+  if ($("move-sheet")) $("move-sheet").addEventListener("click", function (e) { if (e.target === this) closeMove(); });
   if ($("home-tiles")) {
     $("home-tiles").addEventListener("click", onHomeClick);
     $("home-tiles").addEventListener("pointerdown", onHomeDown);
@@ -2208,7 +2414,7 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
   if ($("ask")) $("ask").addEventListener("click", function (e) { if (e.target === this) closeAsk(true); });
 })();
 </script>
-<script>if (window.RGAccount) RGAccount.syncPrefs(["rg-lang"].concat(window.RGBg ? RGBg.keys : []), function (c) { return window.RGBg ? RGBg.apply(c) : false; });</script>
+<script>if (window.RGAccount) RGAccount.syncPrefs((window.RGBg ? RGBg.keys : []), function (c) { return window.RGBg ? RGBg.apply(c) : false; });</script>
 <script src="../shared/rg-topbar.js?v=7" data-nohome="1" data-slot="header.top"></script>
 </body>
 </html>
