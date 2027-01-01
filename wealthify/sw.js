@@ -1,5 +1,5 @@
-/* Offline cache for Wealthify (שפעלי). */
-var CACHE = "rg-wealth-v28";
+/* Offline cache for Wealthify. */
+var CACHE = "rg-wealth-v29";
 var FILES = ["./", "index.html", "../shared/rg-account.js?v=1", "../shared/rg-topbar.js?v=7", "../shared/fonts/heebo.css", "../shared/rg-site.css", "../shared/fonts/heebo-hebrew.woff2", "../shared/fonts/heebo-latin.woff2", "../shared/fonts/heebo-latin-ext.woff2", "../shared/rg-bg.js", "manifest.json?v=1", "icon.svg?v=26", "icon-192.png?v=26", "icon-512.png?v=26"];
 
 self.addEventListener("install", function (e) {
@@ -7,7 +7,7 @@ self.addEventListener("install", function (e) {
 });
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k.indexOf("rg-wealth-") === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(keys.filter(function (k) { return k.indexOf("rg-wealth-") === 0 && k.indexOf("rg-wealth-sbx-") !== 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 // Network first so updates show up; fall back to cache when offline.
