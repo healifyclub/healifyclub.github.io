@@ -78,7 +78,7 @@ function ok(msg) { console.log("ok " + msg); }
   await page.goto("http://127.0.0.1:" + PORT + "/wealthify/?session=1", { waitUntil: "domcontentloaded" });
   await page.waitForFunction(function () {
     var s = document.getElementById("status");
-    return s && s.textContent.indexOf("מסונכרן") !== -1 && s.textContent.indexOf("בלי חשבון") === -1;
+    return s && s.textContent.indexOf("Synced") !== -1 && s.textContent.indexOf("without an account") === -1;
   }, null, { timeout: 8000 });
   var lines = await page.evaluate(function () {
     return {
@@ -88,7 +88,7 @@ function ok(msg) { console.log("ok " + msg); }
       kept: JSON.parse(localStorage.getItem("rg-wealth-answers-v2") || "{}")
     };
   });
-  if (lines.status.indexOf("מסונכרן") !== -1 && lines.status.indexOf("בלי חשבון") === -1) ok("footer shows the signed-in state");
+  if (lines.status.indexOf("Synced") !== -1 && lines.status.indexOf("without an account") === -1) ok("footer shows the signed-in state");
   else fail("footer stayed signed out: " + lines.status);
   if (/\d/.test(lines.last) && lines.last.indexOf("—") === -1) ok("last sync time is a real time");
   else fail("last sync time was not set: " + lines.last);
