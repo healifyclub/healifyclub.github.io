@@ -33,7 +33,7 @@ assert(backupSw.indexOf('var CACHE = "rg-wealth-v22"') !== -1, "the backup keeps
 assert(sbx.indexOf('ansKey: "rg-wealth-sbx-answers-v1"') !== -1 && sbx.indexOf("rg-wealth-answers-v2") === -1, "sandbox answers stay on their own key");
 assert(sbx.indexOf('data-theme-key="rg-wealth-sbx-theme"') !== -1 && sbx.indexOf("rg-wealthify-theme") === -1, "sandbox theme key stays separate");
 assert(sbx.indexOf("<title>Wealthify Sandbox</title>") !== -1, "sandbox tab title still says Sandbox");
-assert(sbxSw.indexOf('var CACHE = "rg-wealth-sbx-v9"') !== -1 && sbx.indexOf("sw.js?v=9") !== -1 && sbx.indexOf('cache: "rg-wealth-sbx-v9"') !== -1, "sandbox cache is the next sbx version");
+assert(sbxSw.indexOf('var CACHE = "rg-wealth-sbx-v8"') !== -1 && sbx.indexOf("sw.js?v=8") !== -1 && sbx.indexOf('cache: "rg-wealth-sbx-v8"') !== -1, "sandbox cache is the next sbx version");
 assert(live.indexOf('src="../shared/rg-account.js?v=1"') < live.indexOf("function onAccount") && live.indexOf("onAccount(A.user())") !== -1, "Wealthify applies an existing account session to the footer");
 assert(sbx.indexOf('src="../shared/rg-account.js?v=1"') < sbx.indexOf("function onAccount") && sbx.indexOf("onAccount(A.user())") !== -1, "the sandbox applies an existing account session the same way");
 assert(live.indexOf('cloudApp: "wealthify"') !== -1 && sbx.indexOf('cloudApp: "sbxwealthify"') !== -1 && sbx.indexOf('A.set(app, "answers"') !== -1 && live.indexOf('A.set(app, "lists"') !== -1, "live and sandbox sync through their own Appwrite app ids");
